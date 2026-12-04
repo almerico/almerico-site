@@ -1,0 +1,446 @@
+<title>Прописи Альмерико</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Бесплатный генератор прописей на русском, украинском и английском: впишите имя ребёнка или слова и распечатайте лист на A4 или Letter.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link id="gf" href="https://fonts.googleapis.com/css2?family=Andika&family=Golos+Text:wght@400;500;600;700&family=Marck+Script&family=Playwrite+CA:wght@400&family=Playwrite+FR+Trad:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a family tool for teaching a child to write
+   IDEA a school exercise book: green cover, cream cover label holding the settings, ruled sheets inside
+   PICTURE the live sheet itself at true paper proportions, redrawn as every setting changes
+   COLOUR cover green ground, cream label, white paper, teacher's red pen as the one accent
+   TYPE Marck Script (Playwrite CA in English) for the cursive headline word, Golos Text for everything else
+   LAYOUT laptop: title across the top, label panel left, sheets right; phone: title, sheet strip, label, sticky PDF bar */
+:root{--hs:"Marck Script";color-scheme:light;--cover:#2b6a54;--cover2:#21533f;--coverInk:#f3efe2;--coverMute:#bcd3c6;--label:#fbf6e6;--ink:#1c2520;--muted:#5d6862;--rule:#d8cca8;--red:#d33b30;--red2:#b02c23;--paper:#fff}
+:root[data-theme=dark]{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--cover)}
+body{background:var(--cover);color:var(--coverInk);font:16px/1.55 "Golos Text",system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.app{display:grid;grid-template-columns:minmax(300px,368px) minmax(0,1fr);grid-template-areas:"top top" "ctrl bar" "ctrl prev";gap:18px 36px;max-width:1240px;margin:0 auto;padding-block:28px 48px}
+.top{grid-area:top;display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px 32px}
+.brandrow{flex:0 0 100%;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.brand{margin:0;font-weight:600;color:var(--coverMute);font-size:15px}
+.langs{display:flex;gap:2px;background:var(--cover2);border-radius:99px;padding:3px}
+.langs a{color:var(--coverMute);text-decoration:none;font-weight:600;font-size:14px;line-height:1;padding:9px 13px;border-radius:99px}
+.langs a:hover{color:var(--coverInk)}
+.langs a[aria-current=true]{background:var(--coverInk);color:var(--ink)}
+.langs a:focus-visible{outline:2px solid var(--coverInk);outline-offset:2px}
+h1{margin:0;font-weight:600;font-size:clamp(30px,4.4vw,46px);line-height:1.05;letter-spacing:-.02em}
+h1 .s{font-family:var(--hs),cursive;font-weight:400;font-size:1.32em;letter-spacing:0}
+.lede{margin:0;max-width:34em;color:var(--coverMute)}
+.ctrl{grid-area:ctrl;align-self:start;position:sticky;top:16px;max-height:calc(100svh - 32px);overflow:auto;background:var(--label);color:var(--ink);border-radius:10px;padding:22px 22px 18px;outline:1px solid var(--rule);outline-offset:-8px;box-shadow:0 2px 0 var(--cover2)}
+.lh{margin:2px 0 14px;text-align:center;font-family:var(--hs),cursive;font-size:26px;line-height:1.2;color:var(--ink);border-bottom:1px solid var(--rule);padding-bottom:10px}
+.f{margin:0 0 16px;border:0;padding:0}
+.f>legend,.f>label.t{display:block;font-weight:600;font-size:15px;margin:0 0 6px;padding:0}
+textarea,select{width:100%;font:16px/1.4 "Golos Text",system-ui,sans-serif;color:var(--ink);background:#fff;border:1px solid #b9ad8c;border-radius:6px;padding:10px 12px}
+textarea{resize:vertical;min-height:96px}
+textarea:focus,select:focus,button:focus-visible,.opt input:focus-visible+span{outline:2px solid var(--red);outline-offset:2px}
+.hint{margin:6px 0 8px;font-size:13px;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font:500 14px "Golos Text",sans-serif;color:var(--ink);background:#fff;border:1px solid #c9bd99;border-radius:99px;padding:6px 12px;min-height:36px;cursor:pointer}
+.chip:hover{border-color:var(--red);color:var(--red2)}
+.scripts{display:grid;gap:6px}
+.scripts .opt span{display:flex;align-items:center;gap:12px;padding:5px 12px}
+.scripts .opt b{flex:none;width:92px}
+.scripts .opt small{font-size:14px;color:var(--ink)}
+.opt{position:relative;display:block;cursor:pointer}
+.opt input{position:absolute;opacity:0;inset:0;margin:0}
+.opt span{display:block;height:100%;background:#fff;border:1px solid #c9bd99;border-radius:8px;padding:8px 10px 7px}
+.opt b{display:block;font-weight:400;font-size:24px;height:34px;line-height:1.35;color:var(--ink);white-space:nowrap;overflow:hidden}
+.opt small{display:block;font-size:13px;color:var(--muted);line-height:1.3}
+.opt input:checked+span{border-color:var(--red);box-shadow:inset 0 0 0 1px var(--red)}
+.opt:hover span{border-color:var(--red)}
+.seg{display:flex;background:#fff;border:1px solid #c9bd99;border-radius:8px;padding:3px;gap:3px}
+.seg .opt{flex:1}
+.seg .opt span{border:0;border-radius:6px;text-align:center;font-weight:500;font-size:15px;padding:8px 6px;min-height:38px}
+.seg .opt input:checked+span{background:var(--ink);color:#fff;box-shadow:none}
+.seg .opt:hover span{background:#f1ead6}
+.seg .opt input:checked+span:hover{background:var(--ink)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px}
+.row>span{font-weight:600;font-size:15px}
+.step{display:flex;align-items:center;border:1px solid #c9bd99;border-radius:8px;background:#fff}
+.step button{width:44px;height:40px;border:0;background:none;font:500 20px "Golos Text",sans-serif;color:var(--ink);cursor:pointer;border-radius:7px}
+.step button:hover{background:#f1ead6}
+.step button:disabled{opacity:.35;cursor:default;background:none}
+.step output{min-width:2ch;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
+.check{display:flex;gap:10px;align-items:flex-start;font-size:15px;line-height:1.35;margin:0 0 10px;cursor:pointer}
+.check input{width:20px;height:20px;margin:0;flex:none;accent-color:var(--red)}
+.link{background:none;border:0;padding:6px 0;font:500 14px "Golos Text",sans-serif;color:var(--red2);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.bar{grid-area:bar;position:sticky;top:0;z-index:3;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 0;background:var(--cover)}
+#count{flex:1;color:var(--coverMute);font-size:15px;white-space:nowrap}
+#status{width:100%;font-size:14px;color:#ffd9d4;margin:-2px 0 0}
+#status:empty{display:none}
+.btn{font:600 16px "Golos Text",sans-serif;border-radius:8px;padding:11px 18px;min-height:44px;cursor:pointer;border:1px solid transparent;white-space:nowrap}
+.btn.pri{background:var(--red);color:#fff}
+.btn.pri:hover{background:var(--red2)}
+.btn.pri:disabled{opacity:.7;cursor:progress}
+.btn.sec{background:transparent;color:var(--coverInk);border-color:var(--coverMute)}
+.btn.sec:hover{background:var(--cover2)}
+.nav{display:none}
+.prev{grid-area:prev;position:relative}
+.pages{display:grid;gap:26px;justify-items:center}
+.sheet{display:block;width:min(100%,780px);height:auto;background:var(--paper);border-radius:2px;box-shadow:0 1px 0 rgba(0,0,0,.1),0 10px 22px -16px rgba(0,0,0,.6)}
+.wait{position:absolute;inset:0;display:grid;place-items:start center;padding-top:80px;color:var(--coverMute);font-size:15px}
+.wait[hidden]{display:none}
+.foot{max-width:1240px;margin:0 auto;padding-block:20px 36px;border-top:1px solid var(--cover2);color:var(--coverMute);font-size:14px;display:flex;flex-wrap:wrap;gap:6px 28px}
+.foot b{color:var(--coverInk);font-weight:600}
+@media(max-width:899px){
+.app{grid-template-columns:minmax(0,1fr);grid-template-areas:"top" "prev" "ctrl" "bar";gap:16px;padding-block:20px 0}
+.ctrl{position:static;max-height:none}
+.pages{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding-bottom:8px;justify-content:flex-start}
+.sheet{flex:0 0 min(88%,480px);width:auto;height:auto;scroll-snap-align:center}
+.sheet:only-child{flex-basis:min(100%,520px);margin-inline:auto}
+.bar{top:auto;bottom:0;margin:0 calc(-1*max(5vw,16px,env(safe-area-inset-left,0px)));padding:10px max(5vw,16px) calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 18px -12px rgba(0,0,0,.5)}
+.nav{display:inline-flex}
+.bar.one .nav{display:none}
+.nav button{width:44px;height:44px;border-radius:8px;border:1px solid var(--coverMute);background:none;color:var(--coverInk);font-size:20px;cursor:pointer}
+}
+@media(max-width:420px){.btn.sec{display:none}}
+@media print{
+html,body{background:#fff;padding:0!important;margin:0!important}
+.top,.ctrl,.bar,.foot,.wait{display:none!important}
+.app{display:block;padding:0;margin:0;max-width:none}
+.pages{display:block!important;height:auto!important;overflow:visible!important;gap:0;padding:0!important}
+.sheet{box-shadow:none;border-radius:0;margin:0;break-after:page}
+.sheet:last-child{break-after:auto}
+}
+</style>
+
+
+<main class="app band">
+  <header class="top">
+    <div class="brandrow">
+      <p class="brand" data-i="brand">Альмерико</p>
+      <nav class="langs" id="langs" aria-label="Язык · Мова · Language">
+        <a href="/propisi/" hreflang="ru" data-l="ru">Рус</a><a href="/propysy/" hreflang="uk" data-l="uk">Укр</a><a href="/name-tracing/" hreflang="en" data-l="en">Eng</a>
+      </nav>
+    </div>
+    <h1 id="h1"><span class="s">Прописи</span> с именем ребёнка</h1>
+    <p class="lede" data-i="lede">Впишите имя или слова, выберите письмо и распечатайте лист для обводки. Бесплатно и без регистрации.</p>
+  </header>
+
+  <section class="prev" id="prevSec" aria-label="">
+    <div id="pages" class="pages"></div>
+    <p class="wait" id="wait" data-i="wait">Загружаю шрифты…</p>
+  </section>
+
+  <form class="ctrl" id="form" autocomplete="off">
+    <p class="lh" data-i="lh">Тетрадь для прописей</p>
+    <div class="f">
+      <label class="t" for="text" data-i="what">Что писать</label>
+      <textarea id="text" rows="4" spellcheck="false"></textarea>
+      <p class="hint" data-i="hint">По одному имени или слову на строку. Сейчас здесь пример, впишите своё.</p>
+      <div class="chips" id="presets"></div>
+    </div>
+    <fieldset class="f"><legend data-i="script">Письмо</legend><div class="scripts" id="script"></div></fieldset>
+    <div class="f">
+      <label class="t" for="rule" data-i="rule">Линовка</label>
+      <select id="rule"></select>
+    </div>
+    <fieldset class="f"><legend data-i="size">Размер букв</legend><div class="seg" id="size"></div></fieldset>
+    <fieldset class="f"><legend data-i="paper">Бумага</legend><div class="seg" id="paper"></div></fieldset>
+    <div class="row"><span id="rowsLbl" data-i="rows">Строк на каждое слово</span>
+      <div class="step" role="group" aria-labelledby="rowsLbl"><button type="button" id="minus">−</button><output id="rowsOut" aria-live="polite">3</output><button type="button" id="plus">+</button></div>
+    </div>
+    <fieldset class="f"><legend data-i="look">Буквы для обводки</legend><div class="seg" id="look"></div></fieldset>
+    <label class="check"><input type="checkbox" id="model"><span data-i="model">Первое слово в строке образцом, чёрным</span></label>
+    <label class="check"><input type="checkbox" id="free"><span data-i="free">Последняя строка для самостоятельного письма</span></label>
+    <label class="check"><input type="checkbox" id="header"><span data-i="header">Поля «Имя» и «Дата» вверху листа</span></label>
+    <button type="button" class="link" id="reset" data-i="reset">Сбросить настройки</button>
+  </form>
+
+  <div class="bar" id="bar">
+    <span id="count">1 лист</span>
+    <span class="nav"><button type="button" id="prevP">‹</button></span>
+    <span class="nav"><button type="button" id="nextP">›</button></span>
+    <button type="button" class="btn sec" id="print" data-i="print">Печать</button>
+    <button type="button" class="btn pri" id="pdf" data-i="pdf">Скачать PDF</button>
+    <p id="status" role="status"></p>
+  </div>
+</main>
+
+<footer class="foot band">
+  <span><b>almerico.org</b></span>
+  <span data-i="foot1">Печатайте в масштабе 100%, без «подогнать по размеру».</span>
+  <span data-i="foot2">Шрифты Marck Script, Andika и Playwrite распространяются по лицензии SIL Open Font License.</span>
+</footer>
+
+<style id="pagecss"></style>
+<script>
+{
+const $=s=>document.querySelector(s);
+const PAPER={letter:{w:215.9,h:279.4,n:'Letter'},a4:{w:210,h:297,n:'A4'}};
+const AB={
+  ru:'АаБбВвГгДдЕеЁёЖжЗзИиЙйКкЛлМмНнОоПпРрСсТтУуФфХхЦцЧчШшЩщЪъЫыЬьЭэЮюЯя',
+  uk:'АаБбВвГгҐґДдЕеЄєЖжЗзИиІіЇїЙйКкЛлМмНнОоПпРрСсТтУуФфХхЦцЧчШшЩщЬьЮюЯя',
+  la:'AaBbCcDdEeFfGgHhIiJjKkLlMmNnOoPpQqRrSsTtUuVvWwXxYyZz'};
+const pairs=s=>[...s].reduce((a,c,i)=>(i%2?a[a.length-1]+=c:a.push(c),a),[]).join('\n');
+const NUMS='1 2 3 4 5\n6 7 8 9 0';
+/* content for the writing language */
+const PRE={
+  ru:{name:'Саша',abc:pairs(AB.ru),syl:'ма мо му мы\nпа по пу пы\nла ло лу лы\nса со су сы',words:'мама\nпапа\nдом\nкот\nлето\nзима',nums:NUMS},
+  uk:{name:'Оля',abc:pairs(AB.uk),syl:'ма мо му ми\nпа по пу пи\nла ло лу ли\nса со су си',words:'мама\nтато\nдім\nкіт\nїжак\nзима',nums:NUMS},
+  en:{name:'Sasha',abc:pairs(AB.la),words:'cat\ndog\nsun\nsnow\nmom\ndad',nums:NUMS},
+  fr:{name:'Sacha',abc:pairs(AB.la),words:'maman\npapa\nchat\nlune\nneige\nécole',nums:NUMS}
+};
+const EX={ru:'Саша\nмама\nАа Бб',uk:'Оля\nмама\nЇї Єє',en:'Sasha\ncat\nAa Bb',fr:'Sacha\nmaman\nAa Bb'};
+const HDR={ru:['Имя','Дата'],uk:['Ім’я','Дата'],en:['Name','Date'],fr:['Prénom','Date']};
+const PFX={ru:'Пропись',uk:'Пропис',en:'Tracing',fr:'Ecriture'};
+const CYR=['х','Н','б','у'],LAT=['x','H','l','g'];
+const SCRIPTS={
+  ru:{f:'Marck Script',rule:'kosaya',lang:'ru',sample:'Саша',big:1},
+  uk:{f:'Marck Script',rule:'kosaya',lang:'uk',sample:'Їжак',big:1},
+  print:{f:'Andika',rule:'school',lang:null,sample:{ru:'Саша',uk:'Оля',en:'Sasha'}},
+  en:{f:'Playwrite CA',rule:'school',lang:'en',sample:'Sasha'},
+  fr:{f:'Playwrite FR Trad',rule:'seyes',lang:'fr',sample:'Sacha'}
+};
+const ORDER={ru:['ru','uk','print','en','fr'],uk:['uk','ru','print','en','fr'],en:['en','print','fr','uk','ru']};
+const DEF={ru:'ru',uk:'uk',en:'en'};
+const PATH={ru:'/propisi/',uk:'/propysy/',en:'/name-tracing/'};
+const T={
+ru:{brand:'Альмерико',h1:'<span class="s">Прописи</span> с именем ребёнка',title:'Прописи с именем ребёнка: распечатать бесплатно',lede:'Впишите имя или слова, выберите письмо и распечатайте лист для обводки. Бесплатно и без регистрации.',wait:'Загружаю шрифты…',lh:'Тетрадь для прописей',what:'Что писать',hint:'По одному имени или слову на строку. Сейчас здесь пример, впишите своё.',script:'Письмо',rule:'Линовка',size:'Размер букв',paper:'Бумага',rows:'Строк на каждое слово',look:'Буквы для обводки',model:'Первое слово в строке образцом, чёрным',free:'Последняя строка для самостоятельного письма',header:'Поля «Имя» и «Дата» вверху листа',reset:'Сбросить настройки',print:'Печать',pdf:'Скачать PDF',foot1:'Печатайте в масштабе 100%, без «подогнать по размеру».',foot2:'Шрифты Marck Script, Andika и Playwrite распространяются по лицензии SIL Open Font License.',
+  pre:{name:'Имя',abc:'Алфавит',syl:'Слоги',words:'Слова',nums:'Цифры'},
+  sn:{ru:'Русская пропись',uk:'Украинская пропись',print:'Печатные буквы',en:'Английский курсив',fr:'Французский курсив'},
+  rules:{kosaya:'Косая линейка',school:'Три линии с красной основой',seyes:'Французская Seyès',none:'Без линий'},
+  sizes:{l:'Крупный',m:'Средний',s:'Мелкий'},looks:{gray:'Серые',dots:'Пунктир'},
+  less:'Меньше строк',more:'Больше строк',prevP:'Предыдущий лист',nextP:'Следующий лист',sec:'Предпросмотр листов',
+  sheet:(i,n)=>`Лист ${i} из ${n}`,count:n=>`${n} ${n%10===1&&n%100!==11?'лист':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'листа':'листов')}`,prep:(i,n)=>`Готовлю ${i} из ${n}…`,
+  e:{font:'Шрифт не загрузился, лист показан запасным шрифтом. Проверьте интернет и обновите страницу.',rate:'Окно сохранения уже открыто.',host:'Здесь файл не сохранить. Откройте страницу в браузере на компьютере.',lib:'Не удалось загрузить модуль PDF. Проверьте интернет и попробуйте ещё раз.',gen:'Не получилось сохранить PDF. Попробуйте ещё раз.'},blank:'лист'},
+uk:{brand:'Альмеріко',h1:'<span class="s">Прописи</span> з іменем дитини',title:'Прописи з іменем дитини: надрукувати безкоштовно',lede:'Впишіть ім’я або слова, оберіть письмо й надрукуйте аркуш для обведення. Безкоштовно й без реєстрації.',wait:'Завантажую шрифти…',lh:'Зошит для прописів',what:'Що писати',hint:'По одному імені або слову на рядок. Зараз тут приклад, впишіть своє.',script:'Письмо',rule:'Лініювання',size:'Розмір літер',paper:'Папір',rows:'Рядків на кожне слово',look:'Літери для обведення',model:'Перше слово в рядку зразком, чорним',free:'Останній рядок для самостійного письма',header:'Поля «Ім’я» і «Дата» вгорі аркуша',reset:'Скинути налаштування',print:'Друк',pdf:'Завантажити PDF',foot1:'Друкуйте в масштабі 100%, без «припасувати до сторінки».',foot2:'Шрифти Marck Script, Andika і Playwrite поширюються за ліцензією SIL Open Font License.',
+  pre:{name:'Ім’я',abc:'Абетка',syl:'Склади',words:'Слова',nums:'Цифри'},
+  sn:{ru:'Російські прописи',uk:'Українські прописи',print:'Друковані літери',en:'Англійський курсив',fr:'Французький курсив'},
+  rules:{kosaya:'Коса лінійка',school:'Три лінії з червоною основою',seyes:'Французька Seyès',none:'Без ліній'},
+  sizes:{l:'Великий',m:'Середній',s:'Дрібний'},looks:{gray:'Сірі',dots:'Пунктир'},
+  less:'Менше рядків',more:'Більше рядків',prevP:'Попередній аркуш',nextP:'Наступний аркуш',sec:'Попередній перегляд аркушів',
+  sheet:(i,n)=>`Аркуш ${i} з ${n}`,count:n=>`${n} ${n%10===1&&n%100!==11?'аркуш':(n%10>=2&&n%10<=4&&(n%100<10||n%100>=20)?'аркуші':'аркушів')}`,prep:(i,n)=>`Готую ${i} з ${n}…`,
+  e:{font:'Шрифт не завантажився, аркуш показано запасним шрифтом. Перевірте інтернет і оновіть сторінку.',rate:'Вікно збереження вже відкрите.',host:'Тут файл не зберегти. Відкрийте сторінку в браузері на комп’ютері.',lib:'Не вдалося завантажити модуль PDF. Перевірте інтернет і спробуйте ще раз.',gen:'Не вдалося зберегти PDF. Спробуйте ще раз.'},blank:'аркуш'},
+en:{brand:'Almerico',h1:'<span class="s">Tracing</span> sheets with your child’s name',title:'Name tracing worksheets: free printable',lede:'Type a name or a few words, pick a handwriting style and print a sheet to trace. Free, no sign-up.',wait:'Loading fonts…',lh:'Handwriting notebook',what:'What to write',hint:'One name or word per line. This is an example, type your own.',script:'Handwriting',rule:'Lines',size:'Letter size',paper:'Paper',rows:'Rows per word',look:'Letters to trace',model:'First word in each row in black, as a model',free:'Last row left for writing on their own',header:'“Name” and “Date” at the top of the sheet',reset:'Reset settings',print:'Print',pdf:'Download PDF',foot1:'Print at 100% scale, not “fit to page”.',foot2:'Fonts: Marck Script, Andika and Playwrite, under the SIL Open Font License.',
+  pre:{name:'Name',abc:'Alphabet',syl:'Syllables',words:'Words',nums:'Numbers'},
+  sn:{ru:'Russian cursive',uk:'Ukrainian cursive',print:'Print letters',en:'English cursive',fr:'French cursive'},
+  rules:{kosaya:'Slanted guide lines',school:'Three lines, red baseline',seyes:'French Seyès grid',none:'No lines'},
+  sizes:{l:'Large',m:'Medium',s:'Small'},looks:{gray:'Grey',dots:'Dotted'},
+  less:'Fewer rows',more:'More rows',prevP:'Previous sheet',nextP:'Next sheet',sec:'Sheet preview',
+  sheet:(i,n)=>`Sheet ${i} of ${n}`,count:n=>`${n} ${n===1?'sheet':'sheets'}`,prep:(i,n)=>`Preparing ${i} of ${n}…`,
+  e:{font:'The font didn’t load, so the sheet uses a fallback. Check your connection and reload.',rate:'A save window is already open.',host:'Files can’t be saved here. Open the page in a browser on a computer.',lib:'The PDF module didn’t load. Check your connection and try again.',gen:'Couldn’t save the PDF. Please try again.'},blank:'sheet'}
+};
+const SIZES={l:{x:8,u:5},m:{x:6,u:4},s:{x:4.2,u:3}};
+const C={ink:'#1c2520',trace:'#a9afb4',dot:'#7b848b',dotFill:'#e6e9eb',blue:'#86a3cf',blue2:'#b7c8e4',red:'#e0675c',slant:'#cdd8e3',lil:'#d4cfee',lil2:'#a69ed8',hdr:'#5d6862',foot:'#9aa29d'};
+let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+const navL=((navigator.languages||[navigator.language||''])[0]||'').slice(0,2).toLowerCase();
+const metaL=(document.querySelector('meta[name="almerico-lang"]')||{}).content;
+const baseUI=T[metaL]?metaL:null;
+const mkD=ui=>({ui,text:EX[DEF[ui]],script:DEF[ui],rule:SCRIPTS[DEF[ui]].rule,size:'l',paper:/^America\//.test(tz)?'letter':'a4',rows:3,look:'gray',model:true,free:true,header:true});
+let S=mkD(baseUI||(T[navL]?navL:'ru'));
+try{const v=JSON.parse(localStorage.getItem('propisi')||'null');if(v&&SCRIPTS[v.script]){S={...S,...v};if(!T[S.ui])S.ui='ru'}}catch(e){}
+function save(){try{localStorage.setItem('propisi',JSON.stringify(S))}catch(e){}}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const L=()=>T[S.ui];
+const clang=sc=>sc.lang||S.ui;
+const known=()=>Object.values(EX).concat(...Object.values(PRE).map(o=>Object.values(o)));
+function setUI(ui,quiet){
+  const wasEx=known().includes(S.text.trim())||!S.text.trim();
+  S.ui=ui;
+  if(wasEx){S.script=DEF[ui];S.rule=SCRIPTS[S.script].rule;S.text=EX[clang(SCRIPTS[S.script])]}
+  if(!quiet){render();update()}
+}
+if(baseUI&&S.ui!==baseUI)setUI(baseUI,true);
+
+/* ---------- controls ---------- */
+function seg(id,opts,key){
+  $('#'+id).innerHTML=opts.map(([v,l,extra])=>`<label class="opt"><input type="radio" name="${key}" value="${v}"${S[key]===v?' checked':''}><span>${extra||''}${extra?`<small>${l}</small>`:l}</span></label>`).join('');
+}
+function render(){
+  const t=L();
+  document.documentElement.lang=S.ui;
+  document.documentElement.style.setProperty('--hs',S.ui==='en'?'"Playwrite CA"':'"Marck Script"');
+  document.querySelectorAll('[data-i]').forEach(el=>{const v=t[el.dataset.i];if(typeof v==='string')el.textContent=v});
+  $('#h1').innerHTML=t.h1;
+  if(!inFrame)document.title=t.title;
+  $('#prevSec').setAttribute('aria-label',t.sec);
+  $('#minus').setAttribute('aria-label',t.less);$('#plus').setAttribute('aria-label',t.more);
+  $('#prevP').setAttribute('aria-label',t.prevP);$('#nextP').setAttribute('aria-label',t.nextP);
+  document.querySelectorAll('#langs a').forEach(a=>a.setAttribute('aria-current',a.dataset.l===S.ui?'true':'false'));
+  seg('script',ORDER[S.ui].map(k=>{const sc=SCRIPTS[k],smp=typeof sc.sample==='string'?sc.sample:sc.sample[S.ui];return[k,t.sn[k],`<b style="font-family:'${sc.f}',cursive${sc.big?';font-size:29px':''}">${esc(smp)}</b>`]}),'script');
+  $('#rule').innerHTML=Object.entries(t.rules).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+  seg('size',Object.entries(t.sizes),'size');
+  seg('paper',[['letter','Letter'],['a4','A4']],'paper');
+  seg('look',Object.entries(t.looks),'look');
+  syncForm();
+}
+function presets(){
+  const t=L(),P=PRE[clang(SCRIPTS[S.script])];
+  $('#presets').innerHTML=Object.keys(P).map(k=>`<button type="button" class="chip" data-k="${k}">${t.pre[k]}</button>`).join('');
+}
+function syncForm(){
+  $('#text').value=S.text;$('#rule').value=S.rule;$('#rowsOut').textContent=S.rows;
+  ['model','free','header'].forEach(k=>$('#'+k).checked=S[k]);
+  ['script','size','paper','look'].forEach(k=>{const r=document.querySelector(`input[name=${k}][value="${S[k]}"]`);if(r)r.checked=true});
+  $('#minus').disabled=S.rows<=1;$('#plus').disabled=S.rows>=8;presets();
+}
+let tmr;
+$('#text').addEventListener('input',e=>{S.text=e.target.value;clearTimeout(tmr);tmr=setTimeout(update,140)});
+$('#form').addEventListener('change',e=>{
+  const t=e.target;
+  if(t.name==='script'){const old=SCRIPTS[S.script],nw=SCRIPTS[t.value];S.script=t.value;if(old.rule===S.rule)S.rule=nw.rule;
+    if(clang(old)!==clang(nw)&&(known().includes(S.text.trim())||!S.text.trim()))S.text=EX[clang(nw)];
+    syncForm()}
+  else if(t.name)S[t.name]=t.value;
+  else if(t.id==='rule')S.rule=t.value;
+  else if(t.type==='checkbox')S[t.id]=t.checked;
+  update();
+});
+$('#form').addEventListener('submit',e=>e.preventDefault());
+$('#presets').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;S.text=PRE[clang(SCRIPTS[S.script])][b.dataset.k];$('#text').value=S.text;update();if(b.dataset.k==='name'){$('#text').focus();$('#text').select()}});
+$('#minus').onclick=()=>{S.rows=Math.max(1,S.rows-1);syncForm();update()};
+$('#plus').onclick=()=>{S.rows=Math.min(8,S.rows+1);syncForm();update()};
+$('#reset').onclick=()=>{S=mkD(S.ui);render();update()};
+$('#langs').addEventListener('click',e=>{const a=e.target.closest('a[data-l]');if(!a)return;e.preventDefault();if(a.dataset.l===S.ui)return;
+  setUI(a.dataset.l);if(!inFrame&&location.protocol.startsWith('http')){try{history.replaceState(null,'',PATH[S.ui])}catch(err){}}});
+
+/* ---------- measuring ---------- */
+const mc=document.createElement('canvas').getContext('2d');
+const MET={};
+function met(sc){
+  const lat=clang(sc)==='en'||clang(sc)==='fr',key=sc.f+(lat?'L':'C');
+  if(MET[key])return MET[key];
+  mc.font=`1000px "${sc.f}"`;
+  const m=c=>mc.measureText(c),[px,pc,pa,pd]=lat?LAT:CYR;
+  const xh=m(px).actualBoundingBoxAscent/1000,cap=m(pc).actualBoundingBoxAscent/1000,asc=m(pa).actualBoundingBoxAscent/1000,desc=m(pd).actualBoundingBoxDescent/1000;
+  return MET[key]={xh,top:Math.max(cap,asc),desc};
+}
+const wid=(f,s)=>{mc.font=`100px "${f}"`;return mc.measureText(s).width/100};
+const norm=t=>t.replace(/[ʼ']/g,'’');
+
+/* ---------- layout: everything in millimetres ---------- */
+function layout(){
+  const sc=SCRIPTS[S.script],P=PAPER[S.paper],W=P.w,H=P.h,M=met(sc),seyes=S.rule==='seyes';
+  const xh=seyes?SIZES[S.size].u:SIZES[S.size].x,fs=xh/M.xh,up=M.top*fs,dn=M.desc*fs;
+  const Lm=15,R=14,Tm=12,B=11,top=Tm+(S.header?14:3),bottom=H-B-5;
+  const mx=seyes?Lm+16:Lm,x0=mx+(seyes?xh*1.5:xh*.6),x1=W-R-xh*.4,avail=x1-x0,gap=Math.max(xh*1.4,fs*.42);
+  const fit=t=>wid(sc.f,t)*fs<=avail;
+  let items=norm(S.text).split('\n').map(t=>t.replace(/\s+/g,' ').trim()).filter(Boolean).flatMap(t=>{
+    if(fit(t))return[t];const out=[];let cur='';
+    for(const w of t.split(' ')){const n=cur?cur+' '+w:w;if(fit(n)||!cur)cur=n;else{out.push(cur);cur=w}}
+    if(cur)out.push(cur);return out;
+  });
+  const rows=[];
+  items.forEach(it=>{for(let r=0;r<S.rows;r++)rows.push({it,type:r===0&&S.model?'model':(r===S.rows-1&&S.free&&S.rows>1?'free':'trace')})});
+  let pitch,first,per;
+  if(seyes){pitch=8*xh;first=top+4*xh;per=Math.floor((bottom-first-3*xh)/pitch)+1}
+  else{pitch=up+dn+xh*.9;first=top+up+xh*.3;per=Math.floor((bottom-first-dn)/pitch)+1}
+  per=Math.max(1,per);
+  const n=Math.max(1,Math.ceil(rows.length/per)),pages=[],hd=HDR[clang(sc)];
+  const ln=(a,b,c,d,col,w,dash)=>({k:'l',a,b,c,d,col,w,dash});
+  for(let p=0;p<n;p++){
+    const ops=[];
+    if(S.header){
+      const hy=Tm+6,hf='Golos Text',hs=4.2,w1=wid(hf,hd[0])*hs,w2=wid(hf,hd[1])*hs,dx=W-R-48;
+      ops.push({k:'t',x:Lm,y:hy,s:hd[0],f:hf,fs:hs,col:C.hdr},ln(Lm+w1+2,hy+.8,dx-10,hy+.8,'#b9bfbb',.25),{k:'t',x:dx,y:hy,s:hd[1],f:hf,fs:hs,col:C.hdr},ln(dx+w2+2,hy+.8,W-R,hy+.8,'#b9bfbb',.25));
+    }
+    ops.push({k:'t',x:W-R,y:H-B+1,s:'almerico.org',f:'Golos Text',fs:2.8,col:C.foot,end:1});
+    if(n>1)ops.push({k:'t',x:Lm,y:H-B+1,s:`${p+1} / ${n}`,f:'Golos Text',fs:2.8,col:C.foot});
+    if(seyes){
+      const gb=first+(per-1)*pitch+4*xh,cnt=Math.round((gb-top)/xh);
+      for(let i=0;i<=cnt;i++){const y=top+i*xh,bold=i%4===0;ops.push(ln(Lm,y,W-R,y,bold?C.lil2:C.lil,bold?.28:.16))}
+      for(let x=mx+4*xh;x<=W-R+.01;x+=4*xh)ops.push(ln(x,top,x,gb,C.lil,.16));
+      ops.push(ln(mx,top,mx,gb,C.red,.35));
+    }
+    for(let i=0;i<per;i++){
+      const y=first+i*pitch,row=rows[p*per+i];
+      if(S.rule==='kosaya'){
+        const yt=y-up,yb=y+dn,dx=(yb-yt)/Math.tan(65*Math.PI/180),st=xh*2.2;
+        for(let x=Lm;x+dx<=W-R;x+=st)ops.push(ln(x,yb,x+dx,yt,C.slant,.15));
+        ops.push(ln(Lm,yt,W-R,yt,C.blue2,.18),ln(Lm,y-xh,W-R,y-xh,C.blue,.28),ln(Lm,y,W-R,y,C.blue,.28),ln(Lm,yb,W-R,yb,C.blue2,.18));
+      }else if(S.rule==='school'){
+        ops.push(ln(Lm,y-up,W-R,y-up,C.blue,.28),ln(Lm,y-xh,W-R,y-xh,C.blue2,.22,[1.6,1.2]),ln(Lm,y,W-R,y,C.red,.32),ln(Lm,y+dn,W-R,y+dn,C.blue2,.18,[.35,.9]));
+      }
+      if(!row)continue;
+      let w=wid(sc.f,row.it)*fs;const k=w>avail?avail/w:1;w*=k;
+      const cnt=row.type==='free'?1:Math.max(1,Math.floor((avail+gap)/(w+gap)));
+      for(let j=0;j<cnt;j++)ops.push({k:'t',x:x0+j*(w+gap),y,s:row.it,f:sc.f,fs:fs*k,col:row.type==='model'&&j===0?C.ink:(S.look==='dots'?'dots':C.trace)});
+    }
+    pages.push(ops);
+  }
+  return {W,H,pages,name:items[0]||''};
+}
+
+/* ---------- renderers ---------- */
+function svg(Lo,ops,i,n){
+  let s=`<svg class="sheet" viewBox="0 0 ${Lo.W} ${Lo.H}" style="aspect-ratio:${Lo.W}/${Lo.H}" role="img" aria-label="${esc(L().sheet(i+1,n))}" xmlns="http://www.w3.org/2000/svg"><rect width="${Lo.W}" height="${Lo.H}" fill="#fff"/>`;
+  for(const o of ops){
+    if(o.k==='l')s+=`<line x1="${o.a.toFixed(2)}" y1="${o.b.toFixed(2)}" x2="${o.c.toFixed(2)}" y2="${o.d.toFixed(2)}" stroke="${o.col}" stroke-width="${o.w}"${o.dash?` stroke-dasharray="${o.dash}"`:''}/>`;
+    else{const paint=o.col==='dots'?`fill="${C.dotFill}" stroke="${C.dot}" stroke-width="${(o.fs*.0155).toFixed(3)}" stroke-dasharray="${(o.fs*.035).toFixed(2)} ${(o.fs*.029).toFixed(2)}"`:`fill="${o.col}"`;
+      s+=`<text x="${o.x.toFixed(2)}" y="${o.y.toFixed(2)}" font-family="'${o.f}'" font-size="${o.fs.toFixed(3)}"${o.end?' text-anchor="end"':''} ${paint}>${esc(o.s)}</text>`}
+  }
+  return s+'</svg>';
+}
+function draw(ctx,ops,k){
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.lineCap='butt';
+  for(const o of ops){
+    if(o.k==='l'){ctx.beginPath();ctx.strokeStyle=o.col;ctx.lineWidth=o.w*k;ctx.setLineDash(o.dash?o.dash.map(d=>d*k):[]);ctx.moveTo(o.a*k,o.b*k);ctx.lineTo(o.c*k,o.d*k);ctx.stroke()}
+    else{ctx.font=`${o.fs*k}px "${o.f}"`;ctx.textAlign=o.end?'right':'left';ctx.textBaseline='alphabetic';
+      if(o.col==='dots'){ctx.setLineDash([]);ctx.fillStyle=C.dotFill;ctx.fillText(o.s,o.x*k,o.y*k);ctx.strokeStyle=C.dot;ctx.lineWidth=o.fs*.0155*k;ctx.setLineDash([o.fs*.035*k,o.fs*.029*k]);ctx.strokeText(o.s,o.x*k,o.y*k)}
+      else{ctx.setLineDash([]);ctx.fillStyle=o.col;ctx.fillText(o.s,o.x*k,o.y*k)}}
+  }
+}
+
+/* ---------- update ---------- */
+let LAST=null,tok=0;
+async function fontsReady(){
+  const sc=SCRIPTS[S.script],txt=norm(S.text)+CYR.join('')+LAT.join('')+HDR[clang(sc)].join('')+'0';
+  for(let i=0;i<40;i++){
+    let a=[],b=[];try{a=await document.fonts.load(`40px "${sc.f}"`,txt);b=await document.fonts.load(`40px "Golos Text"`,HDR[clang(sc)].join('')+'0')}catch(e){}
+    if(a.length&&b.length)return true;
+    await new Promise(r=>setTimeout(r,150));
+  }
+  return false;
+}
+async function update(){
+  const my=++tok;save();
+  const ok=await fontsReady();if(my!==tok)return;
+  for(const k in MET)delete MET[k];
+  $('#wait').hidden=true;
+  LAST=layout();
+  const n=LAST.pages.length;
+  $('#pages').innerHTML=LAST.pages.map((o,i)=>svg(LAST,o,i,n)).join('');
+  $('#count').textContent=`${L().count(n)} · ${PAPER[S.paper].n}`;$('#bar').classList.toggle('one',n===1);
+  $('#pagecss').textContent=`@page{size:${LAST.W}mm ${LAST.H}mm;margin:0}@media print{.sheet{width:${LAST.W}mm!important;height:${(LAST.H-.6).toFixed(1)}mm!important}}`;
+  $('#status').textContent=ok?'':L().e.font;
+}
+
+/* ---------- PDF and print ---------- */
+let jsp=null;
+const lib=()=>jsp||(jsp=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=()=>res(window.jspdf);s.onerror=()=>{jsp=null;rej(new Error('lib'))};document.head.appendChild(s)}));
+var DL=null,inFrame=typeof window.claude?.use==='function';
+if(inFrame){$('#print').hidden=true;window.claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}
+const fname=()=>{const sc=SCRIPTS[S.script],base=(LAST.name||L().blank).replace(/[^\p{L}\p{N} ._-]/gu,'').trim().slice(0,40)||L().blank;return `${PFX[clang(sc)]} ${base}.pdf`};
+$('#pdf').onclick=async()=>{
+  if(!LAST)return;const b=$('#pdf'),st=$('#status'),t=L();b.disabled=true;st.textContent='';
+  try{
+    const {jsPDF}=await lib(),{W,H,pages}=LAST,k=200/25.4;
+    const doc=new jsPDF({unit:'mm',format:[W,H],orientation:'portrait',compress:true});
+    const cv=document.createElement('canvas');cv.width=Math.round(W*k);cv.height=Math.round(H*k);const ctx=cv.getContext('2d');
+    for(let i=0;i<pages.length;i++){
+      b.textContent=t.prep(i+1,pages.length);await new Promise(r=>setTimeout(r,0));
+      draw(ctx,pages[i],k);if(i)doc.addPage([W,H],'portrait');doc.addImage(cv.toDataURL('image/png'),'PNG',0,0,W,H,undefined,'FAST');
+    }
+    const blob=doc.output('blob'),name=fname();
+    if(inFrame){if(!DL)throw{code:'unavailable'};await DL.save({filename:name,data:blob})}
+    else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+  }catch(e){
+    const c=e&&e.code;
+    st.textContent=c==='declined'?'':c==='rate_limited'?t.e.rate:c==='host_unavailable'?t.e.host:(e&&e.message==='lib')?t.e.lib:t.e.gen;
+  }finally{b.disabled=false;b.textContent=L().pdf}
+};
+$('#print').onclick=()=>window.print();
+
+/* ---------- phone page strip ---------- */
+const go=d=>{const el=$('#pages'),sh=[...el.children];if(!sh.length)return;const c=el.scrollLeft+el.clientWidth/2;let i=sh.findIndex(s=>s.offsetLeft+s.offsetWidth>c);i=Math.min(sh.length-1,Math.max(0,(i<0?sh.length-1:i)+d));sh[i].scrollIntoView({behavior:'smooth',inline:'center',block:'nearest'})};
+$('#prevP').onclick=()=>go(-1);$('#nextP').onclick=()=>go(1);
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))return;if(e.key==='ArrowLeft')go(-1);if(e.key==='ArrowRight')go(1)});
+document.fonts&&document.fonts.addEventListener('loadingdone',()=>{if(LAST)update()});
+
+render();update();
+}
+</script>
