@@ -1,63 +1,207 @@
-// Builds public/ from src/: one static page per language, with that language's
-// text already in the HTML (so search engines see it before any JavaScript runs).
+// Builds public/ for almerico.org.
+//
+// Every page lives in src/pages/<id>/ with:
+//   meta.json  slugs, titles, descriptions, nav label, fonts (see docs/page-contract.md)
+//   page.html  what goes inside <main>: its own <style>, markup and <script>
+//   other files are copied to /assets/<id>/
+// The build wraps each page in the shared frame (header, language switch, footer)
+// once per language, and fills every data-i slot with that language's text, so the
+// HTML is already in the right language before any JavaScript runs.
+//
 // Usage: node build.mjs
-import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, readdirSync, existsSync, statSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 
 const SITE = 'https://almerico.org';
-const src = readFileSync('src/propisi.html', 'utf8');
+const LANGS = ['ru', 'uk', 'en', 'fr'];
+const LANG_LABEL = { ru: 'Рус', uk: 'Укр', en: 'Eng', fr: 'Fra' };
+const LANG_NAME = { ru: 'Русский', uk: 'Українська', en: 'English', fr: 'Français' };
+// OUT=dir and ONLY=id1,id2 let several people preview their own pages at once without clashing
+const OUT = process.env.OUT || 'public';
+const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
 
-// The page source starts with a <title> and a description meant for the preview;
-// each built page gets its own, so drop those two lines.
-const lines = src.split('\n');
-if (!lines[0].startsWith('<title>') || !lines[2].startsWith('<meta name="description"')) {
-  throw new Error('src/propisi.html: expected <title> on line 1 and description on line 3');
-}
-const body = [lines[1], ...lines.slice(3)].join('\n');
-
-// Pull the translation table T out of the page script and evaluate it.
-const a = body.indexOf('const T={'), b = body.indexOf('\nconst SIZES');
-if (a < 0 || b < 0) throw new Error('translation table T not found');
-const T = new Function('return ' + body.slice(a + 'const T='.length, b).trim().replace(/;$/, ''))();
-
-const PAGES = {
-  ru: { path: 'propisi', desc: 'Бесплатный генератор прописей: впишите имя ребёнка или слова, выберите русскую или украинскую пропись, английский курсив и распечатайте лист на A4 или Letter.' },
-  uk: { path: 'propysy', desc: 'Безкоштовний генератор прописів: впишіть ім’я дитини або слова, оберіть українські чи російські прописи, англійський курсив і надрукуйте аркуш на A4 або Letter.' },
-  en: { path: 'name-tracing', desc: 'Free name tracing worksheet maker: type your child’s name, pick English cursive, print letters, French, Ukrainian or Russian cursive, and print on Letter or A4.' },
-};
-
+const read = p => readFileSync(p, 'utf8');
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const fav = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%232b6a54'/%3E%3Cpath d='M7 22c3-9 6-12 8-12s1 6-1 8 5-7 7-7-1 7 1 7 3-2 4-3' fill='none' stroke='%23fbf6e6' stroke-width='2.2' stroke-linecap='round'/%3E%3C/svg%3E";
-const alts = Object.entries(PAGES).map(([l, p]) => `<link rel="alternate" hreflang="${l}" href="${SITE}/${p.path}/">`).join('')
-  + `<link rel="alternate" hreflang="x-default" href="${SITE}/">`;
+const fail = msg => { console.error('BUILD ERROR: ' + msg); process.exit(1); };
 
-rmSync('public', { recursive: true, force: true });
-mkdirSync('public', { recursive: true });
-cpSync('static', 'public', { recursive: true });
+const frame = JSON.parse(read('src/shared/frame.json'));
+for (const l of LANGS) if (!frame[l]) fail(`src/shared/frame.json: missing language "${l}"`);
 
-for (const [lang, page] of Object.entries(PAGES)) {
-  const t = T[lang];
-  let html = body;
-  let n = 0;
-  // Replace the text of every element marked data-i="key" with this language's string.
-  html = html.replace(/(<(\w+)\b[^>]*\sdata-i="(\w+)"[^>]*>)([^<]*)(<\/\2>)/g, (m, open, tag, key, _text, close) => {
-    if (typeof t[key] !== 'string') return m;
-    n++;
-    return open + esc(t[key]) + close;
-  });
-  html = html.replace(/(<h1 id="h1">)[\s\S]*?(<\/h1>)/, `$1${t.h1}$2`);
-  if (n < 20) throw new Error(`${lang}: only ${n} text slots replaced, expected 20+`);
+// ---------- load pages ----------
+const pages = readdirSync('src/pages').filter(d => existsSync(`src/pages/${d}/meta.json`) && (!ONLY || ONLY.includes(d))).map(id => {
+  const dir = `src/pages/${id}`;
+  const meta = JSON.parse(read(`${dir}/meta.json`));
+  meta.id = id;
+  meta.dir = dir;
+  meta.body = read(`${dir}/page.html`);
+  for (const k of ['slug', 'title', 'description']) {
+    for (const l of LANGS) if (meta[k]?.[l] == null) fail(`${id}/meta.json: "${k}.${l}" is missing`);
+  }
+  if (meta.kind === 'tool') for (const l of LANGS) if (!meta.nav?.[l]) fail(`${id}/meta.json: "nav.${l}" is missing`);
+  return meta;
+}).sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+const tools = pages.filter(p => p.kind === 'tool');
+const urlOf = (page, lang) => `/${lang}/${page.slug[lang] ? page.slug[lang] + '/' : ''}`;
 
-  const url = `${SITE}/${page.path}/`;
-  const head = `<!doctype html><html lang="${lang}"><head><meta charset="utf-8">`
-    + `<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">`
-    + `<title>${esc(t.title)}</title><meta name="description" content="${esc(page.desc)}">`
-    + `<meta name="almerico-lang" content="${lang}"><link rel="icon" href="${fav}">`
-    + `<link rel="canonical" href="${url}">${alts}`
-    + `<meta property="og:title" content="${esc(t.title)}"><meta property="og:description" content="${esc(page.desc)}">`
-    + `<meta property="og:url" content="${url}"><meta property="og:type" content="website">`
-    + `<style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style></head><body>`;
-
-  mkdirSync(`public/${page.path}`, { recursive: true });
-  writeFileSync(`public/${page.path}/index.html`, head + html + '</body></html>');
-  console.log(`built /${page.path}/ (${lang}, ${n} text slots)`);
+// slugs must be unique per language
+for (const l of LANGS) {
+  const seen = new Set();
+  for (const p of pages) { const u = urlOf(p, l); if (seen.has(u)) fail(`duplicate URL ${u}`); seen.add(u); }
 }
+
+// ---------- i18n filling ----------
+function fillPage(page, lang) {
+  let html = page.body;
+  const m = html.match(/<script type="application\/json" id="i18n">([\s\S]*?)<\/script>/);
+  let dict = {};
+  if (m) {
+    let all;
+    try { all = JSON.parse(m[1]); } catch (e) { fail(`${page.id}: i18n JSON does not parse: ${e.message}`); }
+    for (const l of LANGS) if (!all[l]) fail(`${page.id}: i18n has no "${l}" block`);
+    // every language must have the same keys
+    const keys = Object.keys(all[LANGS[0]]).sort().join(',');
+    for (const l of LANGS) if (Object.keys(all[l]).sort().join(',') !== keys) {
+      const a = new Set(Object.keys(all[LANGS[0]])), b = new Set(Object.keys(all[l]));
+      fail(`${page.id}: i18n "${l}" keys differ from "${LANGS[0]}": missing [${[...a].filter(k => !b.has(k))}], extra [${[...b].filter(k => !a.has(k))}]`);
+    }
+    dict = all[lang];
+    // the page only ships its own language
+    html = html.replace(m[0], `<script type="application/json" id="i18n">${JSON.stringify(dict).replace(/</g, '\\u003c')}</script>`);
+  }
+  const need = (k, where) => { if (typeof dict[k] !== 'string') fail(`${page.id}: data-i${where} key "${k}" missing in i18n.${lang}`); return dict[k]; };
+  // data-i="key": text content of a simple element (no nested tags)
+  html = html.replace(/(<(\w+)\b[^>]*\sdata-i="([\w.-]+)"[^>]*>)([^<]*)(<\/\2>)/g, (_, open, tag, key, _t, close) => open + esc(need(key, '')) + close);
+  // data-i-html="key": trusted inner HTML (may contain tags), the element must close on the same tag
+  html = html.replace(/(<(\w+)\b[^>]*\sdata-i-html="([\w.-]+)"[^>]*>)([\s\S]*?)(<\/\2>)/g, (_, open, tag, key, _t, close) => open + need(key, '-html') + close);
+  // data-i-attr="placeholder:key;aria-label:key2"
+  html = html.replace(/<(\w+)\b([^>]*)\sdata-i-attr="([^"]+)"([^>]*)>/g, (all, tag, a, spec, b) => {
+    let attrs = a + b;
+    for (const pair of spec.split(';')) {
+      const [attr, key] = pair.split(':').map(s => s.trim());
+      const val = esc(need(key, '-attr'));
+      const re = new RegExp(`\\s${attr}="[^"]*"`);
+      attrs = re.test(attrs) ? attrs.replace(re, ` ${attr}="${val}"`) : attrs + ` ${attr}="${val}"`;
+    }
+    return `<${tag}${attrs} data-i-attr="${spec}">`;
+  });
+  return html;
+}
+
+// ---------- frame ----------
+const cssPath = 'src/shared/site.css';
+const cssHash = createHash('sha1').update(read(cssPath)).digest('hex').slice(0, 8);
+const logo = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="7" fill="#f5f1e4"/><path d="M7 22c3-9 6-12 8-12s1 6-1 8 5-7 7-7-1 7 1 7 3-2 4-3" fill="none" stroke="#2b6a54" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+function head(page, lang) {
+  const url = SITE + urlOf(page, lang);
+  const alts = LANGS.map(l => `<link rel="alternate" hreflang="${l}" href="${SITE}${urlOf(page, l)}">`).join('')
+    + `<link rel="alternate" hreflang="x-default" href="${SITE}${page.kind === 'home' ? '/' : urlOf(page, 'en')}">`;
+  const fams = ['Golos+Text:wght@400..700', ...(page.fonts || [])];
+  const fonts = `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>`
+    + `<link href="https://fonts.googleapis.com/css2?${fams.map(f => 'family=' + f).join('&')}&display=swap" rel="stylesheet">`;
+  const og = existsSync(`static/assets/og/${page.id}-${lang}.png`) ? `/assets/og/${page.id}-${lang}.png` : existsSync(`static/assets/og/${page.id}.png`) ? `/assets/og/${page.id}.png` : '/assets/og/site.png';
+  const ld = page.kind === 'tool' ? `<script type="application/ld+json">${JSON.stringify({
+    '@context': 'https://schema.org', '@type': 'WebApplication', name: page.title[lang], description: page.description[lang],
+    url, inLanguage: lang, applicationCategory: 'EducationalApplication', operatingSystem: 'Any',
+    isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'CAD' },
+  }).replace(/</g, '\\u003c')}</script>` : '';
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8">`
+    + `<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">`
+    + `<title>${esc(page.title[lang])}</title><meta name="description" content="${esc(page.description[lang])}">`
+    + `<link rel="canonical" href="${url}">${alts}`
+    + `<meta property="og:type" content="website"><meta property="og:site_name" content="Almerico">`
+    + `<meta property="og:title" content="${esc(page.title[lang])}"><meta property="og:description" content="${esc(page.description[lang])}">`
+    + `<meta property="og:url" content="${url}"><meta property="og:image" content="${SITE}${og}"><meta property="og:locale" content="${{ ru: 'ru_RU', uk: 'uk_UA', en: 'en_CA', fr: 'fr_CA' }[lang]}">`
+    + `<meta name="twitter:card" content="summary_large_image">`
+    + `<meta name="theme-color" content="#2b6a54"><link rel="icon" href="/favicon.svg" type="image/svg+xml">`
+    + fonts + `<link rel="stylesheet" href="/assets/site.css?v=${cssHash}">` + ld
+    + `</head>`;
+}
+
+function header(page, lang) {
+  const f = frame[lang];
+  const nav = tools.map(t => `<a href="${urlOf(t, lang)}"${t.id === page.id ? ' aria-current="page"' : ''}>${esc(t.nav[lang])}</a>`).join('');
+  const langs = LANGS.map(l => `<a href="${urlOf(page, l)}" hreflang="${l}" lang="${l}" title="${LANG_NAME[l]}"${l === lang ? ' aria-current="true"' : ''}>${LANG_LABEL[l]}</a>`).join('');
+  return `<a class="skip" href="#main">${esc(f.skip)}</a>`
+    + `<header class="site-head"><div class="wrap">`
+    + `<a class="brand" href="/${lang}/">${logo}<span>Almerico</span></a>`
+    + `<nav class="site-nav" aria-label="${esc(f.navLabel)}">${nav}</nav>`
+    + `<nav class="langs" aria-label="${esc(f.langLabel)}">${langs}</nav>`
+    + `</div></header>`;
+}
+
+function footer(page, lang) {
+  const f = frame[lang];
+  const privacy = pages.find(p => p.id === 'privacy');
+  const credits = page.credits?.[lang] ? `<span class="credits">${page.credits[lang]}</span>` : '';
+  return `<footer class="site-foot"><div class="wrap">`
+    + `<span><b>almerico.org</b> · ${esc(f.tagline)}</span>`
+    + (privacy ? `<a href="${urlOf(privacy, lang)}">${esc(privacy.nav?.[lang] || privacy.title[lang])}</a>` : '')
+    + `<a href="https://github.com/almerico/almerico-site">${esc(f.source)}</a>`
+    + credits
+    + `</div></footer>`;
+}
+
+// ---------- write ----------
+rmSync(OUT, { recursive: true, force: true });
+mkdirSync(`${OUT}/assets`, { recursive: true });
+if (existsSync('static')) cpSync('static', OUT, { recursive: true });
+cpSync(cssPath, `${OUT}/assets/site.css`);
+
+// site data every page can read: tool list with URLs and labels (used by the home page)
+const siteData = {};
+for (const l of LANGS) siteData[l] = tools.map(t => ({ id: t.id, url: urlOf(t, l), nav: t.nav[l], title: t.title[l], description: t.description[l], card: t.card?.[l] || t.description[l] }));
+
+for (const page of pages) {
+  // extra files next to page.html go to /assets/<id>/
+  for (const f of readdirSync(page.dir)) {
+    if (f === 'meta.json' || f === 'page.html') continue;
+    mkdirSync(`${OUT}/assets/${page.id}`, { recursive: true });
+    cpSync(`${page.dir}/${f}`, `${OUT}/assets/${page.id}/${f}`, { recursive: true });
+  }
+  for (const lang of LANGS) {
+    let body = fillPage(page, lang);
+    body = body.replace('<!--TOOLS-->', `<script type="application/json" id="site-tools">${JSON.stringify(siteData[lang]).replace(/</g, '\\u003c')}</script>`);
+    // static tool cards for the home page (icon: src/pages/<tool>/icon.svg if present)
+    body = body.replace('<!--TOOL-CARDS-->', `<ul class="tool-cards">` + tools.map(t => {
+      const icon = existsSync(`${t.dir}/icon.svg`) ? `<img src="/assets/${t.id}/icon.svg" alt="" width="64" height="64">` : '';
+      return `<li><a href="${urlOf(t, lang)}">${icon}<span class="tc-name">${esc(t.nav[lang])}</span>`
+        + `<span class="tc-title">${esc(t.title[lang])}</span><span class="tc-text">${esc(t.card?.[lang] || t.description[lang])}</span></a></li>`;
+    }).join('') + `</ul>`);
+    const html = head(page, lang)
+      + `<body class="page-${page.kind} tool-${page.id}">`
+      + header(page, lang)
+      + `<main id="main">${body}</main>`
+      + footer(page, lang)
+      + `</body></html>`;
+    const dir = `${OUT}${urlOf(page, lang)}`;
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(`${dir}index.html`, html);
+  }
+  console.log(`built ${page.id.padEnd(10)} ${LANGS.map(l => urlOf(page, l)).join('  ')}`);
+}
+
+// root: pick a language
+const rootLinks = LANGS.map(l => `<a href="/${l}/" hreflang="${l}" lang="${l}">${LANG_NAME[l]}</a>`).join('');
+writeFileSync(`${OUT}/index.html`, `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`
+  + `<title>Almerico</title><meta name="description" content="Free printable tools for parents, teachers and therapists: handwriting sheets, visual schedules and more, in Russian, Ukrainian, English and French.">`
+  + `<link rel="canonical" href="${SITE}/">` + LANGS.map(l => `<link rel="alternate" hreflang="${l}" href="${SITE}/${l}/">`).join('') + `<link rel="alternate" hreflang="x-default" href="${SITE}/">`
+  + `<link rel="icon" href="/favicon.svg" type="image/svg+xml">`
+  + `<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#2b6a54;color:#f5f1e4;font:18px/1.6 system-ui,sans-serif;text-align:center}a{color:#f5f1e4;margin:0 12px;font-weight:600}</style>`
+  + `<script>(function(){var L=${JSON.stringify(LANGS)},p=null;try{p=localStorage.getItem("almerico-lang")}catch(e){}`
+  + `var n=(navigator.languages||[navigator.language||""]).map(function(x){return String(x).slice(0,2).toLowerCase()});`
+  + `var l=L.indexOf(p)>=0?p:(n.filter(function(x){return L.indexOf(x)>=0})[0]||"en");location.replace("/"+l+"/")})()</script>`
+  + `</head><body><main><p><b>Almerico</b></p><p>${rootLinks}</p></main></body></html>`);
+
+// 404
+writeFileSync(`${OUT}/404.html`, `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>404 · Almerico</title><meta name="robots" content="noindex">`
+  + `<link rel="stylesheet" href="/assets/site.css?v=${cssHash}"></head><body><main class="wrap narrow" style="padding-block:15vh">`
+  + `<h1 style="font-size:40px;margin:0 0 8px">404</h1><p>Страница не найдена · Сторінку не знайдено · Page not found · Page introuvable</p><p>${rootLinks.replace(/<a /g, '<a style="margin-right:16px" ')}</p></main></body></html>`);
+
+// sitemap with language alternates
+const today = new Date().toISOString().slice(0, 10);
+const urls = pages.flatMap(p => LANGS.map(l => `<url><loc>${SITE}${urlOf(p, l)}</loc><lastmod>${today}</lastmod>`
+  + LANGS.map(a => `<xhtml:link rel="alternate" hreflang="${a}" href="${SITE}${urlOf(p, a)}"/>`).join('') + `</url>`));
+writeFileSync(`${OUT}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`);
+writeFileSync(`${OUT}/robots.txt`, `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
+console.log(`sitemap: ${urls.length} URLs`);

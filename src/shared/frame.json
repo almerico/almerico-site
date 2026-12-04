@@ -1,0 +1,6 @@
+{
+  "ru": { "skip": "К содержанию", "navLabel": "Инструменты", "langLabel": "Язык", "tagline": "бесплатные листы и карточки для печати, без регистрации", "source": "Исходный код" },
+  "uk": { "skip": "До змісту", "navLabel": "Інструменти", "langLabel": "Мова", "tagline": "безкоштовні аркуші й картки для друку, без реєстрації", "source": "Вихідний код" },
+  "en": { "skip": "Skip to content", "navLabel": "Tools", "langLabel": "Language", "tagline": "free printable sheets and cards, no sign-up", "source": "Source code" },
+  "fr": { "skip": "Aller au contenu", "navLabel": "Outils", "langLabel": "Langue", "tagline": "fiches et cartes gratuites à imprimer, sans inscription", "source": "Code source" }
+}

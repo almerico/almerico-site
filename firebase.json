@@ -3,8 +3,14 @@
     "public": "public",
     "cleanUrls": true,
     "trailingSlash": true,
+    "redirects": [
+      { "source": "/propisi{,/**}", "destination": "/ru/propisi/", "type": 301 },
+      { "source": "/propysy{,/**}", "destination": "/uk/propysy/", "type": 301 },
+      { "source": "/name-tracing{,/**}", "destination": "/en/name-tracing/", "type": 301 }
+    ],
     "headers": [
-      { "source": "**/*.html", "headers": [{ "key": "Cache-Control", "value": "public, max-age=300" }] }
+      { "source": "**/*.html", "headers": [{ "key": "Cache-Control", "value": "public, max-age=300" }] },
+      { "source": "/assets/**", "headers": [{ "key": "Cache-Control", "value": "public, max-age=3600" }] }
     ]
   }
 }

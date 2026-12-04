@@ -1,0 +1,1501 @@
+{
+"source": "ARASAAC pictograms (https://arasaac.org), author Sergio Palao, Government of Aragón, licence CC BY-NC-SA 4.0. Image URL: https://static.arasaac.org/pictograms/{id}/{id}_500.png (also _300, _2500). IDs chosen by hand from ARASAAC search results on 2026-12-04; labels written for almerico.org.",
+"langs": [
+"en",
+"fr",
+"ru",
+"uk"
+],
+"cats": {
+"routine": {
+"en": "Daily routine",
+"fr": "Routine",
+"ru": "Распорядок дня",
+"uk": "Розпорядок дня"
+},
+"places": {
+"en": "Places & outings",
+"fr": "Lieux et sorties",
+"ru": "Места и прогулки",
+"uk": "Місця і прогулянки"
+},
+"people": {
+"en": "People",
+"fr": "Personnes",
+"ru": "Люди",
+"uk": "Люди"
+},
+"health": {
+"en": "Doctor & hospital",
+"fr": "Médecin et hôpital",
+"ru": "Врач и больница",
+"uk": "Лікар і лікарня"
+},
+"school": {
+"en": "School",
+"fr": "École",
+"ru": "Школа",
+"uk": "Школа"
+},
+"feelings": {
+"en": "Feelings",
+"fr": "Émotions",
+"ru": "Чувства",
+"uk": "Почуття"
+},
+"talk": {
+"en": "Talk",
+"fr": "Communiquer",
+"ru": "Общение",
+"uk": "Спілкування"
+},
+"body": {
+"en": "Body",
+"fr": "Corps",
+"ru": "Тело",
+"uk": "Тіло"
+}
+},
+"items": [
+{
+"key": "wake_up",
+"cat": "routine",
+"id": 8988,
+"en": "wake up",
+"fr": "se réveiller",
+"ru": "проснуться",
+"uk": "прокинутися"
+},
+{
+"key": "toilet",
+"cat": "routine",
+"id": 2430,
+"en": "toilet",
+"fr": "toilettes",
+"ru": "туалет",
+"uk": "туалет"
+},
+{
+"key": "wash_hands",
+"cat": "routine",
+"id": 8975,
+"en": "wash hands",
+"fr": "se laver les mains",
+"ru": "помыть руки",
+"uk": "помити руки"
+},
+{
+"key": "brush_teeth",
+"cat": "routine",
+"id": 2326,
+"en": "brush teeth",
+"fr": "se brosser les dents",
+"ru": "почистить зубы",
+"uk": "почистити зуби"
+},
+{
+"key": "shower",
+"cat": "routine",
+"id": 2370,
+"en": "shower",
+"fr": "douche",
+"ru": "душ",
+"uk": "душ"
+},
+{
+"key": "bath",
+"cat": "routine",
+"id": 25843,
+"en": "bath",
+"fr": "bain",
+"ru": "ванна",
+"uk": "ванна"
+},
+{
+"key": "get_dressed",
+"cat": "routine",
+"id": 2781,
+"en": "get dressed",
+"fr": "s’habiller",
+"ru": "одеться",
+"uk": "одягнутися"
+},
+{
+"key": "pajamas",
+"cat": "routine",
+"id": 2522,
+"en": "pajamas",
+"fr": "pyjama",
+"ru": "пижама",
+"uk": "піжама"
+},
+{
+"key": "comb",
+"cat": "routine",
+"id": 26947,
+"en": "comb hair",
+"fr": "se peigner",
+"ru": "причесаться",
+"uk": "зачесатися"
+},
+{
+"key": "shoes",
+"cat": "routine",
+"id": 14534,
+"en": "put on shoes",
+"fr": "mettre ses chaussures",
+"ru": "обуться",
+"uk": "взутися"
+},
+{
+"key": "coat",
+"cat": "routine",
+"id": 27052,
+"en": "put on a coat",
+"fr": "mettre son manteau",
+"ru": "надеть куртку",
+"uk": "вдягнути куртку"
+},
+{
+"key": "backpack",
+"cat": "routine",
+"id": 2475,
+"en": "backpack",
+"fr": "sac à dos",
+"ru": "рюкзак",
+"uk": "рюкзак"
+},
+{
+"key": "breakfast",
+"cat": "routine",
+"id": 4626,
+"en": "breakfast",
+"fr": "petit-déjeuner",
+"ru": "завтрак",
+"uk": "сніданок"
+},
+{
+"key": "lunch",
+"cat": "routine",
+"id": 4609,
+"en": "lunch",
+"fr": "dîner",
+"ru": "обед",
+"uk": "обід"
+},
+{
+"key": "dinner",
+"cat": "routine",
+"id": 4592,
+"en": "dinner",
+"fr": "souper",
+"ru": "ужин",
+"uk": "вечеря"
+},
+{
+"key": "snack",
+"cat": "routine",
+"id": 4694,
+"en": "snack",
+"fr": "collation",
+"ru": "перекус",
+"uk": "перекус"
+},
+{
+"key": "water",
+"cat": "routine",
+"id": 4768,
+"en": "drink water",
+"fr": "boire de l’eau",
+"ru": "попить воды",
+"uk": "попити води"
+},
+{
+"key": "sleep",
+"cat": "routine",
+"id": 2369,
+"en": "sleep",
+"fr": "dormir",
+"ru": "спать",
+"uk": "спати"
+},
+{
+"key": "nap",
+"cat": "routine",
+"id": 28425,
+"en": "nap",
+"fr": "sieste",
+"ru": "тихий час",
+"uk": "денний сон"
+},
+{
+"key": "bedtime",
+"cat": "routine",
+"id": 6027,
+"en": "go to bed",
+"fr": "aller au lit",
+"ru": "ложиться спать",
+"uk": "лягати спати"
+},
+{
+"key": "read",
+"cat": "routine",
+"id": 7141,
+"en": "read",
+"fr": "lire",
+"ru": "читать",
+"uk": "читати"
+},
+{
+"key": "homework",
+"cat": "routine",
+"id": 11228,
+"en": "homework",
+"fr": "devoirs",
+"ru": "домашнее задание",
+"uk": "домашнє завдання"
+},
+{
+"key": "play",
+"cat": "routine",
+"id": 23392,
+"en": "play",
+"fr": "jouer",
+"ru": "играть",
+"uk": "гратися"
+},
+{
+"key": "tablet",
+"cat": "routine",
+"id": 29151,
+"en": "tablet",
+"fr": "tablette",
+"ru": "планшет",
+"uk": "планшет"
+},
+{
+"key": "tv",
+"cat": "routine",
+"id": 7296,
+"en": "watch TV",
+"fr": "regarder la télé",
+"ru": "смотреть телевизор",
+"uk": "дивитися телевізор"
+},
+{
+"key": "music",
+"cat": "routine",
+"id": 2746,
+"en": "listen to music",
+"fr": "écouter de la musique",
+"ru": "слушать музыку",
+"uk": "слухати музику"
+},
+{
+"key": "tidy",
+"cat": "routine",
+"id": 8680,
+"en": "tidy up toys",
+"fr": "ranger les jouets",
+"ru": "убрать игрушки",
+"uk": "прибрати іграшки"
+},
+{
+"key": "wait",
+"cat": "routine",
+"id": 8109,
+"en": "wait",
+"fr": "attendre",
+"ru": "ждать",
+"uk": "чекати"
+},
+{
+"key": "rest",
+"cat": "routine",
+"id": 3299,
+"en": "rest",
+"fr": "se reposer",
+"ru": "отдохнуть",
+"uk": "відпочити"
+},
+{
+"key": "cook",
+"cat": "routine",
+"id": 2342,
+"en": "cook",
+"fr": "cuisiner",
+"ru": "готовить",
+"uk": "готувати"
+},
+{
+"key": "headphones",
+"cat": "routine",
+"id": 5915,
+"en": "headphones",
+"fr": "casque",
+"ru": "наушники",
+"uk": "навушники"
+},
+{
+"key": "earmuffs",
+"cat": "routine",
+"id": 37857,
+"en": "ear defenders",
+"fr": "casque antibruit",
+"ru": "шумоподавляющие наушники",
+"uk": "шумозахисні навушники"
+},
+{
+"key": "go_out",
+"cat": "places",
+"id": 2806,
+"en": "go outside",
+"fr": "sortir",
+"ru": "выйти на улицу",
+"uk": "вийти надвір"
+},
+{
+"key": "walk",
+"cat": "places",
+"id": 8651,
+"en": "go for a walk",
+"fr": "se promener",
+"ru": "гулять",
+"uk": "гуляти"
+},
+{
+"key": "playground",
+"cat": "places",
+"id": 2859,
+"en": "playground",
+"fr": "parc de jeux",
+"ru": "детская площадка",
+"uk": "дитячий майданчик"
+},
+{
+"key": "park",
+"cat": "places",
+"id": 5379,
+"en": "park",
+"fr": "parc",
+"ru": "парк",
+"uk": "парк"
+},
+{
+"key": "pool",
+"cat": "places",
+"id": 3142,
+"en": "swimming pool",
+"fr": "piscine",
+"ru": "бассейн",
+"uk": "басейн"
+},
+{
+"key": "shopping",
+"cat": "places",
+"id": 28665,
+"en": "shopping",
+"fr": "faire l’épicerie",
+"ru": "магазин",
+"uk": "покупки"
+},
+{
+"key": "car",
+"cat": "places",
+"id": 2339,
+"en": "car",
+"fr": "auto",
+"ru": "машина",
+"uk": "машина"
+},
+{
+"key": "bus",
+"cat": "places",
+"id": 2262,
+"en": "bus",
+"fr": "autobus",
+"ru": "автобус",
+"uk": "автобус"
+},
+{
+"key": "school",
+"cat": "places",
+"id": 3082,
+"en": "school",
+"fr": "école",
+"ru": "школа",
+"uk": "школа"
+},
+{
+"key": "home",
+"cat": "places",
+"id": 6964,
+"en": "home",
+"fr": "maison",
+"ru": "дом",
+"uk": "дім"
+},
+{
+"key": "library",
+"cat": "places",
+"id": 6063,
+"en": "library",
+"fr": "bibliothèque",
+"ru": "библиотека",
+"uk": "бібліотека"
+},
+{
+"key": "mom",
+"cat": "people",
+"id": 2458,
+"en": "mom",
+"fr": "maman",
+"ru": "мама",
+"uk": "мама"
+},
+{
+"key": "dad",
+"cat": "people",
+"id": 2497,
+"en": "dad",
+"fr": "papa",
+"ru": "папа",
+"uk": "тато"
+},
+{
+"key": "grandma",
+"cat": "people",
+"id": 23710,
+"en": "grandma",
+"fr": "grand-maman",
+"ru": "бабушка",
+"uk": "бабуся"
+},
+{
+"key": "grandpa",
+"cat": "people",
+"id": 23718,
+"en": "grandpa",
+"fr": "grand-papa",
+"ru": "дедушка",
+"uk": "дідусь"
+},
+{
+"key": "brother",
+"cat": "people",
+"id": 2423,
+"en": "brother",
+"fr": "frère",
+"ru": "брат",
+"uk": "брат"
+},
+{
+"key": "sister",
+"cat": "people",
+"id": 2422,
+"en": "sister",
+"fr": "sœur",
+"ru": "сестра",
+"uk": "сестра"
+},
+{
+"key": "baby",
+"cat": "people",
+"id": 6060,
+"en": "baby",
+"fr": "bébé",
+"ru": "малыш",
+"uk": "малюк"
+},
+{
+"key": "teacher",
+"cat": "people",
+"id": 6556,
+"en": "teacher",
+"fr": "enseignant",
+"ru": "учитель",
+"uk": "вчитель"
+},
+{
+"key": "friend",
+"cat": "people",
+"id": 25790,
+"en": "friend",
+"fr": "ami",
+"ru": "друг",
+"uk": "друг"
+},
+{
+"key": "family",
+"cat": "people",
+"id": 2392,
+"en": "family",
+"fr": "famille",
+"ru": "семья",
+"uk": "родина"
+},
+{
+"key": "doctor",
+"cat": "people",
+"id": 2467,
+"en": "doctor",
+"fr": "médecin",
+"ru": "врач",
+"uk": "лікар"
+},
+{
+"key": "nurse",
+"cat": "people",
+"id": 2375,
+"en": "nurse",
+"fr": "infirmière",
+"ru": "медсестра",
+"uk": "медсестра"
+},
+{
+"key": "dentist",
+"cat": "people",
+"id": 2733,
+"en": "dentist",
+"fr": "dentiste",
+"ru": "стоматолог",
+"uk": "стоматолог"
+},
+{
+"key": "speech",
+"cat": "people",
+"id": 2454,
+"en": "speech therapist",
+"fr": "orthophoniste",
+"ru": "логопед",
+"uk": "логопед"
+},
+{
+"key": "ot",
+"cat": "people",
+"id": 16084,
+"en": "occupational therapist",
+"fr": "ergothérapeute",
+"ru": "эрготерапевт",
+"uk": "ерготерапевт"
+},
+{
+"key": "physio",
+"cat": "people",
+"id": 2395,
+"en": "physiotherapist",
+"fr": "physiothérapeute",
+"ru": "физиотерапевт",
+"uk": "фізіотерапевт"
+},
+{
+"key": "hospital",
+"cat": "health",
+"id": 3116,
+"en": "hospital",
+"fr": "hôpital",
+"ru": "больница",
+"uk": "лікарня"
+},
+{
+"key": "hospital_bed",
+"cat": "health",
+"id": 35341,
+"en": "hospital bed",
+"fr": "lit d’hôpital",
+"ru": "больничная кровать",
+"uk": "лікарняне ліжко"
+},
+{
+"key": "gown",
+"cat": "health",
+"id": 32282,
+"en": "hospital gown",
+"fr": "jaquette d’hôpital",
+"ru": "больничная рубашка",
+"uk": "лікарняна сорочка"
+},
+{
+"key": "waiting_room",
+"cat": "health",
+"id": 24633,
+"en": "waiting room",
+"fr": "salle d’attente",
+"ru": "зал ожидания",
+"uk": "зала очікування"
+},
+{
+"key": "medicine",
+"cat": "health",
+"id": 2855,
+"en": "medicine",
+"fr": "médicament",
+"ru": "лекарство",
+"uk": "ліки"
+},
+{
+"key": "syrup",
+"cat": "health",
+"id": 2962,
+"en": "syrup",
+"fr": "sirop",
+"ru": "сироп",
+"uk": "сироп"
+},
+{
+"key": "injection",
+"cat": "health",
+"id": 5601,
+"en": "shot",
+"fr": "piqûre",
+"ru": "укол",
+"uk": "укол"
+},
+{
+"key": "vaccine",
+"cat": "health",
+"id": 30074,
+"en": "vaccine",
+"fr": "vaccin",
+"ru": "прививка",
+"uk": "щеплення"
+},
+{
+"key": "blood_test",
+"cat": "health",
+"id": 5901,
+"en": "blood test",
+"fr": "prise de sang",
+"ru": "анализ крови",
+"uk": "аналіз крові"
+},
+{
+"key": "iv",
+"cat": "health",
+"id": 27806,
+"en": "IV drip",
+"fr": "soluté",
+"ru": "капельница",
+"uk": "крапельниця"
+},
+{
+"key": "blood_pressure",
+"cat": "health",
+"id": 8235,
+"en": "blood pressure",
+"fr": "pression",
+"ru": "давление",
+"uk": "тиск"
+},
+{
+"key": "thermometer",
+"cat": "health",
+"id": 2789,
+"en": "thermometer",
+"fr": "thermomètre",
+"ru": "градусник",
+"uk": "градусник"
+},
+{
+"key": "stethoscope",
+"cat": "health",
+"id": 6000,
+"en": "stethoscope",
+"fr": "stéthoscope",
+"ru": "стетоскоп",
+"uk": "стетоскоп"
+},
+{
+"key": "xray",
+"cat": "health",
+"id": 6198,
+"en": "X-ray",
+"fr": "radiographie",
+"ru": "рентген",
+"uk": "рентген"
+},
+{
+"key": "operation",
+"cat": "health",
+"id": 27925,
+"en": "operation",
+"fr": "opération",
+"ru": "операция",
+"uk": "операція"
+},
+{
+"key": "bandage",
+"cat": "health",
+"id": 6243,
+"en": "bandage",
+"fr": "pansement",
+"ru": "бинт",
+"uk": "бинт"
+},
+{
+"key": "mask",
+"cat": "health",
+"id": 5904,
+"en": "mask",
+"fr": "masque",
+"ru": "маска",
+"uk": "маска"
+},
+{
+"key": "wheelchair",
+"cat": "health",
+"id": 6212,
+"en": "wheelchair",
+"fr": "fauteuil roulant",
+"ru": "инвалидная коляска",
+"uk": "інвалідний візок"
+},
+{
+"key": "ambulance",
+"cat": "health",
+"id": 2251,
+"en": "ambulance",
+"fr": "ambulance",
+"ru": "скорая помощь",
+"uk": "швидка допомога"
+},
+{
+"key": "glasses",
+"cat": "health",
+"id": 3329,
+"en": "glasses",
+"fr": "lunettes",
+"ru": "очки",
+"uk": "окуляри"
+},
+{
+"key": "hearing_aid",
+"cat": "health",
+"id": 5912,
+"en": "hearing aid",
+"fr": "appareil auditif",
+"ru": "слуховой аппарат",
+"uk": "слуховий апарат"
+},
+{
+"key": "pain",
+"cat": "health",
+"id": 2367,
+"en": "it hurts",
+"fr": "j’ai mal",
+"ru": "больно",
+"uk": "боляче"
+},
+{
+"key": "sick",
+"cat": "health",
+"id": 3308,
+"en": "I feel sick",
+"fr": "je suis malade",
+"ru": "мне плохо",
+"uk": "мені погано"
+},
+{
+"key": "vomit",
+"cat": "health",
+"id": 2777,
+"en": "throw up",
+"fr": "vomir",
+"ru": "тошнит",
+"uk": "нудить"
+},
+{
+"key": "cough",
+"cat": "health",
+"id": 3406,
+"en": "cough",
+"fr": "tousser",
+"ru": "кашель",
+"uk": "кашель"
+},
+{
+"key": "fever",
+"cat": "health",
+"id": 5470,
+"en": "fever",
+"fr": "fièvre",
+"ru": "температура",
+"uk": "температура"
+},
+{
+"key": "classroom",
+"cat": "school",
+"id": 9815,
+"en": "classroom",
+"fr": "classe",
+"ru": "класс",
+"uk": "клас"
+},
+{
+"key": "circle_time",
+"cat": "school",
+"id": 27575,
+"en": "circle time",
+"fr": "causerie",
+"ru": "утренний круг",
+"uk": "ранкове коло"
+},
+{
+"key": "draw",
+"cat": "school",
+"id": 8088,
+"en": "draw",
+"fr": "dessiner",
+"ru": "рисовать",
+"uk": "малювати"
+},
+{
+"key": "paint",
+"cat": "school",
+"id": 4950,
+"en": "paint",
+"fr": "peindre",
+"ru": "рисовать красками",
+"uk": "малювати фарбами"
+},
+{
+"key": "gym",
+"cat": "school",
+"id": 24785,
+"en": "gym",
+"fr": "éducation physique",
+"ru": "физкультура",
+"uk": "фізкультура"
+},
+{
+"key": "recess",
+"cat": "school",
+"id": 27339,
+"en": "recess",
+"fr": "récréation",
+"ru": "перемена",
+"uk": "перерва"
+},
+{
+"key": "computer",
+"cat": "school",
+"id": 7190,
+"en": "computer",
+"fr": "ordinateur",
+"ru": "компьютер",
+"uk": "комп’ютер"
+},
+{
+"key": "math",
+"cat": "school",
+"id": 36373,
+"en": "math",
+"fr": "mathématiques",
+"ru": "математика",
+"uk": "математика"
+},
+{
+"key": "write",
+"cat": "school",
+"id": 2380,
+"en": "write",
+"fr": "écrire",
+"ru": "писать",
+"uk": "писати"
+},
+{
+"key": "sit",
+"cat": "school",
+"id": 6611,
+"en": "sit down",
+"fr": "s’asseoir",
+"ru": "сесть",
+"uk": "сісти"
+},
+{
+"key": "listen",
+"cat": "school",
+"id": 6572,
+"en": "listen",
+"fr": "écouter",
+"ru": "слушать",
+"uk": "слухати"
+},
+{
+"key": "raise_hand",
+"cat": "school",
+"id": 16885,
+"en": "raise your hand",
+"fr": "lever la main",
+"ru": "поднять руку",
+"uk": "підняти руку"
+},
+{
+"key": "lunch_box",
+"cat": "school",
+"id": 39457,
+"en": "lunch box",
+"fr": "boîte à lunch",
+"ru": "ланч-бокс",
+"uk": "ланчбокс"
+},
+{
+"key": "scissors",
+"cat": "school",
+"id": 6664,
+"en": "scissors",
+"fr": "ciseaux",
+"ru": "ножницы",
+"uk": "ножиці"
+},
+{
+"key": "glue",
+"cat": "school",
+"id": 2510,
+"en": "glue",
+"fr": "colle",
+"ru": "клей",
+"uk": "клей"
+},
+{
+"key": "happy",
+"cat": "feelings",
+"id": 35533,
+"en": "happy",
+"fr": "joie",
+"ru": "радость",
+"uk": "радість"
+},
+{
+"key": "sad",
+"cat": "feelings",
+"id": 35545,
+"en": "sad",
+"fr": "tristesse",
+"ru": "грусть",
+"uk": "сум"
+},
+{
+"key": "angry",
+"cat": "feelings",
+"id": 35539,
+"en": "angry",
+"fr": "colère",
+"ru": "злость",
+"uk": "злість"
+},
+{
+"key": "scared",
+"cat": "feelings",
+"id": 35535,
+"en": "scared",
+"fr": "peur",
+"ru": "страх",
+"uk": "страх"
+},
+{
+"key": "tired",
+"cat": "feelings",
+"id": 35537,
+"en": "tired",
+"fr": "fatigue",
+"ru": "усталость",
+"uk": "втома"
+},
+{
+"key": "calm",
+"cat": "feelings",
+"id": 31310,
+"en": "calm",
+"fr": "calme",
+"ru": "спокойствие",
+"uk": "спокій"
+},
+{
+"key": "surprised",
+"cat": "feelings",
+"id": 35529,
+"en": "surprised",
+"fr": "surprise",
+"ru": "удивление",
+"uk": "здивування"
+},
+{
+"key": "bored",
+"cat": "feelings",
+"id": 35531,
+"en": "bored",
+"fr": "ennui",
+"ru": "скука",
+"uk": "нудьга"
+},
+{
+"key": "worried",
+"cat": "feelings",
+"id": 36341,
+"en": "worried",
+"fr": "inquiétude",
+"ru": "тревога",
+"uk": "тривога"
+},
+{
+"key": "hungry",
+"cat": "feelings",
+"id": 4962,
+"en": "hungry",
+"fr": "j’ai faim",
+"ru": "хочу есть",
+"uk": "хочу їсти"
+},
+{
+"key": "thirsty",
+"cat": "feelings",
+"id": 4963,
+"en": "thirsty",
+"fr": "j’ai soif",
+"ru": "хочу пить",
+"uk": "хочу пити"
+},
+{
+"key": "hot",
+"cat": "feelings",
+"id": 26716,
+"en": "hot",
+"fr": "j’ai chaud",
+"ru": "жарко",
+"uk": "жарко"
+},
+{
+"key": "cold",
+"cat": "feelings",
+"id": 26865,
+"en": "cold",
+"fr": "j’ai froid",
+"ru": "холодно",
+"uk": "холодно"
+},
+{
+"key": "love",
+"cat": "feelings",
+"id": 6600,
+"en": "love",
+"fr": "amour",
+"ru": "люблю",
+"uk": "люблю"
+},
+{
+"key": "yes",
+"cat": "talk",
+"id": 5584,
+"en": "yes",
+"fr": "oui",
+"ru": "да",
+"uk": "так"
+},
+{
+"key": "no",
+"cat": "talk",
+"id": 5526,
+"en": "no",
+"fr": "non",
+"ru": "нет",
+"uk": "ні"
+},
+{
+"key": "more",
+"cat": "talk",
+"id": 5508,
+"en": "more",
+"fr": "encore",
+"ru": "ещё",
+"uk": "ще"
+},
+{
+"key": "stop",
+"cat": "talk",
+"id": 7196,
+"en": "stop",
+"fr": "arrête",
+"ru": "стоп",
+"uk": "стоп"
+},
+{
+"key": "help",
+"cat": "talk",
+"id": 32648,
+"en": "help",
+"fr": "aide-moi",
+"ru": "помоги",
+"uk": "допоможи"
+},
+{
+"key": "finished",
+"cat": "talk",
+"id": 28429,
+"en": "all done",
+"fr": "fini",
+"ru": "всё",
+"uk": "усе"
+},
+{
+"key": "again",
+"cat": "talk",
+"id": 37163,
+"en": "again",
+"fr": "encore une fois",
+"ru": "ещё раз",
+"uk": "ще раз"
+},
+{
+"key": "want",
+"cat": "talk",
+"id": 5441,
+"en": "I want",
+"fr": "je veux",
+"ru": "хочу",
+"uk": "хочу"
+},
+{
+"key": "like",
+"cat": "talk",
+"id": 37826,
+"en": "I like it",
+"fr": "j’aime ça",
+"ru": "нравится",
+"uk": "подобається"
+},
+{
+"key": "dislike",
+"cat": "talk",
+"id": 6155,
+"en": "I don't like it",
+"fr": "je n’aime pas ça",
+"ru": "не нравится",
+"uk": "не подобається"
+},
+{
+"key": "break",
+"cat": "talk",
+"id": 3299,
+"en": "break",
+"fr": "pause",
+"ru": "перерыв",
+"uk": "перерва"
+},
+{
+"key": "hug",
+"cat": "talk",
+"id": 4550,
+"en": "hug",
+"fr": "câlin",
+"ru": "обнять",
+"uk": "обійняти"
+},
+{
+"key": "look",
+"cat": "talk",
+"id": 6564,
+"en": "look",
+"fr": "regarde",
+"ru": "смотри",
+"uk": "дивись"
+},
+{
+"key": "go",
+"cat": "talk",
+"id": 8142,
+"en": "go",
+"fr": "aller",
+"ru": "идти",
+"uk": "йти"
+},
+{
+"key": "come",
+"cat": "talk",
+"id": 11708,
+"en": "come",
+"fr": "viens",
+"ru": "иди сюда",
+"uk": "іди сюди"
+},
+{
+"key": "give",
+"cat": "talk",
+"id": 17038,
+"en": "give",
+"fr": "donne",
+"ru": "дай",
+"uk": "дай"
+},
+{
+"key": "open",
+"cat": "talk",
+"id": 4549,
+"en": "open",
+"fr": "ouvrir",
+"ru": "открыть",
+"uk": "відкрити"
+},
+{
+"key": "close",
+"cat": "talk",
+"id": 2697,
+"en": "close",
+"fr": "fermer",
+"ru": "закрыть",
+"uk": "закрити"
+},
+{
+"key": "me",
+"cat": "talk",
+"id": 6632,
+"en": "me",
+"fr": "moi",
+"ru": "я",
+"uk": "я"
+},
+{
+"key": "you",
+"cat": "talk",
+"id": 6625,
+"en": "you",
+"fr": "toi",
+"ru": "ты",
+"uk": "ти"
+},
+{
+"key": "eat",
+"cat": "talk",
+"id": 6456,
+"en": "eat",
+"fr": "manger",
+"ru": "есть",
+"uk": "їсти"
+},
+{
+"key": "drink",
+"cat": "talk",
+"id": 6061,
+"en": "drink",
+"fr": "boire",
+"ru": "пить",
+"uk": "пити"
+},
+{
+"key": "please",
+"cat": "talk",
+"id": 8195,
+"en": "please",
+"fr": "s’il te plaît",
+"ru": "пожалуйста",
+"uk": "будь ласка"
+},
+{
+"key": "thanks",
+"cat": "talk",
+"id": 8129,
+"en": "thank you",
+"fr": "merci",
+"ru": "спасибо",
+"uk": "дякую"
+},
+{
+"key": "hello",
+"cat": "talk",
+"id": 6522,
+"en": "hello",
+"fr": "bonjour",
+"ru": "привет",
+"uk": "привіт"
+},
+{
+"key": "bye",
+"cat": "talk",
+"id": 6028,
+"en": "goodbye",
+"fr": "au revoir",
+"ru": "пока",
+"uk": "бувай"
+},
+{
+"key": "wc",
+"cat": "talk",
+"id": 5921,
+"en": "bathroom",
+"fr": "toilettes",
+"ru": "туалет",
+"uk": "туалет"
+},
+{
+"key": "quiet",
+"cat": "talk",
+"id": 38050,
+"en": "quiet",
+"fr": "calme",
+"ru": "тихо",
+"uk": "тихо"
+},
+{
+"key": "loud",
+"cat": "talk",
+"id": 7157,
+"en": "too loud",
+"fr": "trop de bruit",
+"ru": "громко",
+"uk": "гучно"
+},
+{
+"key": "now",
+"cat": "talk",
+"id": 13026,
+"en": "now",
+"fr": "maintenant",
+"ru": "сейчас",
+"uk": "зараз"
+},
+{
+"key": "later",
+"cat": "talk",
+"id": 13080,
+"en": "later",
+"fr": "plus tard",
+"ru": "потом",
+"uk": "потім"
+},
+{
+"key": "choose",
+"cat": "talk",
+"id": 6483,
+"en": "choose",
+"fr": "choisir",
+"ru": "выбрать",
+"uk": "обрати"
+},
+{
+"key": "today",
+"cat": "talk",
+"id": 7131,
+"en": "today",
+"fr": "aujourd’hui",
+"ru": "сегодня",
+"uk": "сьогодні"
+},
+{
+"key": "my_turn",
+"cat": "talk",
+"id": 7158,
+"en": "my turn",
+"fr": "mon tour",
+"ru": "моя очередь",
+"uk": "моя черга"
+},
+{
+"key": "head",
+"cat": "body",
+"id": 2673,
+"en": "head",
+"fr": "tête",
+"ru": "голова",
+"uk": "голова"
+},
+{
+"key": "tummy",
+"cat": "body",
+"id": 2786,
+"en": "tummy",
+"fr": "ventre",
+"ru": "живот",
+"uk": "живіт"
+},
+{
+"key": "ear",
+"cat": "body",
+"id": 2871,
+"en": "ear",
+"fr": "oreille",
+"ru": "ухо",
+"uk": "вухо"
+},
+{
+"key": "throat",
+"cat": "body",
+"id": 3332,
+"en": "throat",
+"fr": "gorge",
+"ru": "горло",
+"uk": "горло"
+},
+{
+"key": "tooth",
+"cat": "body",
+"id": 10267,
+"en": "tooth",
+"fr": "dent",
+"ru": "зуб",
+"uk": "зуб"
+},
+{
+"key": "eye",
+"cat": "body",
+"id": 6573,
+"en": "eye",
+"fr": "œil",
+"ru": "глаз",
+"uk": "око"
+},
+{
+"key": "nose",
+"cat": "body",
+"id": 2887,
+"en": "nose",
+"fr": "nez",
+"ru": "нос",
+"uk": "ніс"
+},
+{
+"key": "arm",
+"cat": "body",
+"id": 2669,
+"en": "arm",
+"fr": "bras",
+"ru": "рука",
+"uk": "рука"
+},
+{
+"key": "hand",
+"cat": "body",
+"id": 2928,
+"en": "hand",
+"fr": "main",
+"ru": "ладошка",
+"uk": "долоня"
+},
+{
+"key": "back",
+"cat": "body",
+"id": 2748,
+"en": "back",
+"fr": "dos",
+"ru": "спина",
+"uk": "спина"
+},
+{
+"key": "leg",
+"cat": "body",
+"id": 8666,
+"en": "leg",
+"fr": "jambe",
+"ru": "нога",
+"uk": "нога"
+},
+{
+"key": "foot",
+"cat": "body",
+"id": 2841,
+"en": "foot",
+"fr": "pied",
+"ru": "стопа",
+"uk": "стопа"
+}
+]
+}
