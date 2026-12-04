@@ -1,26 +1,52 @@
 # almerico.org
 
-Free, sign-up-free printable tools. First tool: a handwriting worksheet generator.
+Free, sign-up-free tools for parents, teachers and therapists, mostly things to print,
+in four languages: Russian, Ukrainian, English and French.
 
-| Page | Language |
-|---|---|
-| https://almerico.org/propisi/ | Russian |
-| https://almerico.org/propysy/ | Ukrainian |
-| https://almerico.org/name-tracing/ | English |
+| Tool | ru | uk | en | fr |
+|---|---|---|---|---|
+| Handwriting / tracing sheets | [/ru/propisi/](https://almerico.org/ru/propisi/) | [/uk/propysy/](https://almerico.org/uk/propysy/) | [/en/name-tracing/](https://almerico.org/en/name-tracing/) | [/fr/ecriture/](https://almerico.org/fr/ecriture/) |
+| Visual schedules and communication boards | /ru/raspisanie/ | /uk/rozklad/ | /en/visual-schedule/ | /fr/horaire-visuel/ |
+| Reading by syllables | /ru/po-slogam/ | /uk/po-skladakh/ | /en/syllables/ | /fr/syllabes/ |
+| Spelling / dictation practice | /ru/diktant/ | /uk/dyktant/ | /en/spelling/ | /fr/dictee/ |
+
+Everything runs in the browser: no accounts, cookies, analytics or ads.
 
 ## How it is built
 
-- `src/propisi.html`: the tool itself, one self-contained page (HTML, CSS, JS). All UI text lives in the `T` table in its script.
-- `static/`: files copied as-is (root language redirect, `robots.txt`, `sitemap.xml`).
-- `build.mjs`: makes `public/` with one page per language, with that language's text already in the HTML so search engines see it without running JavaScript.
+```
+src/pages/<id>/meta.json   slugs, titles, descriptions, nav label, fonts, credits
+src/pages/<id>/page.html   the page content: its own <style>, markup and <script>
+src/pages/<id>/*           other files, published at /assets/<id>/
+src/shared/site.css        shared design tokens, header, footer, components
+src/shared/frame.json      header and footer text in each language
+static/                    copied as-is (favicon, link-preview images)
+build.mjs                  wraps each page in the shared frame, once per language
+```
 
-No dependencies beyond Node 18+. Fonts come from Google Fonts (SIL Open Font License); the PDF library (jsPDF) loads from cdnjs on demand.
+The build fills every `data-i` text slot with the page's language, so the published HTML
+is already translated before JavaScript runs. It also writes the sitemap (with hreflang),
+the root language redirect and the 404 page. See [docs/page-contract.md](docs/page-contract.md)
+for the rules a page follows.
 
-## Build and deploy
+No dependencies beyond Node 18+. Fonts come from Google Fonts (SIL Open Font License); the
+PDF library (jsPDF) loads from cdnjs on demand. Pictograms on the schedules page come from
+[ARASAAC](https://arasaac.org) (Sergio Palao, Government of Aragón, CC BY-NC-SA).
+
+## Develop
+
+```sh
+node build.mjs                                   # everything into public/
+ONLY=propisi OUT=/tmp/p node build.mjs           # one page into its own folder
+SITE_ROOT=/tmp/p python3 dev/shot.py /ru/propisi/ --out shot.png   # offline screenshot
+python3 dev/og.py                                # link-preview images
+```
+
+## Deploy
+
+Firebase Hosting, Google Cloud project `almerico`; DNS in Cloud DNS zone `almerico-org-2`.
 
 ```sh
 node build.mjs
 firebase deploy --only hosting --project almerico
 ```
-
-Hosting: Firebase Hosting, Google Cloud project `almerico`. DNS: Cloud DNS zone `almerico-org-2`.

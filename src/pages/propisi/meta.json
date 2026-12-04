@@ -1,0 +1,31 @@
+{
+  "kind": "tool",
+  "order": 1,
+  "slug": { "ru": "propisi", "uk": "propysy", "en": "name-tracing", "fr": "ecriture" },
+  "nav": { "ru": "Прописи", "uk": "Прописи", "en": "Tracing", "fr": "Écriture" },
+  "title": {
+    "ru": "Прописи с именем ребёнка: генератор, распечатать бесплатно",
+    "uk": "Прописи з іменем дитини: генератор прописів для друку",
+    "en": "Name Tracing Worksheet Maker: Cursive & Print, Free",
+    "fr": "Fiche d’écriture prénom : lettres à tracer en cursive"
+  },
+  "description": {
+    "ru": "Генератор прописей: впишите имя ребёнка или слова, выберите почерк, линовку и размер и распечатайте на A4 или Letter. Бесплатно, без регистрации.",
+    "uk": "Генератор прописів: впишіть ім’я дитини або слова, оберіть почерк і лініювання та надрукуйте на A4 чи Letter. Безкоштовно, без реєстрації.",
+    "en": "Free name tracing worksheet maker: type your child’s name, pick cursive or print letters and the lines, then print on Letter or A4. No sign-up.",
+    "fr": "Fiche d’écriture avec le prénom de l’enfant : lettres à tracer, écriture cursive à imprimer, Seyès ou trois lignes. Gratuit, sans inscription."
+  },
+  "card": {
+    "ru": "Прописи с именем ребёнка, алфавит, цифры и буква дня: обводка или списывание.",
+    "uk": "Прописи з ім’ям дитини, абетка, цифри й літера дня: обведення або списування.",
+    "en": "Name tracing, the alphabet, numbers and a letter of the day, in cursive or print.",
+    "fr": "Prénom à tracer, alphabet, chiffres et lettre du jour, en cursive ou en script."
+  },
+  "fonts": ["Marck+Script", "Andika", "Playwrite+CA:wght@400", "Playwrite+FR+Trad:wght@400"],
+  "credits": {
+    "ru": "Шрифты прописей Marck Script, Andika, Playwrite CA и Playwrite FR Trad распространяются по лицензии <a href=\"https://openfontlicense.org\">SIL Open Font License</a>.",
+    "uk": "Шрифти прописів Marck Script, Andika, Playwrite CA і Playwrite FR Trad поширюються за ліцензією <a href=\"https://openfontlicense.org\">SIL Open Font License</a>.",
+    "en": "Handwriting fonts Marck Script, Andika, Playwrite CA and Playwrite FR Trad are used under the <a href=\"https://openfontlicense.org\">SIL Open Font License</a>.",
+    "fr": "Les polices d’écriture Marck Script, Andika, Playwrite CA et Playwrite FR Trad sont utilisées sous la licence <a href=\"https://openfontlicense.org\">SIL Open Font License</a>."
+  }
+}
