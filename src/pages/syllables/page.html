@@ -1,0 +1,294 @@
+<script>
+/*SYL-BEGIN*/
+const SYL=(()=>{
+/* Syllable splitting for reading sheets.
+   split(word, lang, ctx) takes one word in lower case (letters, plus the apostrophe ’ inside
+   Ukrainian, French and English words) and returns
+     cuts: indices where a new syllable starts (never 0), in ascending order
+     mute: indices of silent letters (French only; used to grey them out)
+   Rules are written for reading by syllables with children, not for line-end hyphenation.
+   Teachers' conventions differ, so the page lets people correct any split by hand. */
+const AP='’';
+
+/* ---------- Russian and Ukrainian: the school convention for reading ----------
+   1. One vowel per syllable: as many syllables as vowels.
+   2. Two vowels in a row are split: по-эт, ма-як, У-кра-ї-на, мо-я, сво-є.
+   3. Й, Ь, Ъ before a consonant close the syllable: чай-ка, паль-то, пись-мо, конь-ки, донь-ка.
+      Ь and Ъ before a vowel (separating signs) stay with the preceding letters too: семь-я, подъ-езд.
+      Exception: ЬО is one onset (Ukrainian ко-льо-ро-вий, сьо-го-дні; Russian бу-льон).
+      Й before a vowel starts the next syllable: ра-йон.
+   4. A doubled consonant is split: ван-на, кас-са, рус-ский, жит-тя, знан-ня.
+   5. A sonorant before another consonant stays in the first syllable: пар-та, лам-па, сол-нце.
+      Sonorants are Л М Н Р, and in Ukrainian also В (лав-ка, зав-жди). Many school books split
+      this way; it is the default, and other splits are one click away.
+   6. Otherwise the whole cluster goes to the next syllable, so syllables stay open:
+      ма-ма, ко-шка, се-стра, я-бло-ко.
+   Ukrainian specifics:
+   - Я Ю Є Ї after a vowel or the apostrophe start their own syllable (мо-я, Укра-ї-на, сі-м’я).
+   - The apostrophe stays inside its syllable, glued to the consonant before it: сі-м’я, м’я-со,
+     здо-ро-в’я, по-дві-р’я.
+   - ДЖ and ДЗ are one sound inside a root and are never split: хо-джу, ґу-дзик, ку-ку-ру-дза.
+     After the prefixes від-, під-, над-, перед-, од-, понад- they are two sounds: під-зем-ний,
+     від-жи-ти, над-зви-чай-ний (піджак is a root word: пі-джак).
+   Prefixes are otherwise not recognised (под-ход comes out as по-дход); fix those by hand. */
+const CY={ru:{v:'аеёиоуыэюя',son:'лмнр'},uk:{v:'аеєиіїоуюя',son:'лмнрв'}};
+const UKPRE=/^(понад|перед|від|під|над|од)(?=[жз])/;
+function cyr(w,lang){
+  const L=CY[lang],vs=[];
+  for(let i=0;i<w.length;i++)if(L.v.includes(w[i]))vs.push(i);
+  let pre=-1;
+  if(lang==='uk'){const m=UKPRE.exec(w);if(m&&!/^піджак/.test(w))pre=m[1].length}
+  const cuts=[];
+  for(let k=0;k+1<vs.length;k++)cuts.push(cyrCut(w,vs[k],vs[k+1],lang,L,pre));
+  return cuts;
+}
+function cyrCut(w,a,b,lang,L,pre){
+  const s=a+1;
+  if(b===s)return b;                                   // rule 2
+  if(pre>s&&pre<b)return pre;                          // під-зем-ний
+  for(let i=s;i<b-1;i++)if('йьъ'.includes(w[i]))return i+1;   // rule 3: чай-ка, паль-то
+  const z=w[b-1];
+  if(z==='ъ'||(z==='ь'&&w[b]!=='о'))return b;          // семь-я, подъ-езд
+  const u=[];                                          // consonant units of the cluster
+  for(let i=s;i<b;){
+    let e=i+1;
+    if(lang==='uk'&&w[i]==='д'&&(w[e]==='ж'||w[e]==='з')&&e<b)e++;   // дж, дз: one sound
+    if(w[e]===AP||(w[e]==='ь'&&e===b-1))e++;           // м’, ль before о: glued to the vowel
+    u.push([i,e]);i=e;
+  }
+  if(u.length>1&&u[0][1]-u[0][0]===1){
+    const c=w[u[0][0]];
+    if(c===w[u[1][0]]&&u[1][1]-u[1][0]===1)return u[0][1];   // rule 4: ван-на
+    if(L.son.includes(c))return u[0][1];                       // rule 5: пар-та
+  }
+  return s;                                            // rule 6: ко-шка
+}
+
+/* ---------- French: lecture syllabique (CP / 1re année), written syllables ----------
+   Graphemes are found first, so that letters which make one sound stay together:
+   - vowel groups: eau œu ou ai ei au eu oi ui, and i + vowel after a consonant (pied, chien,
+     lumière, mieux, a-vion, pia-no) unless a consonant + l/r comes before (cri-er, ou-bli-er);
+   - nasal vowels an am en em in im on om un um (ain ein oin ien ion) when the n/m is not
+     followed by a vowel or another n/m: lam-pe, but a-mi, bon-ne;
+   - consonant digraphs ch ph th gn, qu, gu before e/i (gui-ta-re), and ill (fi-lle, pa-pi-llon,
+     a-bei-lle, so-leil, feui-lle), except ville, mille, tranquille… where ll is two letters.
+   Then, between two vowels:
+   1. one consonant goes with the following vowel: a-mi, ro-cher, cha-peau;
+   2. two consonants are split (por-te, pom-me, es-car-got), except the inseparable groups
+      bl br cl cr dr fl fr gl gr pl pr tr vr (and chr phr thr…), which go together: ta-ble, li-vre;
+   3. three or more: the split goes before the last consonant, or before the last two when they
+      are an inseparable group: ins-tant, ar-bre, en-tre, ex-pli-quer;
+   4. two vowels that are not a group are split: po-è-te, No-ël, ma-ïs;
+   5. an elided consonant starts its syllable: l’é-co-le, au-jour-d’hui;
+   6. a final silent e / es / ent after a consonant makes a written syllable (por-te, pe-ti-tes,
+      chan-tent); after a vowel it joins that vowel (joue, fée, pluie, ils jouent).
+   Silent letters (shown in light grey when asked):
+   - final e, es (porte, petites) when the word has another vowel (not le, je, que, les);
+   - final ent of verbs (ils chantent, elles disent). It is pronounced in souvent, parent, moment,
+     le vent, il vient: a word list and "ils/elles" in the sentence decide;
+   - final d p s t x (grand, loup, gros, chat, deux), with a list of exceptions (bus, ours, six…);
+   - h on its own (homme, cahier), never in ch ph th. */
+const FV='aeiouyéèêëàâîïôûùüÿœæ';
+const isFV=c=>!!c&&FV.includes(c);
+const FG=['eau','œu','oeu','ou','où','oû','oi','oî','ai','aî','ei','eî','au','eu','eû','ui','ay','ey','oy'];
+const FNAS=['a','e','i','o','u','y','ai','ei','oi','ia','ie','io','ue'];
+const FLL=/^(vill|mill|tranquill|lill|gill|distill|oscill|pupill|achill)/;
+const FINS=(a,b)=>'lr'.includes(b)&&(['b','c','f','g','p','ch','ph'].includes(a)||(b==='r'&&['d','t','v','th'].includes(a)));
+const FEXC={sept:[2],vingt:[3,4],doigt:[3,4],doigts:[3,4,5],temps:[3,4],longtemps:[3,7,8],printemps:[7,8],corps:[3,4],
+  blanc:[4],banc:[3],franc:[4],flanc:[4],tabac:[4],estomac:[6],porc:[3],fils:[2],oignon:[1],monsieur:[2,7],
+  six:[],dix:[],huit:[],net:[],brut:[],dot:[],zut:[],chut:[],ouest:[],sud:[],
+  bus:[],autobus:[],ours:[],os:[],sens:[],mars:[],hélas:[],as:[],tennis:[],maïs:[],lys:[],cactus:[],virus:[],
+  bonus:[],oasis:[],iris:[],atlas:[],jadis:[],vis:[],albatros:[],rhinocéros:[],lotus:[],campus:[],cassis:[],
+  express:[],stop:[],cap:[],top:[],hop:[],ketchup:[],slip:[],lynx:[],index:[],fax:[],max:[],félix:[],thorax:[]};
+const ENTP=new Set(['souvent','comment','parent','argent','serpent','content','accident','président','présent','absent',
+  'client','patient','différent','excellent','urgent','prudent','talent','agent','moment','torrent','continent','évident',
+  'innocent','intelligent','violent','récent','adolescent','équivalent','incident','orient','ingrédient','inconvénient',
+  'décent','régent','trident','transparent','accent','cent','dent','vent','lent','gent','sent','ment']);
+const ENTV=new Set(['aiment','dorment','ferment','allument','fument','sèment','calment','forment','arment','endorment',
+  'enferment','impriment','expriment','suppriment','nomment','consomment','animent','estiment','abîment','priment','riment']);
+const hasFV=s=>/[aeiouyéèêëàâîïôûùüÿœæ]/.test(s.replace(/qu|gu(?=[eiéèêy])/g,''));
+function frMute(w,ctx){
+  const ap=w.lastIndexOf(AP),off=ap+1,b=w.slice(off),out=[];
+  if(!b)return out;
+  const add=(...ix)=>ix.forEach(i=>out.push(off+i));
+  if(FEXC[b]){add(...FEXC[b]);return out}
+  for(let i=0;i<b.length;i++)if(b[i]==='h'&&!(i>0&&'cpts'.includes(b[i-1])))add(i);
+  const n=b.length;
+  if(/ent$/.test(b)&&entMute(b,ctx))add(n-3,n-2,n-1);
+  else if(/es$/.test(b)&&hasFV(b.slice(0,-2)))add(n-2,n-1);
+  else if(/e$/.test(b)&&hasFV(b.slice(0,-1)))add(n-1);
+  else{const m=/[dpstx]+$/.exec(b);if(m&&m.index>0&&(isFV(b[m.index-1])||'nmr'.includes(b[m.index-1])))for(let i=m.index;i<n;i++)add(i)}
+  return [...new Set(out)].sort((x,y)=>x-y);
+}
+function entMute(b,ctx){
+  if(!hasFV(b.slice(0,-3)))return false;           // dent, vent, il ment
+  if(ctx&&ctx.plural)return true;                   // ils chantent, elles aiment
+  if(ENTP.has(b))return false;
+  if(/ment$/.test(b))return ENTV.has(b);            // moment, doucement / ils dorment
+  if(/[vt]ient$/.test(b))return false;              // il vient, il tient, patient
+  return true;
+}
+function frUnits(w,muteE){
+  const u=[],n=w.length;
+  for(let i=0;i<n;){
+    const c=w[i],r=w.slice(i),last=u[u.length-1];
+    if(c===AP){if(last){last.ap=1;last.e=i+1}i++;continue}
+    if(i===muteE){u.push({t:'V',s:i,e:i+1,mute:1});i++;continue}
+    const yC=c==='y'&&isFV(w[i+1])&&(i===0||isFV(w[i-1]));      // cra-yon, vo-ya-ge, yeux
+    if(!isFV(c)||yC){
+      let e=i+1;
+      if(/^(ch|ph|th|gn)/.test(r))e=i+2;
+      else if(r.startsWith('qu')&&(isFV(w[i+2])||w[i+2]===AP))e=i+2;
+      else if(r.startsWith('gu')&&'eiyéèêë'.includes(w[i+2]||'-'))e=i+2;
+      else if(r.startsWith('ll')&&w[i-1]==='i'&&isFV(w[i+2])&&!FLL.test(w))e=i+2;   // fi-lle
+      u.push({t:'C',s:i,e,k:w.slice(i,e)});i=e;continue;
+    }
+    // i before ll / final l after a vowel joins it: a-bei-lle, feui-lle, fau-teuil, œil
+    if(c==='i'&&last&&last.t==='V'&&last.e===i&&!last.mute&&((w[i+1]==='l'&&w[i+2]==='l'&&!FLL.test(w))||(w[i+1]==='l'&&i+2===n))){last.e=i+1;i++;continue}
+    let g='';
+    if(c==='u'&&'cg'.includes(w[i-1]||'')&&/^ueill?/.test(r))g='uei';             // ac-cueil
+    else for(const x of FG)if(r.startsWith(x)){g=x;break}
+    if(g.endsWith('y')&&isFV(w[i+g.length]))g='';
+    if(!g)g=c;
+    // i + vowel after a consonant is one nucleus (pied, chien, a-vion), except after consonant + l/r
+    if(g==='i'&&isFV(w[i+1])&&w[i+1]!=='i'&&!'ïëü'.includes(w[i+1])&&i+1!==muteE&&last&&last.t==='C'){
+      const p=u[u.length-2],dier=p&&p.t==='C'&&'lr'.includes(last.k)&&FINS(p.k,last.k);
+      if(!dier){let h='';for(const x of FG)if(w.startsWith(x,i+1)&&!x.endsWith('y')){h=x;break}g='i'+(h||w[i+1])}
+    }
+    let e=i+g.length;
+    if(muteE>i&&muteE<e){e=muteE;g=w.slice(i,e)}
+    if('nm'.includes(w[e]||'-')&&FNAS.includes(g)&&e!==muteE&&!(isFV(w[e+1])||'nm'.includes(w[e+1]||'-')))e++;
+    u.push({t:'V',s:i,e});i=e;
+  }
+  return u;
+}
+function fr(w,ctx){
+  if(w==='oui')return{cuts:[],mute:[]};
+  const mute=frMute(w,ctx),n=w.length;
+  let muteE=-1;                                     // the e of a silent final e / es / ent
+  const ms=new Set(mute);
+  for(const k of [1,2,3])if(ms.has(n-k)&&w[n-k]==='e'&&[...Array(k).keys()].every(j=>ms.has(n-k+j))){muteE=n-k;break}
+  const u=frUnits(w,muteE),cuts=[];
+  let prev=-1;
+  for(let j=0;j<u.length;j++){
+    if(u[j].t!=='V')continue;
+    if(prev>=0){
+      const cl=u.slice(prev+1,j);
+      let cut;
+      if(!cl.length)cut=u[j].mute?-1:u[j].s;
+      else{
+        const a=cl.findIndex(x=>x.ap);
+        if(a>=0)cut=cl[a].s;
+        else if(cl.length===1)cut=cl[0].s;
+        else{const m=cl.length;cut=FINS(cl[m-2].k,cl[m-1].k)?cl[m-2].s:cl[m-1].s}
+      }
+      if(cut>0)cuts.push(cut);
+    }
+    prev=j;
+  }
+  return{cuts,mute};
+}
+
+/* ---------- English: an approximate phonics heuristic ----------
+   English spelling is irregular, so these splits are approximate; people fix them by clicking.
+   - Vowel teams stay together (ai ay ea ee ei ey oa oo ou ow oy au aw ew ie ue…); y is a vowel
+     except at the start of a word or between a consonant and a vowel. Pairs like io ia eo ua are
+     split (li-on, pi-a-no) except after t s c x g (na-tion, spe-cial).
+   - Silent final e is not a syllable (cake, home), but consonant + le / re is (ta-ble, cen-tre).
+   - -ed is a syllable only after t or d (want-ed, but jumped); -es only after s x z ch sh (box-es).
+   - The suffixes -ing -ful -less -ness -ment -ly are their own syllable (jump-ing, care-ful-ly).
+   - One consonant between vowels goes with the next vowel (ti-ger, pa-per), except ck tch x v,
+     which stay behind (pock-et, tax-i, sev-en).
+   - Two consonants are split (rab-bit, nap-kin, bas-ket), except an l/r blend (a-pron, ze-bra);
+     digraphs ch sh th ph wh ck stay together.
+   - Three or more: before a final blend (hun-dred, mon-ster, chil-dren), otherwise before the
+     last consonant (pump-kin, sand-wich). */
+const EV='aeiou';
+const ESUF=['ing','ful','less','ness','ment','ly'];
+const EDG=['tch','ch','sh','th','ph','wh','ck','gh','qu'];
+const EBL=/^(bl|cl|fl|gl|pl|sl|br|cr|dr|fr|gr|pr|tr|wr|thr|shr|chr|phr)$/;
+const ESB=/^(st|sp|sk|sc|sm|sn|sw|sl|squ)$/;
+function en(w){
+  const ap=w.indexOf(AP);
+  return{cuts:ap>0?enCore(w.slice(0,ap)):enCore(w),mute:[]};
+}
+function enCore(w){
+  const n=w.length;
+  if(n<3)return[];
+  for(const s of ESUF){
+    if(n>s.length+1&&w.endsWith(s)){
+      let st=w.slice(0,n-s.length);
+      if(!/[aeiouy]/.test(st.slice(1))&&!EV.includes(st[0]))continue;
+      if(s==='ly'&&/[bcfgps]$/.test(st))continue;     // ap-ply, but-ter-fly
+      let cut=st.length;
+      if(s==='ing'&&st.length>2&&st[cut-1]===st[cut-2]&&!EV.includes(st[cut-1])){cut--;st=st.slice(0,-1)}   // run-ning
+      return[...enCore(st),cut];
+    }
+  }
+  if(n>3&&w.endsWith('ed')){
+    const st=w.slice(0,-2);
+    if(/[aeiouy]/.test(st)&&!/i$/.test(st)&&!/[^aeiouy]r$/.test(st))return /[td]$/.test(st)?[...enCore(st),n-2]:enCore(st);
+  }
+  if(n>3&&w.endsWith('es')){
+    const st=w.slice(0,-2);
+    if(/[aeiouy]/.test(st)){
+      if(/(s|x|z|ch|sh)$/.test(st))return[...enCore(st),n-2];
+      if(!/[^aeiouy]l$/.test(st)&&!/[cg]$/.test(st))return enCore(st+'e');
+    }
+  }
+  const V=[],force=[];
+  for(let i=0;i<n;i++){
+    const c=w[i];
+    V[i]=EV.includes(c)||(c==='y'&&i>0&&!(!EV.includes(w[i-1])&&EV.includes(w[i+1]||'')));
+    if(c==='u'&&w[i-1]==='q')V[i]=false;
+  }
+  // w and y after a, e, o belong to the vowel team; a vowel after them starts a new syllable (flow-er, play-er)
+  for(let i=1;i<n-1;i++)if((w[i]==='w'||w[i]==='y')&&'aeo'.includes(w[i-1])&&V[i+1]&&!(w[i]==='w'&&i===1&&w[0]==='a')){V[i]=true;force.push(i+1)}
+  // final e
+  const le=(k)=>n>=k+2&&!V[n-k-2]&&'lr'.includes(w[n-k-1])&&w[n-k-2]!==w[n-k-1];
+  if(w[n-1]==='e'&&!V[n-2]&&V.slice(0,n-2).some(Boolean)){
+    if(le(0)&&V.slice(0,n-3).some(Boolean))force.push(w.slice(n-4,n-2)==='ck'?n-2:n-3);
+    else V[n-1]=false;
+  }else if(w.endsWith('les')&&le(1)&&V.slice(0,n-4).some(Boolean))force.push(w.slice(n-5,n-3)==='ck'?n-3:n-4);
+  // nuclei: runs of vowels, split at hiatus pairs
+  const nu=[];
+  for(let i=0;i<n;){
+    if(!V[i]){i++;continue}
+    let e=i+1;
+    while(e<n&&V[e]&&!force.includes(e)){
+      const p=w[e-1]+w[e];
+      if(/^(io|ia|iu|eo|ua|uo)$/.test(p)&&!(w[e-1]==='i'&&e>=2&&'tscxg'.includes(w[e-2])))break;
+      e++;
+    }
+    nu.push([i,e]);i=e;
+  }
+  const cuts=[];
+  for(let k=0;k+1<nu.length;k++){
+    const a=nu[k][1],b=nu[k+1][0];
+    const f=force.find(x=>x>=a&&x<=b&&x>nu[k][0]);
+    if(f!==undefined){cuts.push(f);continue}
+    if(a===b){cuts.push(b);continue}
+    const u=[];
+    for(let i=a;i<b;){let d=EDG.find(x=>w.startsWith(x,i)&&i+x.length<=b)||w[i];u.push([i,d]);i+=d.length}
+    const m=u.length;
+    if(m===1){cuts.push(['ck','tch','x','v'].includes(u[0][1])?b:a);continue}
+    if(u[0][1]===u[1][1]){cuts.push(u[1][0]);continue}                     // rab-bit, ad-dress
+    if(m===2){cuts.push(EBL.test(u[0][1]+u[1][1])?a:u[0][1]==='ck'?u[1][0]:u[1][0]);continue}
+    const l3=m>=3?u[m-3][1]+u[m-2][1]+u[m-1][1]:'',l2=u[m-2][1]+u[m-1][1];
+    if(m>=4&&/^(str|spr|scr|spl|thr|shr)$/.test(l3))cuts.push(u[m-3][0]);
+    else if(EBL.test(l2)||ESB.test(l2))cuts.push(u[m-2][0]);
+    else cuts.push(u[m-1][0]);
+  }
+  return cuts;
+}
+
+function split(w,lang,ctx){
+  if(lang==='ru'||lang==='uk')return{cuts:cyr(w,lang),mute:[]};
+  if(lang==='fr')return fr(w,ctx);
+  return en(w);
+}
+const VOW={ru:CY.ru.v,uk:CY.uk.v,fr:FV,en:'aeiouy'};
+return{split,VOW,AP};
+})();
+/*SYL-END*/
+</script>

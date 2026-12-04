@@ -1,0 +1,31 @@
+{
+  "kind": "tool",
+  "order": 2,
+  "slug": { "ru": "raspisanie", "uk": "rozklad", "en": "visual-schedule", "fr": "horaire-visuel" },
+  "nav": { "ru": "Расписание", "uk": "Розклад", "en": "Schedules", "fr": "Horaires" },
+  "title": {
+    "ru": "Визуальное расписание для ребёнка и карточки ПЕКС",
+    "uk": "Візуальний розклад для дитини і картки ПЕКС",
+    "en": "Visual Schedule Printable & First Then Board Maker",
+    "fr": "Horaire visuel et pictogrammes à imprimer, gratuit"
+  },
+  "description": {
+    "ru": "Визуальное расписание из картинок, доска «сначала – потом», доски выбора и общения, карточки ПЕКС на липучки. Печать и PDF бесплатно, без регистрации.",
+    "uk": "Візуальний розклад з картинок, дошка «спочатку – потім», дошки вибору і спілкування, картки на липучки. Друк і PDF безкоштовно, без реєстрації.",
+    "en": "Free visual schedule printable: picture schedules, first then board, choice and communication boards, PECS-style cards. ARASAAC pictograms, no sign-up.",
+    "fr": "Créez un horaire visuel, un tableau d’abord-ensuite, de choix ou de communication et des pictogrammes à imprimer. Gratuit, sans inscription."
+  },
+  "card": {
+    "ru": "Расписание дня из картинок, «сначала – потом», доски выбора и общения, карточки на липучки.",
+    "uk": "Розклад дня з картинок, «спочатку – потім», дошки вибору і спілкування, картки на липучки.",
+    "en": "Picture schedules, first/then and choice boards, communication boards and cards to cut out.",
+    "fr": "Horaires en images, tableaux d’abord-ensuite, de choix et de communication, cartes à découper."
+  },
+  "fonts": ["Andika:wght@400;700"],
+  "credits": {
+    "ru": "Пиктограммы: Серхио Палао. Источник: ARASAAC (<a href=\"https://arasaac.org\">https://arasaac.org</a>). Лицензия: <a href=\"https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ru\">CC BY-NC-SA</a>. Владелец: Правительство Арагона (Испания).",
+    "uk": "Піктограми: Серхіо Палао. Джерело: ARASAAC (<a href=\"https://arasaac.org\">https://arasaac.org</a>). Ліцензія: <a href=\"https://creativecommons.org/licenses/by-nc-sa/4.0/deed.uk\">CC BY-NC-SA</a>. Власник: Уряд Арагону (Іспанія).",
+    "en": "Pictograms: Sergio Palao. Origin: ARASAAC (<a href=\"https://arasaac.org\">https://arasaac.org</a>). Licence: <a href=\"https://creativecommons.org/licenses/by-nc-sa/4.0/\">CC BY-NC-SA</a>. Owner: Government of Aragón (Spain).",
+    "fr": "Pictogrammes : Sergio Palao. Origine : ARASAAC (<a href=\"https://arasaac.org\">https://arasaac.org</a>). Licence : <a href=\"https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr\">CC BY-NC-SA</a>. Propriétaire : Gouvernement d’Aragon (Espagne)."
+  }
+}

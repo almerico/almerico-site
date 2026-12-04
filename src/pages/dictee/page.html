@@ -1,0 +1,1558 @@
+<style>
+/* Dictée: spelling practice from a weekly list.
+   IDEA a binder with three tabs on the green band: the list (for the adult), practice (for the child), sheets to print.
+   The memorable piece is the practice card: a big round "listen" key, an answer field drawn like a strip of
+   school writing paper, and corrections shown the way a kind teacher marks them, letter by letter. */
+body.tool-dictee{--pf:"Andika",var(--font);--ok-bg:#e8f2ec;--no-bg:#fbf1e6;--hl:#fde3dd;--hl-line:#ee9d91;--rule-blue:#9db3d0;--rule-mid:#c9d5e4}
+body.tool-dictee .hero{padding-bottom:0}
+body.tool-dictee .hero+.stage{margin-top:0}
+
+/* tabs sit on the bottom edge of the green band; the selected one joins the white panel */
+.dx-tabs{display:flex;gap:6px;margin-top:22px}
+.dx-tab{display:inline-flex;align-items:center;gap:9px;font:600 16px var(--font);color:var(--green-mute);background:var(--green-2);border:0;border-radius:10px 10px 0 0;padding:12px 22px 13px 18px;min-height:50px;cursor:pointer;white-space:nowrap}
+.dx-tab svg{width:21px;height:21px;flex:none}
+.dx-tab:hover{color:#fff}
+.dx-tab[aria-selected=true]{background:var(--panel);color:var(--ink)}
+.dx-tab[aria-selected=true] svg{color:var(--green)}
+.dx-tab:focus-visible{outline:2px solid var(--green-ink);outline-offset:-5px}
+.dx-tab[aria-selected=true]:focus-visible{outline-color:var(--red)}
+
+.dx-view{background:var(--panel);border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;padding:30px clamp(20px,3vw,36px) 32px}
+.dx-view h2{margin:0;font-size:20px;font-weight:650;letter-spacing:-.005em}
+
+/* ---------- list view ---------- */
+.dx-listv{display:grid;gap:12px 48px;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"edit side" "share side" "share bar";grid-template-rows:auto auto 1fr;align-items:start}
+.dx-edit{grid-area:edit}
+.dx-side{grid-area:side}
+.dx-share{grid-area:share}
+body.tool-dictee .field>label.check{display:flex;font-weight:400;font-size:15px;margin:0 0 10px}
+.dx-lbar{grid-area:bar;align-self:start;justify-content:flex-end}
+.dx-lbar .count{display:none}
+body.tool-dictee #words{font:400 19px/1.65 var(--pf);min-height:300px;padding:12px 14px}
+.dx-edit code{font:400 15px var(--pf);background:var(--cream);border-radius:4px;padding:1px 6px;white-space:nowrap}
+.dx-edit .seg span{font-size:15px}
+.dx-ex{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:-4px 0 20px}
+.dx-ex .label{margin:0;font-weight:500;font-size:15px;color:var(--muted)}
+.dx-ex .chips{display:contents}
+.dx-ex .link-btn{margin-left:auto}
+.dx-opts .check:last-child{margin-bottom:0}
+.dx-edit>.dx-opts{margin-bottom:8px}
+
+.dx-sidehead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin:0 0 6px}
+.dx-vctl{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.dx-vfield{display:flex;align-items:center;gap:8px}
+.dx-vfield label{font-size:15px;font-weight:600}
+body.tool-dictee .dx-vsel{width:auto;max-width:240px;min-height:40px;padding:7px 10px;font-size:15px}
+.dx-side>.hint{margin:0 0 10px}
+.dx-words{list-style:none;margin:0 0 22px;padding:0;border-top:1px solid var(--line)}
+.dx-words li{display:grid;grid-template-columns:2em minmax(0,1fr) auto;align-items:center;gap:0 12px;padding:7px 0;border-bottom:1px solid var(--line)}
+.dx-words .n{color:var(--muted);font-size:14px;font-variant-numeric:tabular-nums;text-align:right}
+.dx-words .w{display:block;font:400 21px/1.3 var(--pf);overflow-wrap:anywhere}
+.dx-words .s{display:block;font-size:15px;line-height:1.4;color:var(--muted);margin-top:2px}
+.dx-words .b{display:flex;gap:6px}
+.dx-say{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;border:1px solid var(--line-2);background:#fff;color:var(--green);cursor:pointer;padding:0}
+.dx-say svg{width:22px;height:22px}
+.dx-say.sent svg{width:20px;height:20px}
+.dx-say:hover{border-color:var(--green);background:var(--ok-bg)}
+.dx-say.is-speaking{background:var(--green);border-color:var(--green);color:#fff}
+.dx-words.mute .b{display:none}
+.dx-emptymsg{margin:0 0 22px;padding:18px;border:1px dashed var(--line-2);border-radius:10px;color:var(--muted)}
+
+.dx-share{background:var(--cream);border-radius:12px;padding:18px 20px 16px}
+.dx-share h3{margin:0 0 4px;font-size:17px;font-weight:650}
+.dx-share p{margin:0 0 12px;font-size:15px;line-height:1.45}
+.dx-share .label{font-size:14px;font-weight:600;color:var(--muted);margin:0 0 4px}
+body.tool-dictee #shareUrl{font-size:14px;color:var(--muted);background:#fffdf7;min-height:40px;padding:8px 10px}
+.dx-sharebtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.dx-share .status{margin-top:8px;color:var(--green-2)}
+.dx-share .status.bad{color:var(--red-2)}
+.btn svg{width:18px;height:18px;flex:none}
+
+/* voice notice: calm, not an error */
+.dx-vnote{display:flex;gap:12px;align-items:flex-start;background:var(--cream);border-radius:12px;padding:14px 16px;margin:0 0 16px;font-size:15px;line-height:1.45}
+.dx-vnote svg{flex:none;width:22px;height:22px;color:var(--green);margin-top:1px}
+.dx-vnote b{display:block;font-weight:650;margin-bottom:2px}
+.dx-vnote.flash{animation:dx-flash .6s ease 2}
+@keyframes dx-flash{50%{background:#efe4c8}}
+
+/* ---------- practice view ---------- */
+.dx-practv{padding-top:28px;padding-bottom:30px}
+.dx-pwrap{max-width:720px;margin:0 auto}
+.dx-phead{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 16px}
+.dx-pos{margin:0;color:var(--muted);font-size:15px;font-variant-numeric:tabular-nums}
+.dx-prog{display:flex;gap:4px;margin:12px 0 0}
+.dx-prog i{flex:1 1 0;max-width:52px;height:7px;border-radius:4px;background:var(--line)}
+.dx-prog i.cur{background:var(--ink)}
+.dx-prog i.ok{background:var(--green)}
+.dx-prog i.miss{background:#e9a196}
+
+.dx-ear{display:flex;flex-direction:column;align-items:center;gap:18px;margin:30px 0 26px}
+.dx-listen{display:flex;flex-direction:column;align-items:center;gap:14px;background:none;border:0;padding:0;cursor:pointer;font:600 17px var(--font);color:var(--ink);border-radius:16px}
+.dx-listen .disc{position:relative;display:grid;place-items:center;width:132px;height:132px;border-radius:50%;background:var(--green);color:var(--green-ink);box-shadow:0 6px 0 var(--green-2),0 18px 26px -16px rgba(0,0,0,.55);transition:transform .08s ease,box-shadow .08s ease}
+.dx-listen svg{width:62px;height:62px}
+.dx-listen:hover .disc{background:#307660}
+.dx-listen:active .disc{transform:translateY(4px);box-shadow:0 2px 0 var(--green-2),0 8px 14px -10px rgba(0,0,0,.5)}
+.dx-listen:focus-visible{outline:none}
+.dx-listen:focus-visible .disc{outline:3px solid var(--red);outline-offset:5px}
+.dx-listen[aria-disabled=true]{cursor:default;color:var(--muted)}
+.dx-listen[aria-disabled=true] .disc{background:#cbd5cf;box-shadow:0 6px 0 #b4c0b9}
+.is-speaking .w1,.is-speaking .w2{animation:dx-wave .9s ease-in-out infinite}
+.is-speaking .w2{animation-delay:.2s}
+.dx-listen.is-speaking .disc::after{content:"";position:absolute;inset:-9px;border-radius:50%;border:3px solid var(--green);opacity:0;animation:dx-ring 1.3s ease-out infinite}
+@keyframes dx-wave{50%{opacity:.25}}
+@keyframes dx-ring{0%{opacity:.5;transform:scale(.94)}100%{opacity:0;transform:scale(1.12)}}
+.dx-aux{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.dx-aux .btn{min-height:44px}
+.dx-aux .btn:disabled{opacity:.45;cursor:default}
+.dx-slow{min-height:44px;padding:8px 16px;font-size:15px}
+
+.dx-ans>label{display:block;font-weight:600;font-size:16px;margin:0 0 8px}
+.dx-row{display:flex;gap:10px;align-items:stretch}
+/* the answer field is a strip of school paper: top line, dashed middle, red baseline */
+body.tool-dictee .dx-input{flex:1 1 auto;width:auto;height:88px;min-height:88px;padding:0 20px;font:400 42px/88px var(--pf);color:var(--ink);border:1px solid var(--line-2);border-radius:12px;
+  background-color:#fff;background-repeat:no-repeat;
+  background-image:linear-gradient(var(--rule-blue),var(--rule-blue)),linear-gradient(90deg,var(--rule-mid) 55%,transparent 0),linear-gradient(#e98478,#e98478);
+  background-size:calc(100% - 28px) 1px,10px 1px,calc(100% - 28px) 2px;
+  background-position:14px var(--l-top,22px),14px var(--l-mid,41px),14px var(--l-base,61px)}
+.dx-input{background-repeat:no-repeat,repeat-x,no-repeat}
+body.tool-dictee .dx-input[readonly]{background-color:#fcfbf8}
+.dx-act{min-width:150px;font-size:18px;border-radius:12px}
+.dx-act.is-next{background:var(--ink)}
+.dx-act.is-next:hover{background:#000}
+
+.dx-fb{margin-top:20px}
+.dx-fb:empty{display:none}
+.dx-hintmsg{margin:0;color:var(--muted);font-size:16px}
+.dx-res{border-radius:14px;padding:16px 20px 18px}
+.dx-res.is-ok{background:var(--ok-bg)}
+.dx-res.is-no{background:var(--no-bg)}
+.dx-msg{display:flex;align-items:center;gap:12px;margin:0;font-weight:650;font-size:19px;line-height:1.3}
+.dx-msg .ico{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%}
+.dx-msg .ico svg{width:20px;height:20px}
+.is-ok .ico{background:var(--green);color:#fff}
+.is-ok .ico path{stroke-dasharray:24;stroke-dashoffset:24;animation:dx-draw .35s .05s ease-out forwards}
+@keyframes dx-draw{to{stroke-dashoffset:0}}
+.is-no .ico{background:#f6d9d2;color:var(--red-2)}
+.dx-word{margin:10px 0 0 46px;font:400 46px/1.25 var(--pf);overflow-wrap:anywhere}
+.is-ok .dx-word{color:var(--green-2)}
+.dx-word .bad{color:var(--red-2);background:var(--hl);border-radius:5px;box-shadow:inset 0 -4px 0 var(--hl-line)}
+.dx-sub{margin:6px 0 0 46px;font-size:15px;color:var(--muted)}
+.dx-yours{margin:8px 0 0 46px;font-size:16px;color:var(--muted)}
+.dx-yours .yw{font:400 24px var(--pf);color:var(--ink);margin-left:4px}
+.dx-yours .x{text-decoration:underline wavy var(--red);text-decoration-thickness:1.5px;text-underline-offset:5px}
+.dx-yours .gap{display:inline-block;position:relative;width:0;height:1em;vertical-align:-.15em}
+.dx-yours .gap::after{content:"";position:absolute;left:-4px;bottom:-7px;border:4px solid transparent;border-bottom:6px solid var(--red);border-top:0}
+
+.dx-pfoot{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;margin-top:28px;padding-top:16px;border-top:1px solid var(--line)}
+.dx-keys{flex:1 1 260px;margin:0;font-size:14px;color:var(--muted)}
+.dx-keys kbd{font:600 13px var(--font);color:var(--ink);background:#fff;border:1px solid var(--line-2);border-bottom-width:2px;border-radius:5px;padding:1px 6px;white-space:nowrap}
+.dx-pfoot .link-btn{min-height:44px}
+.dx-revealed{flex:1 0 100%;margin:0;background:var(--cream);border-radius:10px;padding:12px 16px}
+.dx-revealed b{display:block;font:400 30px/1.25 var(--pf)}
+.dx-revealed span{display:block;color:var(--muted);font-size:16px}
+@media(hover:none) and (pointer:coarse){.dx-keys{display:none}}
+
+.dx-done{text-align:center;padding:6px 0 4px}
+.dx-score{margin:6px 0 4px;font:400 28px/1.1 var(--pf);color:var(--muted);outline:none}
+.dx-score b{display:inline-block;margin-right:.12em;font:700 88px/1 var(--pf);color:var(--green);animation:dx-pop .45s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes dx-pop{from{transform:scale(.5);opacity:0}}
+.dx-donemsg{margin:6px 0 24px;font-size:19px}
+.dx-done h3{margin:0 0 10px;font-size:16px;font-weight:650;color:var(--muted)}
+.dx-miss{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.dx-miss li{background:var(--no-bg);border-radius:10px;padding:8px 14px 9px;text-align:left}
+.dx-miss b{display:block;font:400 25px/1.25 var(--pf)}
+.dx-miss small{display:block;font-size:14px;color:var(--muted)}
+.dx-donebtns{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:26px}
+.dx-pempty{text-align:center;padding:30px 0}
+.dx-pempty p{margin:0 0 14px;font-size:18px}
+
+/* ---------- print view ---------- */
+.dx-printv{display:grid;gap:16px 36px;grid-template-columns:minmax(270px,330px) minmax(0,1fr);grid-template-areas:"ctl bar" "ctl prev";grid-template-rows:auto 1fr;align-items:start}
+.dx-pctl{grid-area:ctl}
+.dx-pbar{grid-area:bar;justify-content:flex-end}
+.dx-prev{grid-area:prev;position:relative;background:var(--cream);border-radius:12px;padding:22px;min-height:420px}
+.dx-pages{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:22px;align-items:start}
+.dx-pages .sheet{width:100%;height:auto}
+.dx-wait{position:absolute;inset:0;display:grid;place-items:start center;padding-top:90px;margin:0;color:var(--muted);font-size:15px}
+.dx-sopt{position:relative;display:flex;align-items:center;gap:12px;margin:0 0 8px;padding:10px 12px;background:#fff;border:1px solid var(--line-2);border-radius:10px;cursor:pointer}
+.dx-sopt:hover{border-color:var(--ink)}
+.dx-sopt:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.dx-sopt input{flex:none;width:20px;height:20px;margin:0;accent-color:var(--red)}
+.dx-sopt svg{display:block;flex:none;width:30px;height:38px}
+.dx-sopt b{display:block;font-weight:600;font-size:15px;line-height:1.3}
+.dx-sopt small{display:block;font-size:14px;line-height:1.3;color:var(--muted)}
+.dx-pctl .check{margin-bottom:12px}
+.dx-cs{display:inline-block;margin-left:6px;font-size:18px;line-height:1;color:var(--green-2);white-space:nowrap}
+.dx-pctl .seg{max-width:220px}
+
+@media(max-width:899px){
+  .dx-tabs{gap:4px;margin-top:18px}
+  .dx-tab{flex:1 1 0;flex-direction:column;justify-content:center;gap:3px;padding:9px 4px 10px;font-size:14px;min-height:58px}
+  .dx-view{margin-inline:calc(-1*var(--gut));border-inline:0;border-radius:0;padding:24px var(--gut) 28px}
+  .dx-listv{grid-template-columns:minmax(0,1fr);grid-template-areas:"edit" "side" "share" "bar";gap:8px}
+  .dx-lbar .count{display:block}
+  body.tool-dictee #words{min-height:220px}
+  .dx-printv{grid-template-columns:minmax(0,1fr);grid-template-areas:"prev" "ctl" "bar";gap:20px}
+  .dx-prev{margin:-24px calc(-1*var(--gut)) 0;border-radius:0;padding:18px var(--gut);min-height:300px}
+  .dx-pages{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;padding-bottom:4px}
+  .dx-pages .sheet{flex:0 0 min(82%,420px);scroll-snap-align:center}
+  .dx-pages .sheet:only-child{flex-basis:min(100%,460px);margin-inline:auto}
+  .dx-pbar .count{flex-basis:100%;order:-1;font-size:14px}
+}
+@media(max-width:560px){
+  .dx-row{flex-direction:column}
+  .dx-act{width:100%;min-height:54px}
+  body.tool-dictee .dx-input{height:80px;min-height:80px;line-height:80px;font-size:38px;--l-top:20px;--l-mid:37px;--l-base:55px}
+  .dx-word{font-size:40px;margin-left:0}
+  .dx-sub,.dx-yours{margin-left:0}
+  .dx-listen .disc{width:116px;height:116px}
+  .dx-listen svg{width:54px;height:54px}
+  .dx-ear{margin:22px 0 20px}
+  .dx-pbar #copyLink{display:none}
+  .dx-pbar .btn{flex:1 1 auto}
+}
+
+@media print{
+  body.tool-dictee .stage,body.tool-dictee .stage>.wrap{padding:0!important;margin:0!important;max-width:none!important}
+  body.tool-dictee #view-list,body.tool-dictee #view-practice,body.tool-dictee .dx-pctl,body.tool-dictee .dx-pbar,body.tool-dictee .dx-wait{display:none!important}
+  body.tool-dictee #view-print{display:block!important;border:0;padding:0;margin:0;background:none}
+  body.tool-dictee .dx-prev{background:none;padding:0;margin:0;border-radius:0;min-height:0}
+  body.tool-dictee .dx-pages{display:block!important;overflow:visible!important}
+  body.tool-dictee .sheet{box-shadow:none;border-radius:0;margin:0;break-after:page}
+  body.tool-dictee .sheet:last-child{break-after:auto}
+}
+</style>
+
+<section class="hero"><div class="wrap">
+  <h1 data-i="h1"></h1>
+  <p class="lede" data-i="lede"></p>
+  <div class="dx-tabs" id="tabs" role="tablist" data-i-attr="aria-label:tabsLabel">
+    <button type="button" role="tab" class="dx-tab" id="tab-list" data-view="list" aria-controls="view-list" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6.5h11M9 12h11M9 17.5h8"/><circle cx="4.6" cy="6.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.6" cy="12" r="1.2" fill="currentColor" stroke="none"/><circle cx="4.6" cy="17.5" r="1.2" fill="currentColor" stroke="none"/></svg><span data-i="tabList"></span></button>
+    <button type="button" role="tab" class="dx-tab" id="tab-practice" data-view="practice" aria-controls="view-practice" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20.5h18"/><path d="M6 16.5l.9-3.6L15.6 4.2a1.6 1.6 0 0 1 2.2 0l1 1a1.6 1.6 0 0 1 0 2.2L10.1 16l-4.1.5z"/></svg><span data-i="tabPractice"></span></button>
+    <button type="button" role="tab" class="dx-tab" id="tab-print" data-view="print" aria-controls="view-print" aria-selected="false" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 8.5V3.5h10v5"/><path d="M7 17H4.5a1 1 0 0 1-1-1v-6.5a1 1 0 0 1 1-1h15a1 1 0 0 1 1 1V16a1 1 0 0 1-1 1H17"/><path d="M7 13.5h10v7H7z"/></svg><span data-i="tabPrint"></span></button>
+  </div>
+</div></section>
+
+<div class="stage"><div class="wrap">
+
+<!-- LIST: for the adult -->
+<section class="dx-view dx-listv" id="view-list" role="tabpanel" aria-labelledby="tab-list">
+  <div class="dx-edit">
+    <fieldset class="field">
+      <legend data-i="langLegend"></legend>
+      <div class="seg" id="langSeg">
+        <label><input type="radio" name="lang" value="fr"><span lang="fr">Français</span></label>
+        <label><input type="radio" name="lang" value="en"><span lang="en">English</span></label>
+        <label><input type="radio" name="lang" value="ru"><span lang="ru">Русский</span></label>
+        <label><input type="radio" name="lang" value="uk"><span lang="uk">Українська</span></label>
+      </div>
+      <p class="hint" data-i="langHint"></p>
+    </fieldset>
+    <div class="field">
+      <label for="words" data-i="wordsLabel"></label>
+      <textarea id="words" rows="12" spellcheck="false" autocomplete="off" autocapitalize="none" aria-describedby="wordsHint"></textarea>
+      <p class="hint" id="wordsHint" data-i-html="wordsHint"></p>
+    </div>
+    <div class="dx-ex" role="group" aria-labelledby="exLbl">
+      <span class="label" id="exLbl" data-i="examplesLabel"></span>
+      <div class="chips" id="examples">
+        <button type="button" class="chip" data-ex="fr" lang="fr">Français, 2e année</button>
+        <button type="button" class="chip" data-ex="en" lang="en">English, Grade 2</button>
+        <button type="button" class="chip" data-ex="ru" lang="ru">Русский, 2 класс</button>
+        <button type="button" class="chip" data-ex="uk" lang="uk">Українська, 2 клас</button>
+      </div>
+      <button type="button" class="link-btn" id="clear" data-i="clear"></button>
+    </div>
+    <div class="field">
+      <label for="title" data-i="titleLabel"></label>
+      <input type="text" id="title" maxlength="80" autocomplete="off" data-i-attr="placeholder:titlePh">
+    </div>
+    <fieldset class="field dx-opts">
+      <legend data-i="corrLegend"></legend>
+      <label class="check"><input type="checkbox" id="optCaps"><span data-i="optCaps"></span></label>
+      <label class="check" id="accRow"><input type="checkbox" id="optAcc"><span id="accTxt" data-i="optAcc"></span></label>
+      <label class="check"><input type="checkbox" id="optShuf"><span data-i="optShuf"></span></label>
+    </fieldset>
+  </div>
+
+  <div class="dx-side">
+    <div class="dx-sidehead">
+      <h2 id="wcount"></h2>
+      <div class="dx-vctl">
+        <div class="dx-vfield" hidden><label for="vsel1" data-i="voiceLabel"></label><select class="dx-vsel" id="vsel1"></select></div>
+        <button type="button" class="chip dx-slow" aria-pressed="false" data-i="slow"></button>
+      </div>
+    </div>
+    <div class="dx-vnote" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor" stroke="none"/></svg><div><b></b><span></span></div></div>
+    <p class="hint" id="hearHint" data-i="hearHint"></p>
+    <ol class="dx-words" id="preview"></ol>
+    <p class="dx-emptymsg" id="listEmpty" hidden data-i="emptyList"></p>
+  </div>
+  <div class="dx-share">
+    <h3 data-i="shareTitle"></h3>
+    <p data-i="shareText"></p>
+    <label class="label" for="shareUrl" data-i="shareUrlLabel"></label>
+    <input type="text" id="shareUrl" readonly>
+    <div class="dx-sharebtns">
+      <button type="button" class="btn btn-ghost" id="copyStudent"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></svg><span data-i="copyStudent"></span></button>
+      <button type="button" class="btn btn-ghost" id="shareBtn" hidden data-i="share"></button>
+    </div>
+    <p class="status" id="shareStatus" role="status"></p>
+  </div>
+
+  <div class="bar sticky dx-lbar">
+    <span class="count" id="lcount"></span>
+    <button type="button" class="btn btn-primary" id="start" data-i="start"></button>
+  </div>
+</section>
+
+<!-- PRACTICE: for the child -->
+<section class="dx-view dx-practv" id="view-practice" role="tabpanel" aria-labelledby="tab-practice" hidden>
+  <div class="dx-pwrap">
+    <div id="pRun">
+      <div class="dx-phead"><h2 id="pTitle"></h2><p class="dx-pos" id="pPos"></p></div>
+      <div class="dx-prog" id="prog" aria-hidden="true"></div>
+      <div class="dx-ear">
+        <button type="button" class="dx-listen" id="listen"><span class="disc"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8.5 18H15l10-8.5v29L15 30H8.5A2.5 2.5 0 0 1 6 27.5v-7A2.5 2.5 0 0 1 8.5 18z" fill="currentColor"/><path class="w1" d="M31 18a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/><path class="w2" d="M35.8 12.6a16 16 0 0 1 0 22.8" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round"/></svg></span><span data-i="listen"></span></button>
+        <div class="dx-aux">
+          <button type="button" class="btn btn-ghost" id="sayS"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5.5h16v10H10l-4.5 3.5v-3.5H4z"/></svg><span data-i="saySentence"></span></button>
+          <button type="button" class="chip dx-slow" aria-pressed="false" data-i="slow"></button>
+        </div>
+      </div>
+      <div class="dx-vnote" hidden><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5"/><circle cx="12" cy="7.6" r="1.1" fill="currentColor" stroke="none"/></svg><div><b></b><span></span></div></div>
+      <form class="dx-ans" id="ansForm" autocomplete="off" novalidate>
+        <label for="answer" data-i="writeLabel"></label>
+        <div class="dx-row">
+          <input type="text" id="answer" class="dx-input" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="done" inputmode="text">
+          <button type="submit" class="btn btn-primary dx-act" id="act" data-i="check"></button>
+        </div>
+      </form>
+      <div class="dx-fb" id="fb" role="status" aria-live="polite"></div>
+      <div class="dx-pfoot">
+        <div class="dx-vfield" hidden><label for="vsel2" data-i="voiceLabel"></label><select class="dx-vsel" id="vsel2"></select></div>
+        <p class="dx-keys" data-i-html="keys"></p>
+        <button type="button" class="link-btn" id="reveal" aria-expanded="false" aria-controls="revealed" data-i="reveal"></button>
+        <p class="dx-revealed" id="revealed" hidden></p>
+      </div>
+    </div>
+    <div class="dx-done" id="pDone" hidden>
+      <h2 class="dx-score" id="doneH" tabindex="-1"></h2>
+      <p class="dx-donemsg" id="doneMsg"></p>
+      <div id="missWrap"><h3 data-i="review"></h3><ul class="dx-miss" id="missList"></ul></div>
+      <div class="dx-donebtns"><button type="button" class="btn btn-primary" id="retry"></button><button type="button" class="btn btn-ghost" id="restart" data-i="restart"></button></div>
+    </div>
+    <div class="dx-pempty" id="pEmpty" hidden>
+      <p data-i="pEmpty"></p>
+      <button type="button" class="btn btn-ghost" id="goList" data-i="goList"></button>
+    </div>
+  </div>
+</section>
+
+<!-- PRINT -->
+<section class="dx-view dx-printv" id="view-print" role="tabpanel" aria-labelledby="tab-print" hidden>
+  <form class="dx-pctl" id="pForm" autocomplete="off">
+    <fieldset class="field">
+      <legend data-i="sheetsLegend"></legend>
+      <label class="dx-sopt"><input type="checkbox" name="sheet" value="l"><svg viewBox="0 0 30 38" aria-hidden="true"><rect x=".75" y=".75" width="28.5" height="36.5" rx="2" fill="#fff" stroke="#c7bea8" stroke-width="1.2"/><rect x="4" y="9" width="7" height="25" fill="#f4efe1"/><path d="M4 9h22v25H4zM4 15.2h22M4 21.4h22M4 27.6h22M18.5 9v25M22.3 9v25" fill="none" stroke="#c7bea8" stroke-width=".8"/><path d="M11 7.5v28" stroke="#59645f" stroke-width=".9" stroke-dasharray="1.6 1.2"/><path d="M4 5h11" stroke="#2b6a54" stroke-width="1.6"/></svg><span><b data-i="sLook"></b><small data-i="sLookHint"></small></span></label>
+      <label class="dx-sopt"><input type="checkbox" name="sheet" value="t"><svg viewBox="0 0 30 38" aria-hidden="true"><rect x=".75" y=".75" width="28.5" height="36.5" rx="2" fill="#fff" stroke="#c7bea8" stroke-width="1.2"/><path d="M4 5h9" stroke="#2b6a54" stroke-width="1.6"/><path d="M8 13h18M8 19h18M8 25h18M8 31h18" stroke="#e0675c" stroke-width=".9"/><path d="M8 10h18M8 16h18M8 22h18M8 28h18" stroke="#b7c8e4" stroke-width=".7"/><path d="M4 13h2M4 19h2M4 25h2M4 31h2" stroke="#59645f" stroke-width="1.2"/></svg><span><b data-i="sTest"></b><small data-i="sTestHint"></small></span></label>
+      <label class="dx-sopt"><input type="checkbox" name="sheet" value="c"><svg viewBox="0 0 30 38" aria-hidden="true"><rect x=".75" y=".75" width="28.5" height="36.5" rx="2" fill="#fff" stroke="#c7bea8" stroke-width="1.2"/><path d="M4 4h22v30H4zM15 4v30M4 14h22M4 24h22" fill="none" stroke="#9aa29d" stroke-width=".8" stroke-dasharray="1.6 1.1"/><path d="M6.5 9.5h6M17.5 9.5h6M6.5 19.5h6M17.5 19.5h6M6.5 29.5h6M17.5 29.5h6" stroke="#1d2522" stroke-width="1.6" stroke-linecap="round"/></svg><span><b data-i="sCards"></b><small data-i="sCardsHint"></small></span></label>
+    </fieldset>
+    <label class="check"><input type="checkbox" id="optCur"><span><span data-i="cursive"></span><span class="dx-cs" id="curSample" aria-hidden="true"></span></span></label>
+    <label class="check"><input type="checkbox" id="optSey"><span data-i="seyes"></span></label>
+    <label class="check"><input type="checkbox" id="optSent"><span data-i="sentCards"></span></label>
+    <fieldset class="field">
+      <legend data-i="paper"></legend>
+      <div class="seg"><label><input type="radio" name="paper" value="letter"><span>Letter</span></label><label><input type="radio" name="paper" value="a4"><span>A4</span></label></div>
+    </fieldset>
+  </form>
+  <div class="bar sticky dx-pbar">
+    <span class="count" id="pCount"></span>
+    <button type="button" class="btn btn-ghost" id="copyLink" data-i="copyLink"></button>
+    <button type="button" class="btn btn-ghost" id="print" data-i="print"></button>
+    <button type="button" class="btn btn-primary" id="pdf" data-i="pdf"></button>
+    <p class="status" id="pStatus" role="status"></p>
+  </div>
+  <div class="dx-prev" role="region" data-i-attr="aria-label:previewLabel">
+    <div class="dx-pages" id="pages"></div>
+    <p class="dx-wait" id="pWait" data-i="loading"></p>
+  </div>
+</section>
+
+</div></div>
+
+<section class="help"><div class="wrap"><div class="cols">
+  <div data-i-html="help1"></div>
+  <div data-i-html="help2"></div>
+</div></div></section>
+
+<style id="pageCss"></style>
+<script type="application/json" id="i18n">{
+ "ru": {
+  "h1": "Словарный диктант онлайн",
+  "lede": "Впишите словарные слова на неделю. Ребёнок слушает слово, пишет его и сразу видит, что исправить. Листы для печати и одна ссылка для всего класса. Бесплатно, без регистрации.",
+  "tabsLabel": "Разделы",
+  "tabList": "Список",
+  "tabPractice": "Тренировка",
+  "tabPrint": "Печать",
+  "langLegend": "Язык слов",
+  "langHint": "На этом языке слова читаются вслух. Он может отличаться от языка сайта.",
+  "wordsLabel": "Слова для диктанта",
+  "wordsHint": "По одному слову на строку. Чтобы после слова прозвучало предложение, как на уроке: <code>берёза | Во дворе растёт берёза.</code>",
+  "examplesLabel": "Примеры списков:",
+  "clear": "Очистить список",
+  "titleLabel": "Название списка (необязательно)",
+  "titlePh": "Например: неделя 7 декабря",
+  "corrLegend": "Проверка",
+  "optCaps": "Не обращать внимания на заглавные буквы",
+  "optAcc": "Принимать слова без значков над буквами (é = e), для начинающих",
+  "optYo": "Принимать е вместо ё",
+  "optShuf": "Перемешать слова",
+  "wordForms": {
+   "one": "слово",
+   "few": "слова",
+   "many": "слов",
+   "other": "слова"
+  },
+  "langIn": {
+   "fr": "на французском",
+   "en": "на английском",
+   "ru": "на русском",
+   "uk": "на украинском"
+  },
+  "hearHint": "Нажмите на динамик, чтобы услышать слово или предложение.",
+  "sayWord": "Послушать «{w}»",
+  "saySent": "Послушать предложение со словом «{w}»",
+  "emptyList": "Список пуст. Впишите по одному слову на строку или выберите пример.",
+  "voiceLabel": "Голос",
+  "slow": "Медленнее",
+  "vTitle": {
+   "fr": "На этом устройстве нет французского голоса",
+   "en": "На этом устройстве нет английского голоса",
+   "ru": "На этом устройстве нет русского голоса",
+   "uk": "На этом устройстве нет украинского голоса"
+  },
+  "vAdj": {
+   "fr": "французский",
+   "en": "английский",
+   "ru": "русский",
+   "uk": "украинский"
+  },
+  "vBody": "Список всё равно работает: взрослый может прочитать слова вслух (кнопка «Показать слово» во вкладке «Тренировка»), а листы печатаются как обычно. Чтобы слышать слова, добавьте {adj} голос в настройках языка или синтеза речи на телефоне или компьютере и обновите страницу.",
+  "noSpeech": "Этот браузер не умеет читать слова вслух",
+  "noSpeechBody": "Список всё равно работает: взрослый может прочитать слова вслух (кнопка «Показать слово» во вкладке «Тренировка»), а листы печатаются как обычно. Возможно, слова прочитает другой современный браузер.",
+  "shareTitle": "Для класса",
+  "shareText": "В ссылке хранятся список и настройки, она сразу открывает тренировку. На сервере ничего не сохраняется: всё в самой ссылке.",
+  "shareUrlLabel": "Ссылка для учеников",
+  "copyStudent": "Скопировать ссылку для учеников",
+  "share": "Поделиться…",
+  "copied": "Ссылка скопирована. Вставьте её в письмо, чат класса или Google Classroom.",
+  "copyFail": "Не получилось скопировать автоматически. Выделите ссылку выше и скопируйте её.",
+  "start": "Начать тренировку",
+  "dictTitle": "Словарный диктант",
+  "pos": "Слово {i} из {n}",
+  "listen": "Послушать слово",
+  "saySentence": "Послушать предложение",
+  "writeLabel": "Напиши слово",
+  "check": "Проверить",
+  "next": "Следующее слово",
+  "finish": "Посмотреть результат",
+  "fbEmpty": "Послушай слово и напиши его здесь.",
+  "fbOk": [
+   "Молодец!",
+   "Верно!",
+   "Всё правильно!",
+   "Отлично!"
+  ],
+  "fbOkAcc": "Точное написание:",
+  "fbAlmost": "Почти! Посмотри внимательно:",
+  "fbNo": "Хорошая попытка! Вот как пишется это слово:",
+  "fbAcc": {
+   "lat": "Почти! Обрати внимание на значки над буквами:",
+   "yo": "Почти! Обрати внимание на букву ё:"
+  },
+  "fbCaps": "Почти! Обрати внимание на заглавную букву:",
+  "youWrote": "Твой ответ:",
+  "correctIs": "Правильно пишется:",
+  "keys": "Клавиатура: <kbd>Enter</kbd> — проверить, а потом перейти к следующему слову. <kbd>Esc</kbd> — послушать ещё раз.",
+  "reveal": "Показать слово (для взрослого)",
+  "hide": "Скрыть слово",
+  "pEmpty": "Слов пока нет. Добавьте их во вкладке «Список».",
+  "goList": "Перейти к списку",
+  "doneOf": "{ok} из {n}",
+  "doneAll": "Все слова написаны верно. Молодец!",
+  "doneGood": "Очень хорошо! Осталось повторить несколько слов.",
+  "doneTry": "Хорошая работа! Повторим слова с ошибками?",
+  "review": "Слова для повторения",
+  "retryMissed": "Повторить слова с ошибками ({n})",
+  "restart": "Начать весь список заново",
+  "sheetsLegend": "Листы для печати",
+  "sLook": "Посмотри, скажи, закрой, напиши, проверь",
+  "sLookHint": "Слово и три попытки написать его по памяти",
+  "sTest": "Лист для диктанта",
+  "sTestHint": "Пронумерованные строки, имя и дата",
+  "sCards": "Карточки со словами",
+  "sCardsHint": "Для вырезания, 10 на листе",
+  "cursive": "Добавить слово прописью",
+  "seyes": "Французская линовка Seyès на листе диктанта",
+  "sentCards": "Предложения на карточках",
+  "paper": "Бумага",
+  "copyLink": "Скопировать ссылку",
+  "linkCopied": "Ссылка скопирована.",
+  "print": "Печать",
+  "pdf": "Скачать PDF",
+  "prep": "Страница {i} из {n}…",
+  "pageForms": {
+   "one": "страница",
+   "few": "страницы",
+   "many": "страниц",
+   "other": "страницы"
+  },
+  "previewLabel": "Предпросмотр листов",
+  "sheetAria": "Страница {i} из {n}",
+  "loading": "Загружаю шрифты…",
+  "needSheet": "Выберите хотя бы один лист.",
+  "eFont": "Шрифт не загрузился, поэтому в предпросмотре запасной шрифт. Проверьте интернет и обновите страницу.",
+  "eLib": "Не удалось загрузить модуль PDF. Проверьте интернет и попробуйте ещё раз.",
+  "eGen": "Не получилось создать PDF. Попробуйте ещё раз.",
+  "file": "Диктант",
+  "help1": "<h2>Словарный диктант дома за 10 минут</h2>\n<ol>\n<li>Впишите или вставьте слова во вкладке <b>«Список»</b>, по одному на строку. Если учитель даёт предложения, добавьте их после черты: <i>берёза | Во дворе растёт белая берёза.</i></li>\n<li>Нажмите на динамики и послушайте слова. Если язык для вас новый (например, французский в школе с погружением), учите произношение вместе с ребёнком.</li>\n<li>Во вкладке <b>«Тренировка»</b> ребёнок слушает слово, пишет его и нажимает <b>«Проверить»</b>. Если есть ошибка, он видит правильное слово, где нужные буквы выделены цветом.</li>\n<li>В конце повторите только слова с ошибками. Два-три коротких занятия за неделю полезнее одного длинного накануне диктанта.</li>\n<li>Закончите настоящим диктантом на бумаге: распечатайте лист с пронумерованными строками, диктуйте, а ребёнок пишет.</li>\n</ol>\n<h3>Учителям: один список, одна ссылка</h3>\n<p>Впишите слова, выберите настройки проверки и нажмите <b>«Скопировать ссылку для учеников»</b>. Отправьте ссылку в чат класса, по почте или в Google Classroom: она сразу открывает тренировку с вашими словами. Список хранится в самой ссылке, поэтому не нужны ни аккаунты, ни сервер. На следующей неделе измените список и скопируйте новую ссылку. Это удобно и для субботних школ, где родители не всегда могут проверить диктант сами.</p>\n<h3>Зачем слышать слово</h3>\n<p>Диктант начинается со звука: ребёнок слышит слово и должен вспомнить, какими буквами оно пишется. Переписывание списка тренирует в основном списывание. Тренировка на слух, когда правильное написание сразу перед глазами, гораздо ближе к тому, что будет на уроке. А в семьях, где язык школы не родной, это ещё и возможность услышать слово, которое дома никто не произносит.</p>",
+  "help2": "<h2>Как распечатать</h2>\n<ul>\n<li>Печатайте в масштабе 100%, без «подогнать по размеру».</li>\n<li>В Канаде и США по умолчанию выбран формат Letter, в остальных странах A4. Его можно поменять.</li>\n<li><b>«Посмотри, скажи, закрой, напиши, проверь»</b>: согните лист по пунктиру, чтобы закрыть столбец со словами.</li>\n<li>Карточки вырезайте по пунктиру. На плотной бумаге они прослужат весь год, например для игры в «мемори».</li>\n<li>Лист для диктанта бывает с обычными строками или с французской линовкой Seyès.</li>\n</ul>\n<h2>Вопросы и ответы</h2>\n<details><summary>Голос читает с неправильным акцентом или голоса нет</summary><p>Слова читают голоса, установленные на вашем телефоне или компьютере, и качество очень зависит от устройства. Если голосов несколько, выберите другой в поле «Голос». Если голоса для нужного языка нет, добавьте его в настройках языка или синтеза речи устройства и обновите страницу. Пока голоса нет, слова может читать взрослый: кнопка «Показать слово» покажет их.</p></details>\n<details><summary>Телефон сам исправляет слова</summary><p>В поле ответа автоисправление выключено, но некоторые клавиатуры всё равно подсказывают слова. Тогда на время тренировки отключите подсказки слов в настройках клавиатуры.</p></details>\n<details><summary>Как быть с буквой ё и ударениями?</summary><p>Знаки ударения в списке (доро́га) можно оставить: при проверке они не учитываются. Чтобы ответ «береза» засчитывался для слова «берёза», отметьте «Принимать е вместо ё».</p></details>\n<details><summary>В списке есть «друг / подруга»</summary><p>Если разделить два варианта косой чертой, засчитывается любой из них. Вариант в скобках тоже необязателен: для «ami(e)» подойдут и «ami», и «amie».</p></details>\n<details><summary>Сохраняются ли мои данные?</summary><p>Список остаётся в вашем браузере и в ссылке, которой вы делитесь. Аккаунтов и рекламы нет, сайт ничего не хранит. Учтите, что некоторые «онлайн-голоса» (например, в Chrome или Edge) отправляют читаемый текст в речевой сервис своего производителя.</p></details>"
+ },
+ "uk": {
+  "h1": "Словниковий диктант онлайн",
+  "lede": "Впишіть словникові слова на тиждень. Дитина слухає слово, пише його й одразу бачить, що виправити. Аркуші для друку та одне посилання для всього класу. Безкоштовно, без реєстрації.",
+  "tabsLabel": "Розділи",
+  "tabList": "Список",
+  "tabPractice": "Тренування",
+  "tabPrint": "Друк",
+  "langLegend": "Мова слів",
+  "langHint": "Цією мовою слова читаються вголос. Вона може відрізнятися від мови сайту.",
+  "wordsLabel": "Слова для диктанту",
+  "wordsHint": "По одному слову на рядок. Щоб після слова прозвучало речення, як на уроці: <code>м’яч | Ми граємо з м’ячем.</code>",
+  "examplesLabel": "Приклади списків:",
+  "clear": "Очистити список",
+  "titleLabel": "Назва списку (необов’язково)",
+  "titlePh": "Наприклад: тиждень 7 грудня",
+  "corrLegend": "Перевірка",
+  "optCaps": "Не зважати на великі літери",
+  "optAcc": "Приймати слова без значків над літерами (é = e), для початківців",
+  "optYo": "Приймати е замість ё",
+  "optShuf": "Перемішати слова",
+  "wordForms": {
+   "one": "слово",
+   "few": "слова",
+   "many": "слів",
+   "other": "слова"
+  },
+  "langIn": {
+   "fr": "французькою",
+   "en": "англійською",
+   "ru": "російською",
+   "uk": "українською"
+  },
+  "hearHint": "Натисніть на динамік, щоб почути слово або речення.",
+  "sayWord": "Послухати «{w}»",
+  "saySent": "Послухати речення зі словом «{w}»",
+  "emptyList": "Список порожній. Впишіть по одному слову на рядок або виберіть приклад.",
+  "voiceLabel": "Голос",
+  "slow": "Повільніше",
+  "vTitle": {
+   "fr": "На цьому пристрої немає французького голосу",
+   "en": "На цьому пристрої немає англійського голосу",
+   "ru": "На цьому пристрої немає російського голосу",
+   "uk": "На цьому пристрої немає українського голосу"
+  },
+  "vAdj": {
+   "fr": "французький",
+   "en": "англійський",
+   "ru": "російський",
+   "uk": "український"
+  },
+  "vBody": "Список однаково працює: дорослий може прочитати слова вголос (кнопка «Показати слово» у вкладці «Тренування»), а аркуші друкуються як звичайно. Щоб чути слова, додайте {adj} голос у налаштуваннях мови або синтезу мовлення на телефоні чи комп’ютері й оновіть сторінку.",
+  "noSpeech": "Цей браузер не вміє читати слова вголос",
+  "noSpeechBody": "Список однаково працює: дорослий може прочитати слова вголос (кнопка «Показати слово» у вкладці «Тренування»), а аркуші друкуються як звичайно. Можливо, слова прочитає інший сучасний браузер.",
+  "shareTitle": "Для класу",
+  "shareText": "У посиланні зберігаються список і налаштування, воно одразу відкриває тренування. На сервері нічого не зберігається: усе в самому посиланні.",
+  "shareUrlLabel": "Посилання для учнів",
+  "copyStudent": "Скопіювати посилання для учнів",
+  "share": "Поділитися…",
+  "copied": "Посилання скопійовано. Вставте його в лист, чат класу або Google Classroom.",
+  "copyFail": "Не вдалося скопіювати автоматично. Виділіть посилання вище й скопіюйте його.",
+  "start": "Почати тренування",
+  "dictTitle": "Словниковий диктант",
+  "pos": "Слово {i} з {n}",
+  "listen": "Послухати слово",
+  "saySentence": "Послухати речення",
+  "writeLabel": "Напиши слово",
+  "check": "Перевірити",
+  "next": "Наступне слово",
+  "finish": "Подивитися результат",
+  "fbEmpty": "Послухай слово й напиши його тут.",
+  "fbOk": [
+   "Молодець!",
+   "Правильно!",
+   "Усе правильно!",
+   "Чудово!"
+  ],
+  "fbOkAcc": "Точне написання:",
+  "fbAlmost": "Майже! Подивися уважно:",
+  "fbNo": "Гарна спроба! Ось як пишеться це слово:",
+  "fbAcc": {
+   "lat": "Майже! Зверни увагу на значки над літерами:",
+   "yo": "Майже! Зверни увагу на літеру ё:"
+  },
+  "fbCaps": "Майже! Зверни увагу на велику літеру:",
+  "youWrote": "Твоя відповідь:",
+  "correctIs": "Правильно пишеться:",
+  "keys": "Клавіатура: <kbd>Enter</kbd> — перевірити, а потім перейти до наступного слова. <kbd>Esc</kbd> — послухати ще раз.",
+  "reveal": "Показати слово (для дорослого)",
+  "hide": "Сховати слово",
+  "pEmpty": "Слів поки немає. Додайте їх у вкладці «Список».",
+  "goList": "Перейти до списку",
+  "doneOf": "{ok} з {n}",
+  "doneAll": "Усі слова написано правильно. Молодець!",
+  "doneGood": "Дуже добре! Залишилося повторити кілька слів.",
+  "doneTry": "Гарна робота! Повторимо слова з помилками?",
+  "review": "Слова для повторення",
+  "retryMissed": "Повторити слова з помилками ({n})",
+  "restart": "Почати весь список знову",
+  "sheetsLegend": "Аркуші для друку",
+  "sLook": "Подивись, скажи, закрий, напиши, перевір",
+  "sLookHint": "Слово й три спроби написати його з пам’яті",
+  "sTest": "Аркуш для диктанту",
+  "sTestHint": "Пронумеровані рядки, ім’я та дата",
+  "sCards": "Картки зі словами",
+  "sCardsHint": "Для вирізання, 10 на аркуші",
+  "cursive": "Додати слово прописом",
+  "seyes": "Французьке лініювання Seyès на аркуші диктанту",
+  "sentCards": "Речення на картках",
+  "paper": "Папір",
+  "copyLink": "Скопіювати посилання",
+  "linkCopied": "Посилання скопійовано.",
+  "print": "Друк",
+  "pdf": "Завантажити PDF",
+  "prep": "Сторінка {i} з {n}…",
+  "pageForms": {
+   "one": "сторінка",
+   "few": "сторінки",
+   "many": "сторінок",
+   "other": "сторінки"
+  },
+  "previewLabel": "Попередній перегляд аркушів",
+  "sheetAria": "Сторінка {i} з {n}",
+  "loading": "Завантажую шрифти…",
+  "needSheet": "Виберіть хоча б один аркуш.",
+  "eFont": "Шрифт не завантажився, тому в попередньому перегляді запасний шрифт. Перевірте інтернет і оновіть сторінку.",
+  "eLib": "Не вдалося завантажити модуль PDF. Перевірте інтернет і спробуйте ще раз.",
+  "eGen": "Не вдалося створити PDF. Спробуйте ще раз.",
+  "file": "Диктант",
+  "help1": "<h2>Словниковий диктант удома за 10 хвилин</h2>\n<ol>\n<li>Впишіть або вставте слова у вкладці <b>«Список»</b>, по одному на рядок. Якщо вчитель дає речення, додайте їх після риски: <i>м’яч | Ми граємо з м’ячем на подвір’ї.</i></li>\n<li>Натисніть на динаміки й послухайте слова. Якщо мова для вас нова (наприклад, французька в школі із зануренням), вчіть вимову разом із дитиною.</li>\n<li>У вкладці <b>«Тренування»</b> дитина слухає слово, пише його й натискає <b>«Перевірити»</b>. Якщо є помилка, вона бачить правильне слово, де потрібні літери виділено кольором.</li>\n<li>Наприкінці повторіть лише слова з помилками. Два-три короткі заняття за тиждень корисніші за одне довге напередодні диктанту.</li>\n<li>Завершіть справжнім диктантом на папері: роздрукуйте аркуш із пронумерованими рядками, диктуйте, а дитина пише.</li>\n</ol>\n<h3>Учителям: один список, одне посилання</h3>\n<p>Впишіть слова, виберіть налаштування перевірки й натисніть <b>«Скопіювати посилання для учнів»</b>. Надішліть посилання в чат класу, поштою або в Google Classroom: воно одразу відкриває тренування з вашими словами. Список зберігається в самому посиланні, тож не потрібні ні акаунти, ні сервер. Наступного тижня змініть список і скопіюйте нове посилання. Це зручно й для суботніх українських шкіл, де батьки не завжди можуть перевірити диктант самі.</p>\n<h3>Навіщо чути слово</h3>\n<p>Диктант починається зі звуку: дитина чує слово й має пригадати, якими літерами воно пишеться. Переписування списку тренує здебільшого списування. Тренування на слух, коли правильне написання одразу перед очима, набагато ближче до того, що буде на уроці. А в родинах, де мова школи не рідна, це ще й нагода почути слово, яке вдома ніхто не вимовляє.</p>",
+  "help2": "<h2>Як надрукувати</h2>\n<ul>\n<li>Друкуйте в масштабі 100%, без «припасувати до сторінки».</li>\n<li>У Канаді та США типово вибрано формат Letter, в інших країнах A4. Його можна змінити.</li>\n<li><b>«Подивись, скажи, закрий, напиши, перевір»</b>: зігніть аркуш по пунктиру, щоб закрити стовпчик зі словами.</li>\n<li>Картки вирізайте по пунктиру. На щільному папері вони прослужать увесь рік, наприклад для гри в «мемо».</li>\n<li>Аркуш для диктанту буває зі звичайними рядками або з французьким лініюванням Seyès.</li>\n</ul>\n<h2>Запитання й відповіді</h2>\n<details><summary>Голос читає з неправильним акцентом або голосу немає</summary><p>Слова читають голоси, встановлені на вашому телефоні чи комп’ютері, і якість дуже залежить від пристрою. Український голос є не на всіх пристроях. Якщо голосів кілька, виберіть інший у полі «Голос». Якщо голосу для потрібної мови немає, додайте його в налаштуваннях мови або синтезу мовлення пристрою й оновіть сторінку. Поки голосу немає, слова може читати дорослий: кнопка «Показати слово» покаже їх.</p></details>\n<details><summary>Телефон сам виправляє слова</summary><p>У полі відповіді автовиправлення вимкнено, але деякі клавіатури однаково підказують слова. Тоді на час тренування вимкніть підказки слів у налаштуваннях клавіатури.</p></details>\n<details><summary>Апостроф і наголоси</summary><p>Апостроф можна вводити будь-який (’ або '), відповідь однаково зарахується. Знаки наголосу в списку (доро́га) можна залишити: під час перевірки вони не враховуються.</p></details>\n<details><summary>У списку є «друг / подруга»</summary><p>Якщо розділити два варіанти косою рискою, зараховується будь-який із них. Варіант у дужках теж необов’язковий: для «ami(e)» підійдуть і «ami», і «amie».</p></details>\n<details><summary>Чи зберігаються мої дані?</summary><p>Список залишається у вашому браузері та в посиланні, яким ви ділитеся. Акаунтів і реклами немає, сайт нічого не зберігає. Зважте, що деякі «онлайн-голоси» (наприклад, у Chrome чи Edge) надсилають текст, який читають, до мовленнєвого сервісу свого виробника.</p></details>"
+ },
+ "en": {
+  "h1": "Spelling practice with audio",
+  "lede": "Type this week’s spelling list. Your child hears each word, types it and sees right away what to fix. Print a spelling test or word cards, or share one link with the whole class. Free, no sign-up.",
+  "tabsLabel": "Tool sections",
+  "tabList": "List",
+  "tabPractice": "Practise",
+  "tabPrint": "Print",
+  "langLegend": "Language of the words",
+  "langHint": "The words are read aloud in this language. It can differ from the language of this page.",
+  "wordsLabel": "Words to practise",
+  "wordsHint": "One word per line. To have a sentence read after the word, as in class: <code>rain | We stayed in because of the rain.</code>",
+  "examplesLabel": "Example lists:",
+  "clear": "Clear the list",
+  "titleLabel": "List title (optional)",
+  "titlePh": "e.g. Week of December 7",
+  "corrLegend": "Checking",
+  "optCaps": "Ignore capital letters",
+  "optAcc": "Accept words without accents (é = e), for beginners",
+  "optYo": "Accept е in place of ё",
+  "optShuf": "Shuffle the words",
+  "wordForms": {
+   "one": "word",
+   "other": "words"
+  },
+  "langIn": {
+   "fr": "in French",
+   "en": "in English",
+   "ru": "in Russian",
+   "uk": "in Ukrainian"
+  },
+  "hearHint": "Tap a speaker to hear a word or its sentence.",
+  "sayWord": "Listen to “{w}”",
+  "saySent": "Listen to the sentence for “{w}”",
+  "emptyList": "The list is empty. Type one word per line, or pick an example list.",
+  "voiceLabel": "Voice",
+  "slow": "Slower",
+  "vTitle": {
+   "fr": "No French voice on this device",
+   "en": "No English voice on this device",
+   "ru": "No Russian voice on this device",
+   "uk": "No Ukrainian voice on this device"
+  },
+  "vAdj": {
+   "fr": "French",
+   "en": "English",
+   "ru": "Russian",
+   "uk": "Ukrainian"
+  },
+  "vBody": "The list still works: an adult can read the words aloud (the “Show the word” button in Practise), and the sheets print as usual. To hear the words, add a {adj} voice in the language or text-to-speech settings of your phone or computer, then reload this page.",
+  "noSpeech": "This browser can’t read words aloud",
+  "noSpeechBody": "The list still works: an adult can read the words aloud (the “Show the word” button in Practise), and the sheets print as usual. Another up-to-date browser may be able to read the words.",
+  "shareTitle": "For your class",
+  "shareText": "The link holds the list and the options, and opens straight into practice. Nothing is saved on a server: everything is in the link.",
+  "shareUrlLabel": "Link for students",
+  "copyStudent": "Copy link for students",
+  "share": "Share…",
+  "copied": "Link copied. Paste it into an email, Google Classroom or a message.",
+  "copyFail": "Automatic copy didn’t work. Select the link above and copy it.",
+  "start": "Start practising",
+  "dictTitle": "Spelling practice",
+  "pos": "Word {i} of {n}",
+  "listen": "Listen to the word",
+  "saySentence": "Hear the sentence",
+  "writeLabel": "Type the word",
+  "check": "Check",
+  "next": "Next word",
+  "finish": "See my score",
+  "fbEmpty": "Listen to the word, then type it here.",
+  "fbOk": [
+   "Well done!",
+   "Exactly right!",
+   "That’s it!",
+   "Great spelling!"
+  ],
+  "fbOkAcc": "The exact spelling:",
+  "fbAlmost": "Almost! Look closely:",
+  "fbNo": "Good try! Here is the word:",
+  "fbAcc": {
+   "lat": "Almost! Watch the accents:",
+   "yo": "Almost! Watch the letter ё:"
+  },
+  "fbCaps": "Almost! Watch the capital letter:",
+  "youWrote": "You typed:",
+  "correctIs": "The word is spelled:",
+  "keys": "Keyboard: <kbd>Enter</kbd> to check, then to go to the next word. <kbd>Esc</kbd> to hear the word again.",
+  "reveal": "Show the word (for the adult)",
+  "hide": "Hide the word",
+  "pEmpty": "There are no words yet. Add them in the List tab.",
+  "goList": "Go to the list",
+  "doneOf": "{ok} out of {n}",
+  "doneAll": "Every word is right. Well done!",
+  "doneGood": "Great work! Just a few words to look at again.",
+  "doneTry": "Good effort! Shall we practise the tricky ones again?",
+  "review": "Words to practise again",
+  "retryMissed": "Practise the missed words ({n})",
+  "restart": "Start the whole list again",
+  "sheetsLegend": "Sheets to print",
+  "sLook": "Look, Say, Cover, Write, Check",
+  "sLookHint": "The word, then three tries from memory",
+  "sTest": "Spelling test",
+  "sTestHint": "Numbered lines with name and date",
+  "sCards": "Word cards",
+  "sCardsHint": "To cut out, 10 per page",
+  "cursive": "Add the word in cursive",
+  "seyes": "French Seyès lines on the test sheet",
+  "sentCards": "Sentences on the cards",
+  "paper": "Paper",
+  "copyLink": "Copy link",
+  "linkCopied": "Link copied.",
+  "print": "Print",
+  "pdf": "Download PDF",
+  "prep": "Page {i} of {n}…",
+  "pageForms": {
+   "one": "page",
+   "other": "pages"
+  },
+  "previewLabel": "Sheet preview",
+  "sheetAria": "Page {i} of {n}",
+  "loading": "Loading fonts…",
+  "needSheet": "Choose at least one sheet.",
+  "eFont": "A font didn’t load, so the preview uses a fallback. Check your connection and reload the page.",
+  "eLib": "The PDF module didn’t load. Check your connection and try again.",
+  "eGen": "Couldn’t create the PDF. Please try again.",
+  "file": "Spelling",
+  "help1": "<h2>A 10-minute spelling session at home</h2>\n<ol>\n<li>Type or paste this week’s list in the <b>List</b> tab, one word per line. If the teacher gives sentences, add them after a bar: <i>rain | We stayed in because of the rain.</i></li>\n<li>Tap the speakers to hear each word. If the list is in a language you are still learning, such as French in an immersion school, you can learn the pronunciation together.</li>\n<li>In <b>Practise</b>, your child listens, types the word and presses <b>Check</b>. A misspelled word comes back with the letters to fix in colour, never with a red cross.</li>\n<li>At the end, go over only the missed words. Two or three short sessions in the week work better than one long one the night before the test.</li>\n<li>Finish with a real test on paper: print the numbered sheet, read the words aloud and let your child write.</li>\n</ol>\n<h3>For teachers: one list, one link</h3>\n<p>Enter the list, set the checking options, then press <b>Copy link for students</b>. Post the link in Google Classroom, a class newsletter or a message to families. It opens straight into practice with your words. The list travels inside the link itself: no accounts, and nothing is saved on a server. Next week, edit the list and copy a new link.</p>\n<h3>Why hearing the word matters</h3>\n<p>A spelling test starts from sound: the child hears a word and has to find its letters. Copying a list mostly trains copying. Practising from the spoken word, then seeing the correct spelling straight away, is much closer to what happens on test day. It also helps families who speak another language at home: the child hears the word even if nobody at home says it.</p>",
+  "help2": "<h2>Printing tips</h2>\n<ul>\n<li>Print at 100% (actual size), not “fit to page”.</li>\n<li>Letter is chosen automatically in Canada and the US, A4 elsewhere. You can switch.</li>\n<li><b>Look, Say, Cover, Write, Check</b>: fold the sheet along the dotted line to hide the word column.</li>\n<li>Cut the word cards along the dashed lines; on card stock they last all year.</li>\n<li>The spelling test comes with plain handwriting lines, or with Seyès lines like a French exercise book.</li>\n</ul>\n<h2>Questions</h2>\n<details><summary>The voice has the wrong accent, or there is no voice</summary><p>Words are read by the voices installed on your phone or computer, and their quality varies a lot between devices. If there are several, pick another one under “Voice”, for example a Canadian voice (en-CA or fr-CA). If there is no voice for the language, add one in the device’s language or text-to-speech settings, then reload the page. Until then, an adult can read the words aloud: the “Show the word” button displays them.</p></details>\n<details><summary>The phone autocorrects the words</summary><p>The answer box turns autocorrect off, but some keyboards still suggest words. If yours does, switch off predictive text in the keyboard settings while practising.</p></details>\n<details><summary>Do capitals and accents count?</summary><p>By default capitals are ignored, so “Rain” counts as “rain”. Accents count, because they are part of French spelling; for beginners, tick “Accept words without accents”. The exact spelling is shown either way, and “oe” is accepted for “œ”.</p></details>\n<details><summary>My list has “friend(s)” or “a / an”</summary><p>Both forms are accepted: friend and friends. You can also separate two forms with a slash, for example “a / an”.</p></details>\n<details><summary>Is anything saved?</summary><p>The list stays in your browser and in the link you share. There are no accounts and no ads, and this site keeps nothing. Note that some “online” voices (for example in Chrome or Edge) send the text they read to their maker’s speech service.</p></details>"
+ },
+ "fr": {
+  "h1": "Dictée de mots : écouter, écrire, vérifier",
+  "lede": "Entrez la liste de mots de la semaine. L’enfant écoute chaque mot, l’écrit et voit tout de suite ce qui est juste. Fiches à imprimer et un seul lien pour toute la classe. Gratuit, sans inscription.",
+  "tabsLabel": "Sections de l’outil",
+  "tabList": "Liste",
+  "tabPractice": "Pratiquer",
+  "tabPrint": "Imprimer",
+  "langLegend": "Langue des mots",
+  "langHint": "Les mots sont lus dans cette langue. Elle peut être différente de celle du site.",
+  "wordsLabel": "Mots à pratiquer",
+  "wordsHint": "Un mot par ligne. Pour qu’une phrase soit lue après le mot, comme en classe : <code>chat | Le chat dort.</code>",
+  "examplesLabel": "Listes d’exemple :",
+  "clear": "Vider la liste",
+  "titleLabel": "Titre de la liste (facultatif)",
+  "titlePh": "Ex. : Semaine du 7 décembre",
+  "corrLegend": "Correction",
+  "optCaps": "Ne pas tenir compte des majuscules",
+  "optAcc": "Accepter les mots sans accents (é = e), pour débuter",
+  "optYo": "Accepter е à la place de ё",
+  "optShuf": "Mélanger l’ordre des mots",
+  "wordForms": {
+   "one": "mot",
+   "other": "mots"
+  },
+  "langIn": {
+   "fr": "en français",
+   "en": "en anglais",
+   "ru": "en russe",
+   "uk": "en ukrainien"
+  },
+  "hearHint": "Touchez un haut-parleur pour entendre le mot ou sa phrase.",
+  "sayWord": "Écouter « {w} »",
+  "saySent": "Écouter la phrase avec « {w} »",
+  "emptyList": "La liste est vide. Écrivez un mot par ligne ou choisissez une liste d’exemple.",
+  "voiceLabel": "Voix",
+  "slow": "Plus lent",
+  "vTitle": {
+   "fr": "Aucune voix française sur cet appareil",
+   "en": "Aucune voix anglaise sur cet appareil",
+   "ru": "Aucune voix russe sur cet appareil",
+   "uk": "Aucune voix ukrainienne sur cet appareil"
+  },
+  "vAdj": {
+   "fr": "française",
+   "en": "anglaise",
+   "ru": "russe",
+   "uk": "ukrainienne"
+  },
+  "vBody": "La liste fonctionne quand même : un adulte peut lire les mots à voix haute (bouton « Montrer le mot » dans Pratiquer), et les fiches s’impriment normalement. Pour entendre les mots, ajoutez une voix {adj} dans les réglages de langue ou de synthèse vocale du téléphone ou de l’ordinateur, puis rechargez la page.",
+  "noSpeech": "Ce navigateur ne lit pas les mots à voix haute",
+  "noSpeechBody": "La liste fonctionne quand même : un adulte peut lire les mots à voix haute (bouton « Montrer le mot » dans Pratiquer), et les fiches s’impriment normalement. Un autre navigateur à jour pourra peut-être lire les mots.",
+  "shareTitle": "Pour la classe",
+  "shareText": "Le lien contient la liste et les options, et ouvre directement la pratique. Rien n’est enregistré sur un serveur : tout est dans le lien.",
+  "shareUrlLabel": "Lien pour les élèves",
+  "copyStudent": "Copier le lien pour les élèves",
+  "share": "Partager…",
+  "copied": "Lien copié. Collez-le dans un courriel, Google Classroom ou un message.",
+  "copyFail": "La copie automatique n’a pas fonctionné. Sélectionnez le lien ci-dessus et copiez-le.",
+  "start": "Commencer la pratique",
+  "dictTitle": "Dictée",
+  "pos": "Mot {i} sur {n}",
+  "listen": "Écouter le mot",
+  "saySentence": "Écouter la phrase",
+  "writeLabel": "Écris le mot",
+  "check": "Vérifier",
+  "next": "Mot suivant",
+  "finish": "Voir le résultat",
+  "fbEmpty": "Écoute le mot, puis écris-le ici.",
+  "fbOk": [
+   "Bravo !",
+   "Exactement !",
+   "C’est juste !",
+   "Super !"
+  ],
+  "fbOkAcc": "L’orthographe exacte :",
+  "fbAlmost": "Presque ! Regarde bien :",
+  "fbNo": "Bien essayé ! Voici le mot :",
+  "fbAcc": {
+   "lat": "Presque ! Attention aux accents :",
+   "yo": "Presque ! Attention à la lettre ё :"
+  },
+  "fbCaps": "Presque ! Attention à la majuscule :",
+  "youWrote": "Ta réponse :",
+  "correctIs": "Le mot s’écrit :",
+  "keys": "Clavier : <kbd>Entrée</kbd> pour vérifier, puis pour passer au mot suivant. <kbd>Échap</kbd> pour réécouter.",
+  "reveal": "Montrer le mot (pour l’adulte)",
+  "hide": "Cacher le mot",
+  "pEmpty": "Il n’y a pas encore de mots. Ajoutez-les dans l’onglet Liste.",
+  "goList": "Aller à la liste",
+  "doneOf": "{ok} sur {n}",
+  "doneAll": "Tous les mots sont justes. Bravo !",
+  "doneGood": "Très bon travail ! Encore quelques mots à revoir.",
+  "doneTry": "Bel effort ! On revoit les mots qui restent ?",
+  "review": "Mots à revoir",
+  "retryMissed": "Pratiquer les mots à revoir ({n})",
+  "restart": "Recommencer toute la liste",
+  "sheetsLegend": "Fiches à imprimer",
+  "sLook": "Regarde, dis, cache, écris, vérifie",
+  "sLookHint": "Le mot, puis trois essais de mémoire",
+  "sTest": "Feuille de dictée",
+  "sTestHint": "Lignes numérotées, prénom et date",
+  "sCards": "Cartes de mots",
+  "sCardsHint": "À découper, 10 par page",
+  "cursive": "Ajouter le mot en lettres attachées",
+  "seyes": "Lignes Seyès sur la feuille de dictée",
+  "sentCards": "Phrases sur les cartes",
+  "paper": "Papier",
+  "copyLink": "Copier le lien",
+  "linkCopied": "Lien copié.",
+  "print": "Imprimer",
+  "pdf": "Télécharger le PDF",
+  "prep": "Page {i} sur {n}…",
+  "pageForms": {
+   "one": "page",
+   "other": "pages"
+  },
+  "previewLabel": "Aperçu des fiches",
+  "sheetAria": "Page {i} sur {n}",
+  "loading": "Chargement des polices…",
+  "needSheet": "Choisissez au moins une fiche.",
+  "eFont": "Une police ne s’est pas chargée : l’aperçu utilise une police de remplacement. Vérifiez la connexion et rechargez la page.",
+  "eLib": "Le module PDF ne s’est pas chargé. Vérifiez la connexion et réessayez.",
+  "eGen": "Le PDF n’a pas pu être créé. Réessayez.",
+  "file": "Dictée",
+  "help1": "<h2>Une dictée en 10 minutes à la maison</h2>\n<ol>\n<li>Copiez la liste de la semaine dans l’onglet <b>Liste</b>, un mot par ligne. Si l’enseignante donne des phrases, ajoutez-les après une barre : <i>chat | Le chat dort sur le lit.</i></li>\n<li>Touchez les haut-parleurs pour entendre chaque mot. Si le français n’est pas votre langue, vous apprenez la prononciation avec votre enfant.</li>\n<li>Dans <b>Pratiquer</b>, l’enfant écoute le mot, l’écrit et appuie sur <b>Vérifier</b>. S’il se trompe, il voit le bon mot, avec les lettres à corriger en couleur.</li>\n<li>À la fin, refaites seulement les mots manqués. Deux ou trois courtes séances dans la semaine valent mieux qu’une longue la veille de la dictée.</li>\n<li>Terminez par une vraie dictée sur papier avec la feuille numérotée : vous lisez, l’enfant écrit.</li>\n</ol>\n<h3>Pour les enseignants : une liste, un lien</h3>\n<p>Entrez la liste, choisissez les options, puis touchez <b>Copier le lien pour les élèves</b>. Publiez ce lien dans Google Classroom ou dans le courriel aux familles : il ouvre directement la pratique avec vos mots. La liste voyage dans le lien lui-même, sans compte ni serveur. La semaine suivante, changez la liste et copiez un nouveau lien.</p>\n<h3>Pourquoi entendre le mot</h3>\n<p>En classe, la dictée part du son : l’enfant entend un mot et doit retrouver ses lettres. Recopier une liste entraîne surtout à recopier. S’exercer à partir du mot entendu, puis voir tout de suite la bonne orthographe, ressemble bien plus à ce qui se passe le jour de la dictée. C’est aussi une vraie aide en immersion quand on parle une autre langue à la maison : l’enfant entend le mot même si personne à la maison ne le prononce.</p>",
+  "help2": "<h2>Conseils d’impression</h2>\n<ul>\n<li>Imprimez à 100 % (taille réelle), sans « ajuster à la page ».</li>\n<li>Le format Letter est choisi d’office au Canada et aux États-Unis, A4 ailleurs.</li>\n<li><b>Regarde, dis, cache, écris, vérifie</b> : pliez la feuille sur le pointillé pour cacher la colonne des mots.</li>\n<li>Découpez les cartes sur les pointillés ; sur du papier épais, elles servent toute l’année.</li>\n<li>La feuille de dictée existe en lignes simples ou en lignes Seyès.</li>\n</ul>\n<h2>Questions fréquentes</h2>\n<details><summary>L’appareil lit avec un accent qui ne convient pas, ou n’a pas de voix</summary><p>Les mots sont lus par les voix installées sur votre téléphone ou votre ordinateur, et leur qualité varie beaucoup d’un appareil à l’autre. S’il y en a plusieurs, choisissez-en une autre dans la liste « Voix », par exemple une voix canadienne (fr-CA) plutôt qu’une voix de France (fr-FR). S’il n’y a aucune voix pour la langue, ajoutez-en une dans les réglages de langue ou de synthèse vocale de l’appareil, puis rechargez la page. En attendant, un adulte peut lire les mots : le bouton « Montrer le mot » les affiche.</p></details>\n<details><summary>Le téléphone corrige les mots tout seul</summary><p>La case de réponse désactive la correction automatique, mais certains claviers proposent quand même des mots. Dans ce cas, désactivez la saisie prédictive dans les réglages du clavier pendant la pratique.</p></details>\n<details><summary>Comment taper les accents ?</summary><p>Sur un téléphone, gardez le doigt sur la lettre (e, a, c…) pour voir é, è, ê, ç. Pour débuter, cochez « Accepter les mots sans accents » : le mot compte comme juste, et l’orthographe exacte s’affiche quand même. « oe » est accepté pour « œ ».</p></details>\n<details><summary>Ma liste contient « ami(e) »</summary><p>Les deux formes sont acceptées : ami et amie. Vous pouvez aussi séparer deux formes par une barre oblique, par exemple « un / une ».</p></details>\n<details><summary>Mes données sont-elles enregistrées ?</summary><p>La liste reste dans votre navigateur et dans le lien que vous partagez. Pas de compte, pas de publicité, et le site ne garde rien. Attention : certaines voix « en ligne » (par exemple dans Chrome ou Edge) envoient le texte lu au service vocal de leur éditeur.</p></details>"
+ }
+}</script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const L=JSON.parse(document.getElementById('i18n').textContent);
+const LANG=document.documentElement.lang;
+const LISTS=['fr','en','ru','uk'];
+const KEY='almerico:dictee';
+const fmt=(s,o)=>String(s).replace(/\{(\w+)\}/g,(m,k)=>k in o?o[k]:m);
+const PR=new Intl.PluralRules(LANG);
+const count=(n,f)=>n+' '+(f[PR.select(n)]||f.other);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+
+/* ---------- example lists, one per list language ---------- */
+const EX={
+fr:`maison | Ma maison est près du parc.
+école | Je vais à l’école à pied.
+ami(e) | Léo est mon ami.
+chat | Le chat dort sur mon lit.
+neige | La neige tombe sur la ville.
+hiver | En hiver, il fait très froid.
+manger | J’aime manger des pommes.
+grand | Mon frère est grand.
+petite | Ma sœur est petite.
+avec | Je joue avec mon chien.
+très | Le gâteau est très bon.
+beaucoup | Il y a beaucoup de livres ici.`,
+en:`rain | We stayed in because of the rain.
+train | The train goes all the way to Toronto.
+paint | Let’s paint a picture.
+play | Can you play after school?
+day | Today is a snow day.
+away | The bird flew away.
+said | Mom said it was time for bed.
+friend | My friend lives next door.
+because | I wore boots because it snowed.
+school | Our school has a big gym.`,
+ru:`берёза | Во дворе растёт белая берёза.
+ворона | На крыше сидит ворона.
+корова | Корова пасётся на лугу.
+молоко | Я пью тёплое молоко.
+собака | Наша собака любит гулять.
+карандаш | У меня новый красный карандаш.
+тетрадь | Открой тетрадь на чистой странице.
+ученик | Ученик читает интересную книгу.
+мороз | Зимой на улице сильный мороз.
+медведь | Медведь спит зимой в берлоге.`,
+uk:`горобець | На гілці сидить горобець.
+ведмідь | Ведмідь спить усю зиму.
+заєць | Заєць швидко біжить у ліс.
+олівець | У мене новий зелений олівець.
+зошит | Відкрий зошит на новій сторінці.
+м’яч | Ми граємо з м’ячем на подвір’ї.
+сім’я | Наша сім’я любить гуляти.
+яблуко | Я їм солодке яблуко.
+учень | Учень читає цікаву книжку.
+морква | Зайчик гризе моркву.`
+};
+
+/* words printed on the sheets: in the language of the list, since the sheet is for the child */
+const SH={
+fr:{name:'Prénom',date:'Date',look:'Regarde, dis, cache, écris, vérifie',steps:['Regarde','Dis','Cache','Écris','Vérifie'],note:'Plie la feuille sur le pointillé pour cacher le mot. Coche la case quand c’est juste.',word:'Le mot',tries:['Essai 1','Essai 2','Essai 3'],test:'Dictée',score:'Résultat :'},
+en:{name:'Name',date:'Date',look:'Look, Say, Cover, Write, Check',steps:['Look','Say','Cover','Write','Check'],note:'Fold the sheet on the dotted line to cover the word. Tick the box when it’s right.',word:'Word',tries:['Try 1','Try 2','Try 3'],test:'Spelling test',score:'Score:'},
+ru:{name:'Имя',date:'Дата',look:'Посмотри, скажи, закрой, напиши, проверь',steps:['Посмотри','Скажи','Закрой','Напиши','Проверь'],note:'Согни лист по пунктиру, чтобы закрыть слово. Поставь галочку, если слово написано верно.',word:'Слово',tries:['Попытка 1','Попытка 2','Попытка 3'],test:'Словарный диктант',score:'Результат:'},
+uk:{name:'Ім’я',date:'Дата',look:'Подивись, скажи, закрий, напиши, перевір',steps:['Подивись','Скажи','Закрий','Напиши','Перевір'],note:'Зігни аркуш по пунктиру, щоб закрити слово. Постав галочку, якщо слово написано правильно.',word:'Слово',tries:['Спроба 1','Спроба 2','Спроба 3'],test:'Словниковий диктант',score:'Результат:'}
+};
+const UI='Golos Text',PF='Andika';
+const CUR={fr:'Playwrite FR Trad',en:'Playwrite CA',ru:'Marck Script',uk:'Marck Script'};
+const BCP={fr:'fr-CA',en:'en-CA',ru:'ru-RU',uk:'uk-UA'};
+const P={letter:{w:215.9,h:279.4,n:'Letter'},a4:{w:210,h:297,n:'A4'}};
+
+/* ---------- state: URL hash > localStorage > page-language example ---------- */
+let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+const L0=LISTS.includes(LANG)?LANG:'fr';
+const DEF=()=>({lang:L0,title:'',text:EX[L0],caps:true,acc:false,shuf:false,slow:false,sheets:'ltc',cur:false,sey:false,sent:true,paper:/^America\//.test(tz)?'letter':'a4',view:'list',auto:true});
+function clean(s){
+  const o=DEF();
+  if(!s||typeof s!=='object')return o;
+  if(LISTS.includes(s.lang))o.lang=s.lang;
+  if(typeof s.text==='string')o.text=s.text.slice(0,6000);
+  if(typeof s.title==='string')o.title=s.title.slice(0,80);
+  for(const k of ['caps','acc','shuf','slow','cur','sey','sent','auto'])if(typeof s[k]==='boolean')o[k]=s[k];
+  if(typeof s.sheets==='string'){const v=['l','t','c'].filter(c=>s.sheets.includes(c)).join('');if(v)o.sheets=v}
+  if(P[s.paper])o.paper=s.paper;
+  if(['list','practice','print'].includes(s.view))o.view=s.view;
+  return o;
+}
+/* compact text encoding for the hash: plain (percent) or base64url of UTF-8, whichever is shorter.
+   Only [A-Za-z0-9 - _ . % + = &] appear, so chat apps keep the whole link clickable. */
+function encText(s){
+  const p=encodeURIComponent(s).replace(/[!'()*~]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase()).replace(/%20/g,'+');
+  let b='';
+  try{let bin='';for(const x of new TextEncoder().encode(s))bin+=String.fromCharCode(x);b=btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}catch(e){}
+  return b&&b.length<p.length?['b',b]:['',p];
+}
+function decText(kind,v){
+  try{
+    if(kind==='b'){v=v.replace(/-/g,'+').replace(/_/g,'/');while(v.length%4)v+='=';const bin=atob(v);return new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0)))}
+    return decodeURIComponent(v.replace(/\+/g,' '));
+  }catch(e){return null}
+}
+const VCODE={list:'l',practice:'p',print:'i'};
+function toHash(view){
+  const o=(S.caps?'c':'')+(S.acc?'a':'')+(S.shuf?'s':'')+(S.slow?'z':'');
+  const p=S.sheets+(S.cur?'k':'')+(S.sey?'y':'')+(S.sent?'n':'');
+  const q=['l='+S.lang,'o='+(o||'-'),'p='+p,'pa='+(S.paper==='a4'?'a4':'lt')];
+  const t=S.title.trim();
+  if(t){const [k,v]=encText(t);q.push('t'+k+'='+v)}
+  const [k,v]=encText(S.text);q.push('w'+k+'='+v);
+  q.push('v='+VCODE[view||S.view]);
+  return '#'+q.join('&');
+}
+function fromHash(h){
+  if(!h||h.length<4)return null;
+  const q={};
+  for(const part of h.replace(/^#/,'').split('&')){const i=part.indexOf('=');if(i>0)q[part.slice(0,i)]=part.slice(i+1)}
+  const text=q.wb!=null?decText('b',q.wb):q.w!=null?decText('',q.w):null;
+  if(text==null)return null;
+  const s={text,auto:false,lang:q.l};
+  if(q.o!=null){s.caps=q.o.includes('c');s.acc=q.o.includes('a');s.shuf=q.o.includes('s');s.slow=q.o.includes('z')}
+  if(q.p!=null){s.sheets=q.p;s.cur=q.p.includes('k');s.sey=q.p.includes('y');s.sent=q.p.includes('n')}
+  if(q.pa)s.paper=q.pa==='a4'?'a4':'letter';
+  const t=q.tb!=null?decText('b',q.tb):q.t!=null?decText('',q.t):'';
+  s.title=t||'';
+  s.view=({p:'practice',i:'print'})[q.v]||'list';
+  return clean(s);
+}
+
+let S=DEF(),VPREF={};
+try{const st=JSON.parse(localStorage.getItem(KEY)||'null');if(st){if(st.v&&typeof st.v==='object')VPREF=st.v;if(st.s&&st.s.auto===false)S=clean({...st.s,view:'list'})}}catch(e){}
+{const h=fromHash(location.hash);if(h)S=h}
+function save(){try{const {view,...s}=S;localStorage.setItem(KEY,JSON.stringify({s,v:VPREF}))}catch(e){}}
+
+/* ---------- the list ---------- */
+function parse(text){
+  let lines=String(text).split(/\r?\n/);
+  // a single pasted line like "maison, école, ami" is a list too
+  if(lines.filter(l=>l.trim()).length===1&&!text.includes('|')&&!text.includes('\t')&&/[,;]/.test(text))lines=text.split(/[,;]/);
+  const out=[];
+  for(let ln of lines){
+    ln=ln.replace(/\t+/,' | ').replace(/\s+/g,' ').trim().replace(/^\d{1,3}\s*[.)]\s*/,'');
+    if(!ln)continue;
+    const i=ln.indexOf('|');
+    const w=(i<0?ln:ln.slice(0,i)).trim(),s=i<0?'':ln.slice(i+1).replace(/\|/g,' ').trim();
+    if(w)out.push({w,s});
+  }
+  return out.slice(0,300);
+}
+/* "ami(e)" accepts ami, amie, ami(e); "un / une" accepts either */
+function variants(w){
+  const out=[];
+  for(let a of w.split(/\s*\/\s*/)){
+    a=a.trim();if(!a)continue;
+    if(/\([^)]*\)/.test(a))out.push(a.replace(/\([^)]*\)/g,'').replace(/\s+/g,' ').trim(),a.replace(/\(([^)]*)\)/g,'$1'),a);
+    else out.push(a);
+  }
+  const v=[...new Set(out.filter(Boolean))];
+  return v.length?v:[w];
+}
+const spoken=w=>variants(w)[0];
+
+/* ---------- checking ---------- */
+const NORM=s=>String(s).normalize('NFC').replace(/[’‘ʼ`´']/g,"'").replace(/[‐‑‒–—]/g,'-').replace(/́/g,'').replace(/\s+/g,' ').trim();
+function foldAcc(c,lang){
+  if(lang==='ru')return c.replace(/ё/g,'е').replace(/Ё/g,'Е');
+  if(lang==='uk')return c;
+  return c.normalize('NFD').replace(/\p{M}+/gu,'');
+}
+const keyer=(lang,caps,acc)=>c=>{if(caps)c=c.toLocaleLowerCase(lang);if(acc)c=foldAcc(c,lang);return c};
+const fixLig=(a,v)=>{if(/œ/i.test(v))a=a.replace(/oe/g,'œ').replace(/O[eE]/g,'Œ');if(/æ/i.test(v))a=a.replace(/ae/g,'æ').replace(/A[eE]/g,'Æ');return a};
+function align(E,A){
+  const n=E.length,m=A.length,D=[];
+  for(let i=0;i<=n;i++){D.push(new Array(m+1).fill(0));D[i][0]=i}
+  for(let j=0;j<=m;j++)D[0][j]=j;
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++)D[i][j]=Math.min(D[i-1][j]+1,D[i][j-1]+1,D[i-1][j-1]+(E[i-1]===A[j-1]?0:1));
+  const eBad=new Array(n).fill(false),aBad=new Array(m).fill(false),gaps=new Set();
+  let i=n,j=m;
+  while(i>0||j>0){
+    if(i>0&&j>0&&D[i][j]===D[i-1][j-1]+(E[i-1]===A[j-1]?0:1)){if(E[i-1]!==A[j-1]){eBad[i-1]=true;aBad[j-1]=true}i--;j--}
+    else if(i>0&&D[i][j]===D[i-1][j]+1){eBad[i-1]=true;gaps.add(j);i--}
+    else{aBad[j-1]=true;j--}
+  }
+  return {d:D[n][m],eBad,aBad,gaps};
+}
+function grade(ans,item){
+  const lang=S.lang,a0=NORM(ans),accOn=S.acc&&lang!=='uk';
+  const kOpt=keyer(lang,S.caps,accOn),kStrict=keyer(lang,S.caps,false);
+  let best=null;
+  for(const v of variants(item.w).map(NORM)){
+    const a=fixLig(a0,v),E=[...v],A=[...a],r=align(E.map(kOpt),A.map(kOpt));
+    if(!best||r.d<best.r.d)best={v,a,E,A,r};
+  }
+  const {v,a,E,A,r}=best;
+  if(r.d===0)return {ok:true,v,a,exact:!accOn||align(E.map(kStrict),A.map(kStrict)).d===0};
+  let kind='no';
+  const kA=keyer(lang,S.caps,true),kC=keyer(lang,true,accOn);
+  if(lang!=='uk'&&!accOn&&align(E.map(kA),A.map(kA)).d===0)kind='acc';
+  else if(!S.caps&&align(E.map(kC),A.map(kC)).d===0)kind='caps';
+  else if(r.d===1||(r.d===2&&E.length>=7))kind='almost';
+  return {ok:false,v,a,r,kind};
+}
+
+/* ---------- voices ---------- */
+const SY=('speechSynthesis' in window)&&typeof SpeechSynthesisUtterance!=='undefined'?window.speechSynthesis:null;
+const PREF={fr:['fr-ca','fr-fr'],en:['en-ca','en-us','en-gb'],ru:['ru-ru'],uk:['uk-ua']};
+let VO=[],vSettled=false,vKey='';
+const vl=v=>String(v.lang||'').replace(/_/g,'-').toLowerCase();
+function voicesFor(lang){
+  const p=PREF[lang];
+  return VO.map((v,i)=>[v,(p.indexOf(vl(v))+1)||9,i]).filter(x=>vl(x[0]).split('-')[0]===lang).sort((a,b)=>a[1]-b[1]||a[2]-b[2]).map(x=>x[0]);
+}
+function voice(){const list=voicesFor(S.lang);return list.find(v=>v.voiceURI===VPREF[S.lang])||list[0]||null}
+function vState(){if(!SY)return 'off';if(!VO.length&&!vSettled)return 'wait';return voicesFor(S.lang).length?'ok':'none'}
+function loadVoices(){if(!SY)return;let v=[];try{v=SY.getVoices()||[]}catch(e){}if(v.length)VO=v;renderVoice()}
+if(SY){
+  try{SY.addEventListener('voiceschanged',loadVoices)}catch(e){SY.onvoiceschanged=loadVoices}
+  [300,900,1700].forEach(t=>setTimeout(loadVoices,t));
+  setTimeout(()=>{vSettled=true;loadVoices()},2300);
+}
+let spkT;
+function mark(btn,on){$$('.is-speaking').forEach(b=>b.classList.remove('is-speaking'));if(on&&btn){btn.classList.add('is-speaking');clearTimeout(spkT);spkT=setTimeout(()=>mark(null,false),12000)}}
+function speak(text,btn){
+  if(!SY||!text)return;
+  const st=vState();
+  if(st==='none'||st==='off'){flashNote();return}
+  const v=voice();
+  const go=()=>{
+    const u=new SpeechSynthesisUtterance(text);
+    if(v){u.voice=v;u.lang=v.lang}else u.lang=BCP[S.lang];
+    u.rate=S.slow?.62:.9;
+    u.onstart=()=>mark(btn,true);u.onend=u.onerror=()=>mark(btn,false);
+    try{SY.speak(u)}catch(e){}
+  };
+  if(SY.speaking||SY.pending){SY.cancel();setTimeout(go,60)}else go();
+}
+function flashNote(){$$('.dx-vnote').forEach(n=>{if(!n.hidden){n.classList.remove('flash');void n.offsetWidth;n.classList.add('flash')}})}
+function renderVoice(){
+  const st=vState(),list=voicesFor(S.lang),cur=voice(),k=S.lang+list.map(v=>v.voiceURI).join('|');
+  $$('.dx-vsel').forEach(sel=>{
+    if(vKey!==k)sel.replaceChildren(...list.map(v=>new Option(`${v.name} (${String(v.lang).replace(/_/g,'-')})`,v.voiceURI)));
+    if(cur)sel.value=cur.voiceURI;
+  });
+  vKey=k;
+  $$('.dx-vfield').forEach(f=>f.hidden=st!=='ok');
+  const off=st==='none'||st==='off';
+  $$('.dx-vnote').forEach(n=>{
+    n.hidden=!off;
+    if(off){n.querySelector('b').textContent=st==='off'?L.noSpeech:L.vTitle[S.lang];n.querySelector('div span').textContent=st==='off'?L.noSpeechBody:fmt(L.vBody,{adj:L.vAdj[S.lang]})}
+  });
+  $('#listen').setAttribute('aria-disabled',String(off));
+  $('#preview').classList.toggle('mute',off);
+  $('#hearHint').hidden=off;
+  $$('.dx-slow').forEach(b=>{b.hidden=off;b.setAttribute('aria-pressed',String(S.slow))});
+  $('#sayS').hidden=off;
+}
+
+/* ---------- tabs ---------- */
+const VIEWS=['list','practice','print'];
+let ready=false;
+function setView(v,focusTab){
+  S.view=v;
+  for(const k of VIEWS){const t=$('#tab-'+k),on=k===v;t.setAttribute('aria-selected',String(on));t.tabIndex=on?0:-1;$('#view-'+k).hidden=!on}
+  if(v==='practice'){ensureRun();renderRun()}
+  if(v==='print')renderPrint();
+  if(focusTab)$('#tab-'+v).focus();
+  if(ready)queueHash();
+}
+$('#tabs').addEventListener('click',e=>{const t=e.target.closest('[role=tab]');if(t)setView(t.dataset.view)});
+$('#tabs').addEventListener('keydown',e=>{
+  const i=VIEWS.indexOf(S.view);let j=null;
+  if(e.key==='ArrowRight')j=(i+1)%3;else if(e.key==='ArrowLeft')j=(i+2)%3;else if(e.key==='Home')j=0;else if(e.key==='End')j=2;
+  if(j!=null){e.preventDefault();setView(VIEWS[j],true)}
+});
+
+/* ---------- list view ---------- */
+let ITEMS=parse(S.text),R=null;
+const isEx=t=>!t.trim()||Object.values(EX).includes(t);
+function syncForm(){
+  $$('input[name=lang]').forEach(r=>r.checked=r.value===S.lang);
+  const w=$('#words');if(w.value!==S.text)w.value=S.text;w.lang=S.lang;
+  $('#title').value=S.title;
+  $('#optCaps').checked=S.caps;$('#optAcc').checked=S.acc;$('#optShuf').checked=S.shuf;
+  $('#accRow').hidden=S.lang==='uk';$('#accTxt').textContent=S.lang==='ru'?L.optYo:L.optAcc;
+  $$('input[name=sheet]').forEach(c=>c.checked=S.sheets.includes(c.value));
+  $('#optCur').checked=S.cur;$('#optSey').checked=S.sey;$('#optSent').checked=S.sent;
+  $$('input[name=paper]').forEach(r=>r.checked=r.value===S.paper);
+}
+function syncChips(){$$('#examples .chip').forEach(b=>b.setAttribute('aria-pressed',String(S.text===EX[b.dataset.ex])))}
+const SPK='<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M8.5 18H15l10-8.5v29L15 30H8.5A2.5 2.5 0 0 1 6 27.5v-7A2.5 2.5 0 0 1 8.5 18z" fill="currentColor"/><path class="w1" d="M31 18a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/><path class="w2" d="M35.8 12.6a16 16 0 0 1 0 22.8" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>';
+const BUB='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5.5h16v10H10l-4.5 3.5v-3.5H4z"/></svg>';
+function sayBtn(i,k,label){const b=el('button','dx-say'+(k==='s'?' sent':''));b.type='button';b.dataset.idx=i;b.dataset.k=k;b.setAttribute('aria-label',label);b.innerHTML=k==='s'?BUB:SPK;return b}
+function renderPreview(){
+  const ol=$('#preview');ol.replaceChildren();
+  const n=ITEMS.length;
+  $('#wcount').textContent=count(n,L.wordForms)+' '+L.langIn[S.lang];
+  $('#lcount').textContent=count(n,L.wordForms);
+  $('#listEmpty').hidden=n>0;ol.hidden=!n;
+  ITEMS.forEach((it,i)=>{
+    const li=el('li'),t=el('div'),w=el('span','w',it.w),b=el('span','b');
+    w.lang=S.lang;t.append(w);
+    if(it.s){const s=el('span','s',it.s);s.lang=S.lang;t.append(s)}
+    b.append(sayBtn(i,'w',fmt(L.sayWord,{w:it.w})));
+    if(it.s)b.append(sayBtn(i,'s',fmt(L.saySent,{w:it.w})));
+    li.append(el('span','n',String(i+1)),t,b);ol.append(li);
+  });
+  $('#start').disabled=!n;
+  const c=$('#curSample');c.textContent=ITEMS[0]?ITEMS[0].w:'';c.style.fontFamily=`"${CUR[S.lang]}",cursive`;
+}
+function onList(){ITEMS=parse(S.text);R=null;S.auto=false;renderPreview();renderVoice();syncChips();commit()}
+function commit(){save();queueHash();queuePrint()}
+$('#langSeg').addEventListener('change',e=>{
+  const v=e.target.value;if(!LISTS.includes(v))return;
+  if(isEx(S.text))S.text=EX[v];
+  S.lang=v;syncForm();onList();
+});
+let wT;
+$('#words').addEventListener('input',e=>{S.text=e.target.value;clearTimeout(wT);wT=setTimeout(onList,200)});
+$('#title').addEventListener('input',e=>{S.title=e.target.value;S.auto=false;commit()});
+$('#examples').addEventListener('click',e=>{const b=e.target.closest('[data-ex]');if(!b)return;S.lang=b.dataset.ex;S.text=EX[S.lang];syncForm();onList()});
+$('#clear').addEventListener('click',()=>{S.text='';$('#words').value='';onList();$('#words').focus()});
+$('#view-list').addEventListener('change',e=>{
+  const m={optCaps:'caps',optAcc:'acc',optShuf:'shuf'}[e.target.id];
+  if(m){S[m]=e.target.checked;S.auto=false;if(m==='shuf')R=null;commit()}
+});
+$('#preview').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const it=ITEMS[+b.dataset.idx];if(it)speak(b.dataset.k==='s'?it.s:spoken(it.w),b)});
+document.addEventListener('change',e=>{if(e.target.matches('.dx-vsel')){VPREF[S.lang]=e.target.value;save();renderVoice()}});
+document.addEventListener('click',e=>{if(e.target.closest('.dx-slow')){S.slow=!S.slow;S.auto=false;renderVoice();save();queueHash()}});
+$('#start').addEventListener('click',()=>{newRun(ITEMS.map((_,i)=>i));setView('practice');$('#answer').focus({preventScroll:true});$('#view-practice').scrollIntoView({block:'start',behavior:'smooth'});speakWord()});
+
+/* link sharing */
+const studentUrl=()=>location.origin+location.pathname+toHash('practice');
+let hT;
+function queueHash(){clearTimeout(hT);hT=setTimeout(()=>{try{history.replaceState(null,'',location.pathname+location.search+toHash())}catch(e){}$('#shareUrl').value=studentUrl()},250)}
+async function copyText(text){
+  try{await navigator.clipboard.writeText(text);return true}catch(e){}
+  try{const i=$('#shareUrl');i.value=text;i.focus();i.select();return document.execCommand('copy')}catch(e){return false}
+}
+$('#copyStudent').addEventListener('click',async()=>{
+  const ok=await copyText(studentUrl()),st=$('#shareStatus');
+  st.textContent=ok?L.copied:L.copyFail;st.classList.toggle('bad',!ok);
+});
+$('#shareUrl').addEventListener('focus',e=>e.target.select());
+if(navigator.share){const b=$('#shareBtn');b.hidden=false;b.addEventListener('click',()=>navigator.share({title:S.title.trim()||document.title,url:studentUrl()}).catch(()=>{}))}
+$('#copyLink').addEventListener('click',async()=>{const ok=await copyText(location.origin+location.pathname+toHash('print'));$('#pStatus').textContent=ok?L.linkCopied:L.copyFail});
+addEventListener('hashchange',()=>{const h=fromHash(location.hash);if(h){S=h;ITEMS=parse(S.text);R=null;syncForm();renderPreview();renderVoice();syncChips();setView(S.view);save();queuePrint()}});
+
+/* ---------- practice ---------- */
+let tStamp=0;
+function newRun(idx){
+  const o=idx.slice();
+  if(S.shuf)for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]]}
+  R={order:o,pos:0,res:[],phase:'ask'};
+}
+function ensureRun(){if(!R)newRun(ITEMS.map((_,i)=>i))}
+const curItem=()=>R&&ITEMS[R.order[R.pos]];
+function speakWord(){const it=curItem();if(it&&R.phase!=='done')speak(spoken(it.w),$('#listen'))}
+function renderProg(){$('#prog').replaceChildren(...R.order.map((_,k)=>{const i=el('i'),r=R.res[k];if(r)i.className=r.ok?'ok':'miss';else if(k===R.pos)i.className='cur';return i}))}
+function renderRun(){
+  const has=ITEMS.length>0&&R&&R.order.length>0;
+  $('#pEmpty').hidden=has;$('#pRun').hidden=!has||R.phase==='done';$('#pDone').hidden=!has||R.phase!=='done';
+  if(!has)return;
+  $('#pTitle').textContent=S.title.trim()||L.dictTitle;
+  if(R.phase==='done'){renderDone();return}
+  $('#pPos').textContent=fmt(L.pos,{i:R.pos+1,n:R.order.length});
+  renderProg();
+  const it=curItem(),inp=$('#answer'),act=$('#act');
+  inp.lang=S.lang;
+  if(R.phase==='ask'){inp.value='';inp.readOnly=false;act.textContent=L.check;act.classList.remove('is-next');$('#fb').replaceChildren()}
+  $('#sayS').disabled=!it.s;
+  hideReveal();
+}
+function letters(str,bad,cls){
+  const f=document.createDocumentFragment();
+  [...str].forEach((c,i)=>{const s=el('span',bad&&bad[i]?cls:'',c===' '?' ':c);f.append(s)});
+  return f;
+}
+const ICO_OK='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICO_NO='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 19.5l1-4L15.8 5.2a1.8 1.8 0 0 1 2.5 0l.5.5a1.8 1.8 0 0 1 0 2.5L8.5 18.5z"/></svg>';
+function renderFeedback(g){
+  const fb=$('#fb'),box=el('div','dx-res '+(g.ok?'is-ok':'is-no')),msg=el('p','dx-msg'),ico=el('span','ico');
+  ico.innerHTML=g.ok?ICO_OK:ICO_NO;
+  const head=g.ok?pick(L.fbOk):g.kind==='acc'?L.fbAcc[S.lang==='ru'?'yo':'lat']:g.kind==='caps'?L.fbCaps:g.kind==='almost'?L.fbAlmost:L.fbNo;
+  msg.append(ico,el('span',null,head));box.append(msg);
+  const sr=el('span','dx-sr');sr.style.cssText='position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)';
+  sr.textContent=(g.ok?'':L.correctIs+' ')+g.v+(g.ok?'':'. '+L.youWrote+' '+g.a);
+  box.append(sr);
+  if(g.ok&&!g.exact)box.append(el('p','dx-sub',L.fbOkAcc));
+  const w=el('p','dx-word');w.lang=S.lang;w.setAttribute('aria-hidden','true');
+  w.append(letters(g.v,g.ok?null:g.r.eBad,'bad'));box.append(w);
+  if(!g.ok){
+    const y=el('p','dx-yours'),yw=el('span','yw');y.setAttribute('aria-hidden','true');yw.lang=S.lang;
+    [...g.a].forEach((c,j)=>{if(g.r.gaps.has(j))yw.append(el('span','gap'));yw.append(el('span',g.r.aBad[j]?'x':'',c===' '?' ':c))});
+    if(g.r.gaps.has(g.a.length))yw.append(el('span','gap'));
+    y.append(el('span',null,L.youWrote),yw);box.append(y);
+  }
+  fb.replaceChildren(box);
+}
+function check(){
+  const inp=$('#answer'),a=inp.value;
+  if(!NORM(a)){$('#fb').replaceChildren(el('p','dx-hintmsg',L.fbEmpty));inp.focus();return}
+  const g=grade(a,curItem());
+  R.res[R.pos]={i:R.order[R.pos],ok:g.ok,a:NORM(a)};
+  R.phase='checked';tStamp=Date.now();
+  renderFeedback(g);renderProg();
+  inp.readOnly=true;
+  const act=$('#act');act.textContent=R.pos+1<R.order.length?L.next:L.finish;act.classList.add('is-next');act.focus();
+}
+function next(){
+  tStamp=Date.now();R.pos++;
+  if(R.pos>=R.order.length){R.phase='done';renderRun();$('#doneH').focus();return}
+  R.phase='ask';renderRun();$('#answer').focus();speakWord();
+}
+$('#ansForm').addEventListener('submit',e=>{e.preventDefault();if(!R||Date.now()-tStamp<350)return;if(R.phase==='ask')check();else if(R.phase==='checked')next()});
+$('#listen').addEventListener('click',()=>{if($('#listen').getAttribute('aria-disabled')==='true'){flashNote();return}speakWord()});
+$('#sayS').addEventListener('click',()=>{const it=curItem();if(it&&it.s)speak(it.s,$('#sayS'))});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.view==='practice'&&R&&R.phase!=='done'&&ITEMS.length){e.preventDefault();speakWord()}});
+function hideReveal(){$('#revealed').hidden=true;$('#reveal').setAttribute('aria-expanded','false');$('#reveal').textContent=L.reveal}
+$('#reveal').addEventListener('click',()=>{
+  const box=$('#revealed');if(!box.hidden){hideReveal();return}
+  const it=curItem();if(!it)return;
+  const w=el('b',null,it.w);w.lang=S.lang;box.replaceChildren(w);
+  if(it.s){const s=el('span',null,it.s);s.lang=S.lang;box.append(s)}
+  box.hidden=false;$('#reveal').setAttribute('aria-expanded','true');$('#reveal').textContent=L.hide;
+});
+function renderDone(){
+  const n=R.res.length,ok=R.res.filter(r=>r&&r.ok).length,miss=R.res.filter(r=>r&&!r.ok);
+  const h=$('#doneH'),[a,b]=L.doneOf.split('{ok}');
+  h.replaceChildren();if(a)h.append(a);h.append(el('b',null,String(ok)),fmt(b||'',{n}));
+  $('#doneMsg').textContent=ok===n?L.doneAll:ok>=n*.7?L.doneGood:L.doneTry;
+  $('#missWrap').hidden=!miss.length;
+  $('#missList').replaceChildren(...miss.map(r=>{const li=el('li'),w=el('b',null,ITEMS[r.i]?ITEMS[r.i].w:'');w.lang=S.lang;const y=el('small',null,L.youWrote+' '+r.a);li.append(w,y);return li}));
+  const re=$('#retry');re.hidden=!miss.length;re.textContent=fmt(L.retryMissed,{n:miss.length});
+  $('#restart').className='btn '+(miss.length?'btn-ghost':'btn-primary');
+}
+function again(idx){newRun(idx);renderRun();$('#answer').focus();speakWord()}
+$('#retry').addEventListener('click',()=>again([...new Set(R.res.filter(r=>r&&!r.ok).map(r=>r.i))]));
+$('#restart').addEventListener('click',()=>again(ITEMS.map((_,i)=>i)));
+$('#goList').addEventListener('click',()=>{setView('list',true);$('#words').focus()});
+
+/* ---------- printable sheets: everything laid out in millimetres ---------- */
+const C={ink:'#1d2522',hdr:'#59645f',rule:'#c7bea8',soft:'#e2dccb',cream:'#f7f3e8',green:'#2b6a54',fold:'#7d8781',base:'#8fa6c4',mid:'#c3d0e0',top:'#c9d6e6',red:'#e0675c',lil:'#d4cfee',lil2:'#a69ed8',cut:'#9aa29d',foot:'#9aa29d'};
+const mc=document.createElement('canvas').getContext('2d');
+let MET={};
+function met(f){if(MET[f])return MET[f];mc.font=`400 100px "${f}"`;const H=mc.measureText('H').actualBoundingBoxAscent/100,x=mc.measureText('x').actualBoundingBoxAscent/100;return MET[f]={cap:H||.7,xh:x||.5}}
+const wid=(f,w,s)=>{mc.font=`${w} 100px "${f}"`;return mc.measureText(s).width/100};
+const fitZ=(s,f,w,maxZ,maxW)=>{const k=wid(f,w,s);return k*maxZ<=maxW?maxZ:Math.max(.5,maxW/k)};
+const T=(ops,x,y,s,f,z,o={})=>ops.push({k:'t',x,y,s,f,z,wt:o.wt||400,c:o.c||C.ink,a:o.a||'l'});
+const Ln=(ops,x1,y1,x2,y2,c,lw,d)=>ops.push({k:'l',x1,y1,x2,y2,c,lw,d});
+const Rc=(ops,x,y,rw,rh,o)=>ops.push({k:'r',x,y,rw,rh,...o});
+const Ci=(ops,x,y,r,o)=>ops.push({k:'o',x,y,r,...o});
+function wrapText(s,f,z,maxW){const out=[];let cur='';for(const w of s.split(' ')){const t=cur?cur+' '+w:w;if(!cur||wid(f,400,t)*z<=maxW)cur=t;else{out.push(cur);cur=w}}if(cur)out.push(cur);return out}
+
+function head(ops,W,title,right){
+  const sh=SH[S.lang],M=14,y=15,z=3.6;
+  T(ops,M,y,sh.name,UI,z,{c:C.hdr});
+  Ln(ops,M+wid(UI,400,sh.name)*z+2,y+.8,W-M-62,y+.8,C.rule,.25);
+  const dx=W-M-54;
+  T(ops,dx,y,sh.date,UI,z,{c:C.hdr});
+  Ln(ops,dx+wid(UI,400,sh.date)*z+2,y+.8,W-M,y+.8,C.rule,.25);
+  const ty=y+14,maxR=W-M-(right?right(ops,ty):0)-4;
+  const tz=Math.min(6.4,(maxR-M)/Math.max(.01,wid(UI,600,title)));
+  T(ops,M,ty,title,UI,tz,{wt:600});
+  const x=M+wid(UI,600,title)*tz+4,lt=S.title.trim();
+  if(lt&&maxR-x>12){const z2=Math.min(4.4,(maxR-x)/Math.max(.01,wid(UI,400,lt)));if(z2>=2.6)T(ops,x,ty,lt,UI,z2,{c:C.hdr})}
+  return ty;
+}
+function sheetLook(W,H,items){
+  const sh=SH[S.lang],M=14,bottom=H-16,rh=S.cur?20:16,cw=Math.min(62,(W-2*M)*.32),tw=(W-2*M-cw)/3,N=items.length,out=[],pm=met(PF),cf=CUR[S.lang],cm=met(cf);
+  let i=0;
+  do{
+    const ops=[],ty=head(ops,W,sh.look),sy=ty+11,slot=(W-2*M)/5;
+    sh.steps.forEach((s,k)=>{const x=M+k*slot;Ci(ops,x+2.8,sy-1.25,2.8,{s:C.green,lw:.35});T(ops,x+2.8,sy,String(k+1),UI,3.2,{wt:600,c:C.green,a:'c'});T(ops,x+7.4,sy,s,UI,fitZ(s,UI,600,3.7,slot-9),{wt:600})});
+    T(ops,M,sy+7.5,sh.note,UI,fitZ(sh.note,UI,400,3.2,W-2*M),{c:C.hdr});
+    const tt=sy+14,hh=8,top=tt+hh,per=Math.max(1,Math.floor((bottom-top)/rh)),rows=N?Math.min(per,N-i):per,tb=top+rows*rh;
+    Rc(ops,M,tt,cw,tb-tt,{f:C.cream});
+    Rc(ops,M,tt,W-2*M,tb-tt,{s:C.rule,lw:.3,r:1.5});
+    Ln(ops,M,top,W-M,top,C.rule,.3);
+    T(ops,M+3.5,tt+5.4,sh.word,UI,3.2,{wt:600,c:C.hdr});
+    for(let k=0;k<3;k++){const x=M+cw+tw*k;T(ops,x+3,tt+5.4,sh.tries[k],UI,3.2,{wt:600,c:C.hdr});if(k)Ln(ops,x,tt,x,tb,C.rule,.25)}
+    Ln(ops,M+cw,tt-3.5,M+cw,tb+3.5,C.fold,.35,[1.6,1.2]);
+    for(let r=0;r<rows;r++){
+      const y=top+r*rh,it=N?items[i+r]:null;
+      if(r)Ln(ops,M,y,W-M,y,C.soft,.25);
+      for(let k=0;k<3;k++){const x=M+cw+tw*k,b=y+rh-4.2;Ln(ops,x+3,b,x+tw-3,b,C.base,.3);Ln(ops,x+3,b-4.6,x+tw-3,b-4.6,C.mid,.22,[1.1,1]);Rc(ops,x+tw-5.6,y+1.8,3.8,3.8,{s:C.rule,lw:.25,r:.6})}
+      if(!it)continue;
+      if(!S.cur){const z=fitZ(it.w,PF,400,7,cw-7);T(ops,M+3.5,y+rh/2+(pm.cap+pm.xh)/2*z/2,it.w,PF,z)}
+      else{const z=fitZ(it.w,PF,400,6,cw-7),cz=fitZ(it.w,cf,400,cf==='Marck Script'?7.5:5.6,cw-7);T(ops,M+3.5,y+3+pm.cap*z,it.w,PF,z);T(ops,M+3.5,y+rh-4.6,it.w,cf,cz)}
+    }
+    out.push(ops);i+=rows;
+  }while(i<N);
+  return out;
+}
+function sheetTest(W,H,items){
+  const sh=SH[S.lang],M=14,bottom=H-15,N=items.length||12,out=[];
+  let i=0;
+  do{
+    const ops=[];
+    const ty=head(ops,W,sh.test,(ops,ty)=>{
+      const z=4,t=` / ${N}`,w1=wid(UI,400,t)*z,x2=W-M-w1,x1=x2-15,lw=wid(UI,400,sh.score)*z;
+      T(ops,W-M,ty,t,UI,z,{c:C.hdr,a:'r'});Ln(ops,x1,ty+.8,x2-1,ty+.8,C.rule,.25);T(ops,x1-1.5,ty,sh.score,UI,z,{c:C.hdr,a:'r'});
+      return W-M-(x1-1.5-lw);
+    });
+    const gy=ty+7;
+    if(S.sey){
+      const mx=M+17,pitch=16,per=Math.max(1,Math.floor((bottom-gy-14)/pitch)+1),rows=Math.min(per,N-i),gEnd=gy+8+(rows-1)*pitch+8;
+      for(let k=0,y=gy;y<=gEnd+.01;k++,y=gy+k*2){const bold=k%4===0;Ln(ops,M,y,W-M,y,bold?C.lil2:C.lil,bold?.28:.16)}
+      for(let x=mx+8;x<=W-M+.01;x+=8)Ln(ops,x,gy,x,gEnd,C.lil,.16);
+      Ln(ops,mx,gy,mx,gEnd,C.red,.35);
+      for(let r=0;r<rows;r++)T(ops,mx-3,gy+8+r*pitch,String(i+r+1),UI,3.8,{a:'r',c:C.hdr,wt:600});
+      out.push(ops);i+=rows;
+    }else{
+      const pitch=17,first=gy+12,per=Math.max(1,Math.floor((bottom-first-4)/pitch)+1),rows=Math.min(per,N-i),x0=M+10;
+      for(let r=0;r<rows;r++){
+        const b=first+r*pitch;
+        T(ops,M+7,b,String(i+r+1),UI,3.8,{a:'r',c:C.hdr,wt:600});
+        Ln(ops,x0,b-9,W-M,b-9,C.top,.25);Ln(ops,x0,b-4.5,W-M,b-4.5,C.mid,.22,[1.6,1.2]);Ln(ops,x0,b,W-M,b,C.red,.32);Ln(ops,x0,b+4,W-M,b+4,C.mid,.18,[.35,.9]);
+      }
+      out.push(ops);i+=rows;
+    }
+  }while(i<N);
+  return out;
+}
+function sheetCards(W,H,items){
+  const M=12,top=12,bottom=H-15,cols=2,rowsN=5,per=10,cw=(W-2*M)/cols,ch=(bottom-top)/rowsN,N=items.length||per,out=[],pm=met(PF),cf=CUR[S.lang],cm=met(cf);
+  for(let p=0;p*per<N;p++){
+    const ops=[];
+    for(let c=0;c<=cols;c++)Ln(ops,M+c*cw,top,M+c*cw,bottom,C.cut,.25,[2,1.6]);
+    for(let r=0;r<=rowsN;r++)Ln(ops,M,top+r*ch,W-M,top+r*ch,C.cut,.25,[2,1.6]);
+    for(let k=0;k<per;k++){
+      const idx=p*per+k,it=items[idx];if(!it)continue;
+      const x=M+(k%cols)*cw,y=top+Math.floor(k/cols)*ch,cx=x+cw/2,pad=5;
+      T(ops,x+3.2,y+5,String(idx+1),UI,2.6,{c:C.foot});
+      let sl=[],sz=3.4,lh=0;
+      if(S.sent&&it.s){sl=wrapText(it.s,PF,sz,cw-12);if(sl.length>2){sz=2.9;sl=wrapText(it.s,PF,sz,cw-12).slice(0,3)}lh=sz*1.35}
+      const areaB=y+ch-pad-(sl.length?sl.length*lh+1.5:0),areaT=y+pad,areaH=areaB-areaT;
+      if(S.cur){
+        const z=fitZ(it.w,PF,400,Math.min(11,areaH*.5/pm.cap),cw-14),cz=fitZ(it.w,cf,400,Math.min(cf==='Marck Script'?12:9,areaH*.42/Math.max(cm.cap,.5)),cw-14);
+        T(ops,cx,areaT+areaH*.3+pm.cap*z/2,it.w,PF,z,{a:'c'});
+        T(ops,cx,areaT+areaH*.74+cm.xh*cz/2,it.w,cf,cz,{a:'c'});
+      }else{
+        const z=fitZ(it.w,PF,400,Math.min(14,areaH*.62/pm.cap),cw-14);
+        T(ops,cx,areaT+areaH/2+(pm.cap+pm.xh)/2*z/2,it.w,PF,z,{a:'c'});
+      }
+      sl.forEach((s,j)=>T(ops,cx,y+ch-pad-(sl.length-1-j)*lh,s,PF,Math.min(sz,fitZ(s,PF,400,sz,cw-10)),{a:'c',c:C.hdr}));
+    }
+    out.push(ops);
+  }
+  return out;
+}
+function buildSheets(){
+  const {w:W,h:H}=P[S.paper],pages=[];
+  if(S.sheets.includes('l'))pages.push(...sheetLook(W,H,ITEMS));
+  if(S.sheets.includes('t'))pages.push(...sheetTest(W,H,ITEMS));
+  if(S.sheets.includes('c'))pages.push(...sheetCards(W,H,ITEMS));
+  const n=pages.length;
+  pages.forEach((ops,i)=>{T(ops,W-14,H-7.5,'almerico.org',UI,2.7,{c:C.foot,a:'r'});if(n>1)T(ops,14,H-7.5,`${i+1} / ${n}`,UI,2.7,{c:C.foot})});
+  return {W,H,pages};
+}
+const f2=v=>(+v).toFixed(2);
+function svg(ops,W,H,i,n){
+  let s=`<svg class="sheet" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(fmt(L.sheetAria,{i:i+1,n}))}" xmlns="http://www.w3.org/2000/svg"><rect width="${W}" height="${H}" fill="#fff"/>`;
+  for(const o of ops){
+    if(o.k==='l')s+=`<line x1="${f2(o.x1)}" y1="${f2(o.y1)}" x2="${f2(o.x2)}" y2="${f2(o.y2)}" stroke="${o.c}" stroke-width="${o.lw}"${o.d?` stroke-dasharray="${o.d.join(' ')}"`:''}/>`;
+    else if(o.k==='r')s+=`<rect x="${f2(o.x)}" y="${f2(o.y)}" width="${f2(o.rw)}" height="${f2(o.rh)}"${o.r?` rx="${o.r}"`:''} fill="${o.f||'none'}"${o.s?` stroke="${o.s}" stroke-width="${o.lw}"`:''}/>`;
+    else if(o.k==='o')s+=`<circle cx="${f2(o.x)}" cy="${f2(o.y)}" r="${o.r}" fill="${o.f||'none'}"${o.s?` stroke="${o.s}" stroke-width="${o.lw}"`:''}/>`;
+    else s+=`<text x="${f2(o.x)}" y="${f2(o.y)}" font-family="'${o.f}'" font-size="${(+o.z).toFixed(3)}" font-weight="${o.wt}"${o.a==='c'?' text-anchor="middle"':o.a==='r'?' text-anchor="end"':''} fill="${o.c}">${esc(o.s)}</text>`;
+  }
+  return s+'</svg>';
+}
+function draw(ctx,ops,k){
+  ctx.setLineDash([]);ctx.fillStyle='#fff';ctx.fillRect(0,0,ctx.canvas.width,ctx.canvas.height);ctx.lineCap='butt';
+  for(const o of ops){
+    ctx.setLineDash([]);
+    if(o.k==='l'){ctx.beginPath();ctx.strokeStyle=o.c;ctx.lineWidth=o.lw*k;ctx.setLineDash(o.d?o.d.map(d=>d*k):[]);ctx.moveTo(o.x1*k,o.y1*k);ctx.lineTo(o.x2*k,o.y2*k);ctx.stroke()}
+    else if(o.k==='r'||o.k==='o'){
+      ctx.beginPath();
+      if(o.k==='o')ctx.arc(o.x*k,o.y*k,o.r*k,0,Math.PI*2);else if(o.r&&ctx.roundRect)ctx.roundRect(o.x*k,o.y*k,o.rw*k,o.rh*k,o.r*k);else ctx.rect(o.x*k,o.y*k,o.rw*k,o.rh*k);
+      if(o.f){ctx.fillStyle=o.f;ctx.fill()}
+      if(o.s){ctx.strokeStyle=o.s;ctx.lineWidth=o.lw*k;ctx.stroke()}
+    }else{ctx.font=`${o.wt} ${o.z*k}px "${o.f}"`;ctx.textAlign=o.a==='c'?'center':o.a==='r'?'right':'left';ctx.textBaseline='alphabetic';ctx.fillStyle=o.c;ctx.fillText(o.s,o.x*k,o.y*k)}
+  }
+}
+async function fontsReady(){
+  if(!document.fonts||!document.fonts.load)return true;
+  const sh=SH[S.lang],txt=(ITEMS.map(i=>i.w+' '+i.s).join(' ').slice(0,1500)+' Hx '+sh.look+sh.note+sh.name+sh.test+'0123456789');
+  const specs=[`400 40px "${PF}"`,`400 40px "${UI}"`,`600 40px "${UI}"`];
+  if(S.cur)specs.push(`400 40px "${CUR[S.lang]}"`);
+  for(let i=0;i<30;i++){
+    try{const r=await Promise.all(specs.map(f=>document.fonts.load(f,txt)));if(r.every(a=>a.length))return true}catch(e){}
+    await new Promise(r=>setTimeout(r,150));
+  }
+  return false;
+}
+let LAST=null,pTok=0,pT;
+function queuePrint(){clearTimeout(pT);pT=setTimeout(renderPrint,160)}
+async function renderPrint(){
+  const my=++pTok,ok=await fontsReady();
+  if(my!==pTok)return;
+  MET={};
+  LAST=buildSheets();
+  const n=LAST.pages.length;
+  $('#pages').innerHTML=LAST.pages.map((o,i)=>svg(o,LAST.W,LAST.H,i,n)).join('');
+  $('#pWait').hidden=true;
+  $('#pCount').textContent=`${count(n,L.pageForms)}, ${P[S.paper].n}`;
+  $('#pageCss').textContent=`@page{size:${LAST.W}mm ${LAST.H}mm;margin:0}@media print{body.tool-dictee .sheet{width:${LAST.W}mm!important;height:${(LAST.H-.6).toFixed(1)}mm!important}}`;
+  const st=$('#pStatus');if(!ok)st.textContent=L.eFont;else if(st.textContent===L.eFont)st.textContent='';
+  const c=$('#curSample');c.textContent=ITEMS[0]?ITEMS[0].w:'';c.style.fontFamily=`"${CUR[S.lang]}",cursive`;
+}
+$('#pForm').addEventListener('change',e=>{
+  const t=e.target,st=$('#pStatus');st.textContent='';
+  if(t.name==='sheet'){const v=$$('input[name=sheet]').filter(c=>c.checked).map(c=>c.value).join('');if(!v){t.checked=true;st.textContent=L.needSheet;return}S.sheets=v}
+  else if(t.name==='paper')S.paper=t.value;
+  else if(t.id==='optCur')S.cur=t.checked;
+  else if(t.id==='optSey')S.sey=t.checked;
+  else if(t.id==='optSent')S.sent=t.checked;
+  S.auto=false;commit();
+});
+$('#pForm').addEventListener('submit',e=>e.preventDefault());
+$('#print').addEventListener('click',()=>window.print());
+let jsp=null;
+const lib=()=>jsp||(jsp=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=()=>window.jspdf?res(window.jspdf):rej(new Error('lib'));s.onerror=()=>{jsp=null;s.remove();rej(new Error('lib'))};document.head.appendChild(s)}));
+const fname=()=>((L.file+' '+S.title.trim()).replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim().slice(0,60)||'dictee')+'.pdf';
+$('#pdf').addEventListener('click',async()=>{
+  const b=$('#pdf'),st=$('#pStatus');b.disabled=true;st.textContent='';
+  try{
+    await renderPrint();
+    const {jsPDF}=await lib(),{W,H,pages}=LAST,k=200/25.4;
+    const doc=new jsPDF({unit:'mm',format:[W,H],orientation:'portrait',compress:true});
+    const cv=document.createElement('canvas');cv.width=Math.round(W*k);cv.height=Math.round(H*k);const ctx=cv.getContext('2d');
+    for(let i=0;i<pages.length;i++){
+      b.textContent=fmt(L.prep,{i:i+1,n:pages.length});await new Promise(r=>setTimeout(r,0));
+      draw(ctx,pages[i],k);if(i)doc.addPage([W,H],'portrait');doc.addImage(cv.toDataURL('image/png'),'PNG',0,0,W,H,undefined,'FAST');
+    }
+    const blob=doc.output('blob'),a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download=fname();document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+  }catch(e){st.textContent=e&&e.message==='lib'?L.eLib:L.eGen}
+  finally{b.disabled=false;b.textContent=L.pdf}
+});
+addEventListener('beforeprint',()=>{if(!LAST||!$('#pages').children.length){LAST=buildSheets();$('#pages').innerHTML=LAST.pages.map((o,i)=>svg(o,LAST.W,LAST.H,i,LAST.pages.length)).join('')}});
+if(document.fonts)document.fonts.addEventListener('loadingdone',()=>queuePrint());
+
+/* ---------- start ---------- */
+syncForm();renderPreview();syncChips();renderVoice();loadVoices();
+setView(S.view);
+$('#shareUrl').value=studentUrl();
+renderPrint();
+ready=true;
+}
+</script>

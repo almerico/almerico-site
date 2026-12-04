@@ -1,0 +1,31 @@
+{
+  "kind": "tool",
+  "order": 4,
+  "slug": { "ru": "diktant", "uk": "dyktant", "en": "spelling", "fr": "dictee" },
+  "nav": { "ru": "Диктант", "uk": "Диктант", "en": "Spelling", "fr": "Dictée" },
+  "title": {
+    "ru": "Словарный диктант онлайн: слушать и писать слова",
+    "uk": "Словниковий диктант онлайн: слухати й писати слова",
+    "en": "Spelling practice with audio and spelling test generator",
+    "fr": "Dictée de mots à pratiquer à la maison, avec audio"
+  },
+  "description": {
+    "ru": "Словарный диктант онлайн: ребёнок слушает слово, пишет его и сразу видит ошибки. Свой список слов, листы для печати, ссылка для класса. Бесплатно.",
+    "uk": "Словниковий диктант онлайн: дитина слухає слово, пише його й одразу бачить помилки. Свій список слів, аркуші для друку, посилання для класу.",
+    "en": "Type this week’s spelling list: your child hears each word, types it and sees what to fix. Print a spelling test and word cards. Free, no sign-up.",
+    "fr": "Pratiquer la dictée à la maison : l’enfant écoute chaque mot de la liste, l’écrit et se corrige. Idéal en immersion française. Fiches à imprimer."
+  },
+  "card": {
+    "ru": "Словарные слова вслух: ребёнок пишет на слух и сразу видит ошибки, а вы печатаете листы для диктанта.",
+    "uk": "Словникові слова вголос: дитина пише на слух і одразу бачить помилки, а ви друкуєте аркуші для диктанту.",
+    "en": "This week’s spelling words, read aloud: your child types each one and sees what to fix, and you print the test.",
+    "fr": "La liste de dictée de la semaine, lue à voix haute : l’enfant écrit, se corrige, et vous imprimez les fiches."
+  },
+  "fonts": ["Andika:wght@400;700", "Playwrite+FR+Trad", "Playwrite+CA", "Marck+Script"],
+  "credits": {
+    "ru": "Шрифты Andika, Playwrite FR Trad, Playwrite CA и Marck Script распространяются по лицензии SIL Open Font License. Слова читают голоса вашего устройства.",
+    "uk": "Шрифти Andika, Playwrite FR Trad, Playwrite CA і Marck Script поширюються за ліцензією SIL Open Font License. Слова читають голоси вашого пристрою.",
+    "en": "Fonts: Andika, Playwrite FR Trad, Playwrite CA and Marck Script, under the SIL Open Font License. Words are read by your device’s own voices.",
+    "fr": "Polices Andika, Playwrite FR Trad, Playwrite CA et Marck Script, sous licence SIL Open Font License. Les mots sont lus par les voix de votre appareil."
+  }
+}

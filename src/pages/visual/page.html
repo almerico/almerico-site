@@ -1,0 +1,1438 @@
+<style>
+/* Visual supports maker. Everything on the sheet is laid out in millimetres once,
+   then drawn twice: as SVG for the live preview and onto a canvas for the PDF. */
+body.tool-visual .vs-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;margin:-1px;padding:0;border:0}
+body.tool-visual .vs-app{display:grid;grid-template-columns:minmax(330px,410px) minmax(0,1fr);grid-template-areas:"modes modes" "ctrl side";gap:18px 32px;align-items:start}
+
+/* mode switcher */
+body.tool-visual .vs-modes{grid-area:modes;margin:0;padding:6px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);min-inline-size:0}
+body.tool-visual .vs-mode-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
+body.tool-visual .vs-mode{position:relative;display:block;cursor:pointer}
+body.tool-visual .vs-mode input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+body.tool-visual .vs-mode>span{display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:10px;align-items:center;height:100%;padding:9px 12px;border-radius:7px;color:var(--ink)}
+body.tool-visual .vs-mode svg{grid-row:1/3;width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+body.tool-visual .vs-mode b{font-weight:650;font-size:16px;line-height:1.2}
+body.tool-visual .vs-mode small{font-size:13.5px;line-height:1.3;color:var(--muted)}
+body.tool-visual .vs-mode:hover>span{background:var(--cream)}
+body.tool-visual .vs-mode input:checked+span{background:var(--ink);color:#fff}
+body.tool-visual .vs-mode input:checked+span small{color:#cdd5d1}
+body.tool-visual .vs-mode input:focus-visible+span{outline:2px solid var(--red);outline-offset:2px}
+
+/* preview column */
+body.tool-visual .vs-side{grid-area:side;position:sticky;top:12px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
+body.tool-visual .vs-bar{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px}
+body.tool-visual .vs-bar .btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body.tool-visual .status.ok{color:var(--green-2)}
+body.tool-visual .vs-preview{flex:1 1 auto;overflow:auto;background:var(--cream);border:1px solid var(--line);border-radius:var(--radius);padding:22px;display:flex;flex-direction:column;align-items:center;gap:22px;min-height:320px;overscroll-behavior:contain}
+body.tool-visual .vs-page{margin:0;width:min(100%,calc((100vh - 190px) * var(--ar)));width:min(100%,calc((100dvh - 190px) * var(--ar)));flex:none}
+body.tool-visual .vs-page .sheet{width:100%;height:auto}
+body.tool-visual .vs-pno{font-size:14px;color:var(--muted);margin:0 0 6px;font-weight:550}
+body.tool-visual .vs-wait{margin:auto;color:var(--muted);font-size:15px;text-align:center;max-width:36ch}
+body.tool-visual .vs-hit{cursor:pointer}
+body.tool-visual .vs-hit:hover{fill:rgba(207,58,47,.06);stroke:var(--red);stroke-width:.5}
+
+/* controls column */
+body.tool-visual .vs-ctrl{grid-area:ctrl;display:grid;gap:16px}
+body.tool-visual .vs-ctrl .panel h2{font-size:18px;margin:0}
+body.tool-visual .vs-ph{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 12px}
+body.tool-visual .vs-n{color:var(--muted);font-size:15px;white-space:nowrap}
+body.tool-visual .vs-tpls{margin:0 0 14px}
+body.tool-visual .vs-tpls .label{margin-bottom:8px}
+
+/* the card list */
+body.tool-visual .vs-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+body.tool-visual .vs-row{display:grid;grid-template-columns:18px 50px minmax(0,1fr) auto;gap:6px 8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);background:var(--panel)}
+body.tool-visual .vs-grip{display:grid;place-items:center;height:44px;color:#8a938f;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+body.tool-visual .vs-grip svg{width:12px;height:20px;fill:currentColor}
+body.tool-visual .vs-row.vs-drag{position:relative;z-index:2;box-shadow:0 6px 18px -8px rgba(0,0,0,.35);border-radius:8px;outline:2px solid var(--ink)}
+body.tool-visual .vs-row.vs-drag .vs-grip{cursor:grabbing;color:var(--ink)}
+body.tool-visual .vs-thumb{width:50px;height:50px;padding:3px;border:1px solid var(--line-2);border-radius:8px;background:#fff;cursor:pointer;display:grid;place-items:center;color:var(--ink);font:700 17px var(--font)}
+body.tool-visual .vs-thumb img{width:42px;height:42px;object-fit:contain;display:block}
+body.tool-visual .vs-thumb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7}
+body.tool-visual .vs-thumb:hover{border-color:var(--ink)}
+body.tool-visual .vs-thumb[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+body.tool-visual .vs-acts{display:flex;gap:0}
+body.tool-visual .vs-ib{width:38px;height:44px;padding:0;border:0;background:none;border-radius:8px;color:var(--ink);cursor:pointer;display:grid;place-items:center}
+body.tool-visual .vs-ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+body.tool-visual .vs-ib:hover{background:var(--cream)}
+body.tool-visual .vs-ib:disabled{opacity:.28;cursor:default;background:none}
+body.tool-visual .vs-ib.del:hover{color:var(--red-2)}
+body.tool-visual .vs-extra{grid-column:3/5;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
+body.tool-visual .vs-extra input,body.tool-visual .vs-extra select{min-height:40px;padding:7px 10px;font-size:15px;width:auto;flex:1 1 120px}
+body.tool-visual .vs-extra .vs-time{flex:0 0 6.6em}
+body.tool-visual .vs-tag{font-size:13.5px;font-weight:650;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;flex:0 0 100%}
+body.tool-visual .vs-empty{margin:12px 0 4px;color:var(--muted);font-size:15px}
+body.tool-visual .vs-note{margin:10px 0 0;font-size:15px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+body.tool-visual .vs-note:empty{display:none}
+body.tool-visual .vs-note .link-btn{padding:2px 0;font-weight:600}
+body.tool-visual .vs-panel-foot{display:flex;justify-content:flex-end;margin-top:6px}
+
+/* picture library */
+body.tool-visual .vs-target{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;background:#fdecea;border:1px solid #efbdb7;border-radius:8px;padding:8px 12px;margin:0 0 14px;font-size:15px}
+body.tool-visual .vs-target b{font-weight:650}
+body.tool-visual .vs-ftt{margin:0 0 14px}
+body.tool-visual .vs-cats{margin:0 0 12px}
+body.tool-visual .vs-res{margin:0 0 8px;font-size:14px;color:var(--muted)}
+body.tool-visual .vs-res:empty{margin:0}
+body.tool-visual .vs-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px;padding:2px}
+body.tool-visual .vs-gh{grid-column:1/-1;margin:8px 0 0;font-size:14px;font-weight:650;color:var(--muted)}
+body.tool-visual .vs-pic{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-height:44px;padding:7px 4px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:500 13.5px/1.25 var(--font);text-align:center;cursor:pointer;overflow-wrap:anywhere}
+body.tool-visual .vs-pic img{width:64px;height:64px;object-fit:contain;display:block}
+body.tool-visual .vs-pic:hover{border-color:var(--red)}
+body.tool-visual .vs-own{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+body.tool-visual .vs-own .btn{flex:1 1 auto}
+body.tool-visual .vs-own .btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body.tool-visual .vs-own .hint{flex:1 0 100%;margin-top:2px}
+
+/* sheet settings */
+body.tool-visual .vs-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+body.tool-visual .vs-set .seg span{padding:8px 6px}
+body.tool-visual .vs-legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin:-2px 0 14px 30px;font-size:14px;color:var(--ink)}
+body.tool-visual .vs-legend span{display:inline-flex;align-items:center;gap:6px}
+body.tool-visual .vs-legend i{width:14px;height:14px;border-radius:3px;border:3px solid;display:inline-block}
+body.tool-visual .vs-set hr{border:0;border-top:1px solid var(--line);margin:4px 0 16px}
+
+@media(min-width:900px){
+  body.tool-visual .vs-grid{max-height:440px;overflow:auto;overscroll-behavior:contain}
+}
+@media(max-width:1099px){
+  body.tool-visual .vs-mode>span{grid-template-columns:1fr;justify-items:center;text-align:center;row-gap:4px;padding:9px 6px}
+  body.tool-visual .vs-mode svg{grid-row:auto;width:30px;height:30px}
+  body.tool-visual .vs-mode b{font-size:15px}
+  body.tool-visual .vs-mode small{display:none}
+}
+@media(max-width:899px){
+  body.tool-visual .vs-app{display:flex;flex-direction:column;align-items:stretch;gap:16px}
+  body.tool-visual .vs-side{display:contents}
+  body.tool-visual .vs-modes{order:1}
+  body.tool-visual .vs-preview{order:2;padding:14px;min-height:0;overflow:visible;max-height:none}
+  body.tool-visual .vs-ctrl{order:3}
+  body.tool-visual .vs-bar{order:4;border:0;border-radius:0}
+  body.tool-visual .vs-bar .count{display:none}
+  body.tool-visual .vs-bar .btn{flex:1 1 auto;padding:11px 12px}
+  body.tool-visual .vs-page{width:100%}
+  body.tool-visual .vs-preview.multi{flex-direction:row;align-items:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px}
+  body.tool-visual .vs-preview.multi .vs-page{flex:0 0 88%;scroll-snap-align:center}
+}
+@media(max-width:599px){
+  body.tool-visual .vs-mode-row{grid-template-columns:repeat(6,minmax(0,1fr))}
+  body.tool-visual .vs-mode{grid-column:span 2}
+  body.tool-visual .vs-mode:nth-child(4),body.tool-visual .vs-mode:nth-child(5){grid-column:span 3}
+  body.tool-visual .panel{padding:16px 14px}
+  body.tool-visual .vs-row{grid-template-columns:16px 50px minmax(0,1fr);gap:4px 8px}
+  body.tool-visual .vs-grip,body.tool-visual .vs-thumb{grid-row:1/3}
+  body.tool-visual .vs-acts{grid-column:3;grid-row:2;justify-self:end}
+  body.tool-visual .vs-extra{grid-column:2/4}
+  body.tool-visual .vs-ib{width:44px}
+  body.tool-visual .vs-bar .btn-ghost{flex:none;width:48px;padding:0}
+  body.tool-visual .vs-bar .btn-ghost .t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+@media print{
+  body.tool-visual .vs-modes,body.tool-visual .vs-ctrl,body.tool-visual .vs-bar,body.tool-visual .vs-pno{display:none!important}
+  body.tool-visual main,body.tool-visual .stage,body.tool-visual .stage .wrap{padding:0!important;margin:0!important;max-width:none!important}
+  body.tool-visual .vs-app,body.tool-visual .vs-side,body.tool-visual .vs-preview{display:block!important;position:static!important;max-height:none!important;overflow:visible!important;background:none!important;border:0!important;padding:0!important;margin:0!important}
+  body.tool-visual .vs-page{width:auto!important;margin:0!important;break-after:page;page-break-after:always}
+  body.tool-visual .vs-page:last-child{break-after:auto;page-break-after:auto}
+  body.tool-visual .sheet{box-shadow:none!important;border-radius:0!important;display:block}
+  body.tool-visual .vs-hit{stroke:none!important;fill:transparent!important}
+}
+</style>
+<style id="vs-pagecss"></style>
+
+<section class="hero"><div class="wrap">
+  <h1 data-i="h1">Визуальное расписание и карточки из картинок</h1>
+  <p class="lede" data-i="lede">…</p>
+</div></section>
+
+<div class="stage"><div class="wrap">
+<div class="vs-app" id="app">
+
+  <fieldset class="vs-modes">
+    <legend class="vs-sr" data-i="modesLegend">Что сделать</legend>
+    <div class="vs-mode-row">
+      <label class="vs-mode"><input type="radio" name="mode" value="s" checked><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3.5" width="5" height="5" rx="1"/><path d="M11 6h10"/><rect x="3" y="10" width="5" height="5" rx="1"/><path d="M11 12.5h10"/><rect x="3" y="16.5" width="5" height="5" rx="1"/><path d="M11 19h7"/></svg><b data-i="m_s">Расписание</b><small data-i="md_s">шаги по порядку</small></span></label>
+      <label class="vs-mode"><input type="radio" name="mode" value="f"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="5" width="8" height="14" rx="1.5"/><rect x="14" y="5" width="8" height="14" rx="1.5"/><path d="M11 10l1.8 2-1.8 2"/></svg><b data-i="m_f">Сначала – потом</b><small data-i="md_f">две большие карточки</small></span></label>
+      <label class="vs-mode"><input type="radio" name="mode" value="c"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="5.5" height="7" rx="1"/><rect x="9.25" y="6" width="5.5" height="7" rx="1"/><rect x="16" y="6" width="5.5" height="7" rx="1"/><path d="M10.5 18.5l1.4 1.4 2.6-2.8"/></svg><b data-i="m_c">Выбор</b><small data-i="md_c">2–6 вариантов</small></span></label>
+      <label class="vs-mode"><input type="radio" name="mode" value="b"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="9.5" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="9.5" width="5" height="5" rx="1"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><rect x="16" y="9.5" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><rect x="9.5" y="16" width="5" height="5" rx="1"/><rect x="16" y="16" width="5" height="5" rx="1"/></svg><b data-i="m_b">Доска общения</b><small data-i="md_b">сетка слов</small></span></label>
+      <label class="vs-mode"><input type="radio" name="mode" value="k"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="2" stroke-dasharray="2.6 2.2"/><rect x="7" y="7" width="10" height="10" rx="1.6"/></svg><b data-i="m_k">Карточки</b><small data-i="md_k">вырезать по линиям</small></span></label>
+    </div>
+  </fieldset>
+
+  <div class="vs-side">
+    <div class="bar sticky vs-bar">
+      <button class="btn btn-primary" id="pdf" type="button" data-i="pdf">Скачать PDF</button>
+      <button class="btn btn-ghost" id="print" type="button" data-i-attr="title:print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3.5h10V9M7 17H4.5V9h15v8H17"/><path d="M7 13.5h10V20.5H7z"/></svg><span class="t" data-i="print">Печать</span></button>
+      <button class="btn btn-ghost" id="copy" type="button" data-i-attr="title:copy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.2 4.2 0 0 0 6 0l3-3a4.2 4.2 0 0 0-6-6l-1 1"/><path d="M14 10a4.2 4.2 0 0 0-6 0l-3 3a4.2 4.2 0 0 0 6 6l1-1"/></svg><span class="t" data-i="copy">Скопировать ссылку</span></button>
+      <span class="count" id="count"></span>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </div>
+    <div class="vs-preview" id="pages"><p class="vs-wait" id="wait" data-i="loading">…</p></div>
+  </div>
+
+  <div class="vs-ctrl">
+
+    <section class="panel" aria-labelledby="h-cards">
+      <div class="vs-ph"><h2 id="h-cards" data-i="cardsH">Карточки</h2><span class="vs-n" id="ncards"></span></div>
+      <div class="vs-tpls">
+        <p class="label" id="tpl-l" data-i="tplLabel">Начать с шаблона</p>
+        <div class="chips" data-for="s" role="group" aria-labelledby="tpl-l">
+          <button type="button" class="chip" data-tpl="morning" data-i="t_morning">.</button>
+          <button type="button" class="chip" data-tpl="bedtime" data-i="t_bedtime">.</button>
+          <button type="button" class="chip" data-tpl="school" data-i="t_school">.</button>
+          <button type="button" class="chip" data-tpl="doctor" data-i="t_doctor">.</button>
+          <button type="button" class="chip" data-tpl="blood" data-i="t_blood">.</button>
+          <button type="button" class="chip" data-tpl="hospital" data-i="t_hospital">.</button>
+          <button type="button" class="chip" data-tpl="dentist" data-i="t_dentist">.</button>
+        </div>
+        <div class="chips" data-for="f" role="group" aria-labelledby="tpl-l" hidden>
+          <button type="button" class="chip" data-tpl="f1" data-i="t_f1">.</button>
+          <button type="button" class="chip" data-tpl="f2" data-i="t_f2">.</button>
+          <button type="button" class="chip" data-tpl="f3" data-i="t_f3">.</button>
+          <button type="button" class="chip" data-tpl="f4" data-i="t_f4">.</button>
+          <button type="button" class="chip" data-tpl="f5" data-i="t_f5">.</button>
+        </div>
+        <div class="chips" data-for="c" role="group" aria-labelledby="tpl-l" hidden>
+          <button type="button" class="chip" data-tpl="c1" data-i="t_c1">.</button>
+          <button type="button" class="chip" data-tpl="c2" data-i="t_c2">.</button>
+          <button type="button" class="chip" data-tpl="c3" data-i="t_c3">.</button>
+          <button type="button" class="chip" data-tpl="c4" data-i="t_c4">.</button>
+        </div>
+        <div class="chips" data-for="b" role="group" aria-labelledby="tpl-l" hidden>
+          <button type="button" class="chip" data-tpl="core" data-i="t_core">.</button>
+          <button type="button" class="chip" data-tpl="hosp" data-i="t_hosp">.</button>
+          <button type="button" class="chip" data-tpl="feel" data-i="t_feel">.</button>
+          <button type="button" class="chip" data-tpl="bschool" data-i="t_bschool">.</button>
+        </div>
+        <div class="chips" data-for="k" role="group" aria-labelledby="tpl-l" hidden>
+          <button type="button" class="chip" data-tpl="fromS" data-i="t_fromS">.</button>
+          <button type="button" class="chip" data-tpl="fromB" data-i="t_fromB">.</button>
+          <button type="button" class="chip" data-tpl="routine" data-i="t_routine">.</button>
+          <button type="button" class="chip" data-tpl="medical" data-i="t_medical">.</button>
+        </div>
+      </div>
+      <ul class="vs-list" id="list"></ul>
+      <p class="vs-empty" id="empty" data-i="empty" hidden>.</p>
+      <div class="vs-note" id="note" role="status" aria-live="polite"></div>
+      <div class="vs-panel-foot"><button type="button" class="link-btn" id="clear" data-i="clearAll">.</button></div>
+      <p class="vs-sr" id="live" aria-live="polite"></p>
+    </section>
+
+    <section class="panel" id="lib" aria-labelledby="h-add">
+      <div class="vs-ph"><h2 id="h-add" data-i="addH">Добавить картинку</h2></div>
+      <div class="vs-target" id="target" hidden><span id="target-t"></span><button type="button" class="link-btn" id="target-x" data-i="cancel">.</button></div>
+      <fieldset class="field vs-ftt" data-for="f" hidden>
+        <legend data-i="ftTarget">.</legend>
+        <div class="seg"><label><input type="radio" name="ftt" value="0" checked><span id="ftt0">1</span></label><label><input type="radio" name="ftt" value="1"><span id="ftt1">2</span></label></div>
+      </fieldset>
+      <div class="field">
+        <label for="q" data-i="q">Найти картинку</label>
+        <input id="q" type="search" autocomplete="off" spellcheck="false" data-i-attr="placeholder:qPh">
+        <p class="hint" data-i="qHint">.</p>
+      </div>
+      <div class="chips vs-cats" id="cats" role="group" data-i-attr="aria-label:catsLabel"></div>
+      <p class="vs-res" id="res" role="status" aria-live="polite"></p>
+      <div class="vs-grid" id="grid"></div>
+      <div class="vs-own">
+        <button type="button" class="btn btn-ghost" id="photoBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg><span data-i="photo">Своё фото</span></button>
+        <button type="button" class="btn btn-ghost" id="textBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M12 6v13M9 19h6"/></svg><span data-i="text">Только текст</span></button>
+        <input type="file" id="photo" accept="image/*" multiple hidden>
+        <p class="hint" data-i="photoHint">.</p>
+      </div>
+    </section>
+
+    <section class="panel vs-set" aria-labelledby="h-sheet">
+      <div class="vs-ph"><h2 id="h-sheet" data-i="sheetH">Лист</h2></div>
+
+      <div class="field" data-for="s c b">
+        <label for="title" data-i="title">Заголовок</label>
+        <input id="title" type="text" maxlength="60" autocomplete="off">
+        <p class="hint" data-i="titleHint">.</p>
+      </div>
+
+      <fieldset class="field" data-for="s">
+        <legend data-i="layout">Вид</legend>
+        <div class="seg"><label><input type="radio" name="lay" value="v"><span data-i="lay_v">Список</span></label><label><input type="radio" name="lay" value="h"><span data-i="lay_h">Лента</span></label></div>
+      </fieldset>
+      <div data-for="s">
+        <label class="check"><input type="checkbox" id="times"><span data-i="times">Время у шагов</span></label>
+        <label class="check"><input type="checkbox" id="done"><span data-i="done">Клетка «готово»</span></label>
+      </div>
+
+      <fieldset class="field" data-for="f" hidden>
+        <legend data-i="head">Подписи</legend>
+        <div class="seg"><label><input type="radio" name="head" value="ft"><span data-i="head_ft">.</span></label><label><input type="radio" name="head" value="nn"><span data-i="head_nn">.</span></label></div>
+      </fieldset>
+
+      <div class="vs-two" data-for="b" hidden>
+        <fieldset class="field">
+          <legend data-i="cols">Столбцы</legend>
+          <div class="seg"><label><input type="radio" name="cols" value="3"><span>3</span></label><label><input type="radio" name="cols" value="4"><span>4</span></label><label><input type="radio" name="cols" value="5"><span>5</span></label><label><input type="radio" name="cols" value="6"><span>6</span></label></div>
+        </fieldset>
+        <fieldset class="field">
+          <legend data-i="rows">Строки</legend>
+          <div class="seg"><label><input type="radio" name="rows" value="3"><span>3</span></label><label><input type="radio" name="rows" value="4"><span>4</span></label><label><input type="radio" name="rows" value="5"><span>5</span></label><label><input type="radio" name="rows" value="6"><span>6</span></label></div>
+        </fieldset>
+      </div>
+
+      <fieldset class="field" data-for="k" hidden>
+        <legend data-i="size">Размер карточек</legend>
+        <div class="seg"><label><input type="radio" name="size" value="s"><span data-i="size_s">S</span></label><label><input type="radio" name="size" value="m"><span data-i="size_m">M</span></label><label><input type="radio" name="size" value="l"><span data-i="size_l">L</span></label></div>
+      </fieldset>
+      <div data-for="k" hidden>
+        <label class="check"><input type="checkbox" id="fill"><span data-i="fill">.</span></label>
+      </div>
+
+      <div data-for="b k" hidden>
+        <label class="check"><input type="checkbox" id="fitz"><span data-i="fitz">.</span></label>
+        <div class="vs-legend" id="legend" aria-hidden="true">
+          <span><i style="border-color:#e3ad00;background:#fdf2c4"></i><span data-i="ty_p">.</span></span>
+          <span><i style="border-color:#3c8c43;background:#e0efdc"></i><span data-i="ty_a">.</span></span>
+          <span><i style="border-color:#2c6cbd;background:#dde8f6"></i><span data-i="ty_d">.</span></span>
+          <span><i style="border-color:#e0742a;background:#fce3cf"></i><span data-i="ty_n">.</span></span>
+          <span><i style="border-color:#d0519a;background:#f9dfec"></i><span data-i="ty_s">.</span></span>
+        </div>
+      </div>
+
+      <hr>
+
+      <fieldset class="field">
+        <legend data-i="letters">Буквы</legend>
+        <div class="seg"><label><input type="radio" name="cs" value="low" data-i-attr="aria-label:csA_low"><span data-i="cs_low">абв</span></label><label><input type="radio" name="cs" value="cap" data-i-attr="aria-label:csA_cap"><span data-i="cs_cap">Абв</span></label><label><input type="radio" name="cs" value="up" data-i-attr="aria-label:csA_up"><span data-i="cs_up">АБВ</span></label></div>
+      </fieldset>
+      <fieldset class="field">
+        <legend data-i="lsize">Размер подписи</legend>
+        <div class="seg"><label><input type="radio" name="lsz" value="s"><span data-i="lsz_s">.</span></label><label><input type="radio" name="lsz" value="m"><span data-i="lsz_m">.</span></label><label><input type="radio" name="lsz" value="l"><span data-i="lsz_l">.</span></label></div>
+      </fieldset>
+      <div class="field">
+        <label for="lang2" data-i="lang2">Второй язык</label>
+        <select id="lang2"></select>
+        <p class="hint" data-i="lang2Hint">.</p>
+      </div>
+      <div class="vs-two">
+        <fieldset class="field">
+          <legend data-i="paper">Бумага</legend>
+          <div class="seg"><label><input type="radio" name="paper" value="letter"><span>Letter</span></label><label><input type="radio" name="paper" value="a4"><span>A4</span></label></div>
+        </fieldset>
+        <fieldset class="field">
+          <legend data-i="orient">Ориентация</legend>
+          <div class="seg"><label><input type="radio" name="o" value="p" data-i-attr="aria-label:o_p"><span><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" style="vertical-align:-4px"><rect x="5" y="2.5" width="10" height="15" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span></label><label><input type="radio" name="o" value="l" data-i-attr="aria-label:o_l"><span><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" style="vertical-align:-4px"><rect x="2.5" y="5" width="15" height="10" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/></svg></span></label></div>
+        </fieldset>
+      </div>
+      <button type="button" class="link-btn" id="reset" data-i="reset">.</button>
+    </section>
+
+  </div>
+</div>
+</div></div>
+
+<section class="help" aria-labelledby="help-h"><div class="wrap">
+  <h2 id="help-h" data-i="helpTitle">.</h2>
+  <div class="cols">
+    <div data-i-html="helpA"></div>
+    <div data-i-html="helpB"></div>
+  </div>
+</div></section>
+
+<script type="application/json" id="i18n">
+{
+"ru":{
+"h1":"Визуальное расписание и карточки из картинок",
+"lede":"Расписание дня, доска «сначала – потом», доски выбора и общения, карточки на липучки. Для дома, школы и больницы. Бесплатно и без регистрации.",
+"modesLegend":"Что делаем",
+"m_s":"Расписание","m_f":"Сначала – потом","m_c":"Выбор","m_b":"Доска общения","m_k":"Карточки",
+"md_s":"шаги по порядку","md_f":"две большие карточки","md_c":"2–6 вариантов","md_b":"сетка слов для общения","md_k":"вырезать по пунктиру",
+"pdf":"Скачать PDF","print":"Печать","copy":"Скопировать ссылку",
+"cardsH":"Карточки","tplLabel":"Начать с шаблона",
+"t_morning":"Утро","t_bedtime":"Перед сном","t_school":"Школьный день","t_doctor":"К врачу","t_blood":"Анализ крови","t_hospital":"День в больнице","t_dentist":"К стоматологу",
+"t_f1":"Врач → площадка","t_f2":"Уроки → планшет","t_f3":"Одеться → гулять","t_f4":"Анализ → перекус","t_f5":"Зубы → книжка",
+"t_c1":"Чем заняться","t_c2":"Как успокоиться","t_c3":"С кем","t_c4":"Куда пойти",
+"t_core":"Основные слова","t_hosp":"Больница","t_feel":"Чувства","t_bschool":"Школа",
+"t_fromS":"Из расписания","t_fromB":"С доски общения","t_routine":"Распорядок дня","t_medical":"Врач и больница",
+"empty":"Карточек пока нет. Добавьте их из подборки ниже.",
+"clearAll":"Убрать все карточки",
+"nCards":{"one":"{n} карточка","few":"{n} карточки","many":"{n} карточек","other":"{n} карточки"},
+"nSheets":{"one":"{n} лист","few":"{n} листа","many":"{n} листов","other":"{n} листа"},
+"labelAria":"Подпись, карточка {n}","timeAria":"Время, карточка {n}","label2Aria":"Подпись на языке {l}, карточка {n}","typeAria":"Тип слова, карточка {n}",
+"up":"Выше: {x}","down":"Ниже: {x}","remove":"Удалить: {x}","changePic":"Сменить картинку: {x}","noLabel":"без подписи",
+"moved":"«{x}» теперь на месте {n} из {m}.","added":"Добавлено: «{x}». Всего карточек: {n}.","replaced":"Картинка поставлена: «{x}».","removed":"Удалено: «{x}».",
+"tplApplied":"Поставлен шаблон «{x}».","cleared":"Все карточки убраны.","resetDone":"Все настройки сброшены.","undo":"Вернуть как было","undone":"Вернули как было.",
+"full":"Здесь помещается не больше {n}. Удалите карточку или нажмите на картинку в списке, чтобы заменить её.",
+"addH":"Добавить картинку","q":"Найти картинку","qPh":"например, гулять","qHint":"Ищем в нашей подборке и во всей библиотеке ARASAAC.",
+"catsLabel":"Разделы подборки","searching":"Ищем в ARASAAC…","found":"Нашлось: {n}","fromArasaac":"Ещё из ARASAAC",
+"noRes":"Ничего не нашлось. Попробуйте другое, более простое слово, или добавьте своё фото.","offline":"Поиск ARASAAC сейчас недоступен, показаны только картинки из подборки.",
+"addAria":"Добавить: {x}","putAria":"Поставить: {x}",
+"target":"Выберите новую картинку для «{x}».","cancel":"Отмена","ftTarget":"Куда поставить картинку",
+"photo":"Своё фото","text":"Только текст","photoHint":"Фото остаётся на этом устройстве: оно никуда не загружается и не попадает в ссылку.",
+"photoDef":"фото","textDef":"текст","photoErr":"Не получилось открыть этот файл как картинку.","photoMissing":"Некоторых фото нет на этом устройстве, на их месте только подпись.","photoMem":"Фото не поместились в память браузера и пропадут, когда вы закроете страницу.",
+"sheetH":"Лист","title":"Заголовок","titleHint":"Можно стереть, если заголовок не нужен.",
+"layout":"Вид расписания","lay_v":"Список","lay_h":"Лента",
+"times":"Время у шагов","done":"Клетка «готово» для отметки",
+"head":"Подписи над карточками","head_ft":"Сначала – потом","head_nn":"Сейчас – потом",
+"cols":"Столбцы","rows":"Строки",
+"fitz":"Цвета по типу слова (ключ Фицджеральда)","ty_p":"люди","ty_a":"действия","ty_d":"описания","ty_n":"предметы","ty_s":"общение",
+"size":"Размер карточек","size_s":"3,8 см","size_m":"5 см","size_l":"7,6 см","fill":"Заполнить пустые места повторами",
+"letters":"Буквы в подписях","cs_low":"абв","cs_cap":"Абв","cs_up":"АБВ","csA_low":"строчные","csA_cap":"первая заглавная","csA_up":"все заглавные",
+"lsize":"Размер подписи","lsz_s":"Мельче","lsz_m":"Обычный","lsz_l":"Крупнее",
+"lang2":"Вторая строка на другом языке","lang2None":"Не нужна","lang2Hint":"Для двуязычных семей и больниц: «Пить / Drink».",
+"paper":"Бумага","orient":"Ориентация","o_p":"Книжная","o_l":"Альбомная",
+"reset":"Сбросить все настройки",
+"sheetAria":"Лист {n} из {m}: {x}","pageNo":"Лист {n} из {m}",
+"loading":"Загружаем картинки…","libFail":"Не удалось загрузить подборку картинок. Проверьте интернет и обновите страницу.",
+"prep":"Готовим лист {n} из {m}…",
+"copied":"Ссылка скопирована. По ней откроется такой же лист.","copiedPh":"Ссылка скопирована. Свои фото в неё не попадают: у получателя на их месте будет только подпись.","copyFail":"Не получилось скопировать. Скопируйте адрес из адресной строки браузера.",
+"eLib":"Не удалось загрузить модуль PDF. Проверьте интернет и попробуйте ещё раз.","eGen":"Не получилось сделать PDF. Попробуйте ещё раз.","eImg":"Часть картинок не загрузилась, на их месте пусто. Проверьте интернет и попробуйте ещё раз.",
+"helpTitle":"Как пользоваться визуальными подсказками",
+"helpA":"<h3>Зачем они нужны</h3><p>Многим детям проще понять картинку, чем слова на слух: детям с аутизмом, детям, которые только учат язык, и всем, кого ждёт что-то новое, например больница. Расписание из картинок показывает, что происходит сейчас и что будет дальше, и день становится предсказуемее. Доска «сначала – потом» связывает задание с тем, чего ребёнок ждёт. Доска выбора позволяет ответить, просто показав пальцем. Доска общения даёт ребёнку, который не говорит или не может говорить сейчас (после операции, от усталости или перегрузки), способ сказать «да», «нет», «ещё», «стоп» или «больно».</p><h3>Как сделать лист</h3><ol><li>Выберите вид листа вверху и начните с шаблона или с готового примера.</li><li>Добавьте картинки из подборки или найдите их в библиотеке ARASAAC. Поменяйте подписи и порядок (стрелками или перетаскиванием за ручку слева), добавьте своё фото.</li><li>Выберите бумагу, размер подписей и, если нужно, вторую строку на другом языке.</li><li>Скачайте PDF или распечатайте. Ссылкой можно поделиться: по ней откроется такой же лист.</li></ol><h3>Как ввести расписание</h3><ul><li>Начните с малого: три-четыре шага, которые ребёнок уже знает.</li><li>Посмотрите расписание вместе в спокойную минуту, показывая на каждую картинку и называя её.</li><li>Когда шаг сделан, поставьте галочку, переверните карточку или уберите её в кармашек «готово».</li><li>Говорите одними и теми же словами. Держите расписание там, где оно нужно: в ванной, на холодильнике, на парте.</li><li>Все дети разные. Сколько картинок брать и как их вводить, лучше обсудить с логопедом, педагогом или другим специалистом, который знает ребёнка.</li></ul>",
+"helpB":"<h3>Печать, ламинирование, липучки</h3><ul><li>Печатайте в масштабе 100% («Фактический размер»), а не «По размеру страницы», чтобы карточки совпали с указанными размерами.</li><li>Плотная бумага или ламинирование продлят жизнь карточкам. Вырезая заламинированный лист, оставляйте пару миллиметров плёнки вокруг карточки, чтобы края не расслаивались.</li><li>Мягкую часть липучки клейте на доску, а жёсткую на обратную сторону карточек: доска останется приятной на ощупь, а карточки будут держаться где угодно.</li><li>В больнице ламинированную доску можно протирать; какие средства можно использовать, уточните у персонала отделения.</li></ul><h3>Вопросы</h3><details><summary>Это бесплатно?</summary><p>Да, без регистрации и рекламы. Пиктограммы нарисовал Серхио Палао для ARASAAC, лицензия CC BY-NC-SA: их можно печатать и раздавать не для продажи, сохраняя строку об авторстве внизу листа.</p></details><details><summary>Мои фото куда-то загружаются?</summary><p>Нет. Фото остаётся в этом браузере на этом устройстве и никуда не отправляется. В ссылку оно тоже не попадает: тот, кому вы её пошлёте, увидит на этом месте только подпись.</p></details><details><summary>Это карточки ПЕКС?</summary><p>PECS (ПЕКС) — отдельная методика со своим обучением и правилами. Карточки отсюда подходят для разных способов работы с картинками, в том числе для досок на липучках. Как именно их использовать, спросите у специалиста, который занимается с ребёнком. Сайт не связан с авторами PECS.</p></details><details><summary>Что значат цвета на доске общения?</summary><p>Это необязательная разметка по типу слова, основанная на ключе Фицджеральда, который часто используют в альтернативной коммуникации: люди — жёлтый, действия — зелёный, описания — синий, предметы — оранжевый, слова общения — розовый. Тип любой карточки можно поменять, а цвета можно выключить.</p></details><details><summary>Не нахожу нужное слово</summary><p>Попробуйте слово попроще или более общее. Если подходящей картинки нет, добавьте своё фото или карточку только с текстом.</p></details>"
+},
+"uk":{
+"h1":"Візуальний розклад і картки з картинками",
+"lede":"Розклад дня, дошка «спочатку – потім», дошки вибору і спілкування, картки на липучки. Для дому, школи й лікарні. Безкоштовно і без реєстрації.",
+"modesLegend":"Що робимо",
+"m_s":"Розклад","m_f":"Спочатку – потім","m_c":"Вибір","m_b":"Дошка спілкування","m_k":"Картки",
+"md_s":"кроки по черзі","md_f":"дві великі картки","md_c":"2–6 варіантів","md_b":"сітка слів для спілкування","md_k":"вирізати по пунктиру",
+"pdf":"Завантажити PDF","print":"Друк","copy":"Скопіювати посилання",
+"cardsH":"Картки","tplLabel":"Почати з шаблону",
+"t_morning":"Ранок","t_bedtime":"Перед сном","t_school":"Шкільний день","t_doctor":"До лікаря","t_blood":"Аналіз крові","t_hospital":"День у лікарні","t_dentist":"До стоматолога",
+"t_f1":"Лікар → майданчик","t_f2":"Уроки → планшет","t_f3":"Одягнутися → гуляти","t_f4":"Аналіз → перекус","t_f5":"Зуби → книжка",
+"t_c1":"Чим зайнятися","t_c2":"Як заспокоїтися","t_c3":"З ким","t_c4":"Куди піти",
+"t_core":"Основні слова","t_hosp":"Лікарня","t_feel":"Почуття","t_bschool":"Школа",
+"t_fromS":"З розкладу","t_fromB":"З дошки спілкування","t_routine":"Розпорядок дня","t_medical":"Лікар і лікарня",
+"empty":"Карток поки немає. Додайте їх із добірки нижче.",
+"clearAll":"Прибрати всі картки",
+"nCards":{"one":"{n} картка","few":"{n} картки","many":"{n} карток","other":"{n} картки"},
+"nSheets":{"one":"{n} аркуш","few":"{n} аркуші","many":"{n} аркушів","other":"{n} аркуша"},
+"labelAria":"Підпис, картка {n}","timeAria":"Час, картка {n}","label2Aria":"Підпис мовою {l}, картка {n}","typeAria":"Тип слова, картка {n}",
+"up":"Вище: {x}","down":"Нижче: {x}","remove":"Видалити: {x}","changePic":"Змінити картинку: {x}","noLabel":"без підпису",
+"moved":"«{x}» тепер на місці {n} з {m}.","added":"Додано: «{x}». Усього карток: {n}.","replaced":"Картинку поставлено: «{x}».","removed":"Видалено: «{x}».",
+"tplApplied":"Поставлено шаблон «{x}».","cleared":"Усі картки прибрано.","resetDone":"Усі налаштування скинуто.","undo":"Повернути як було","undone":"Повернули як було.",
+"full":"Тут вміщується не більше {n}. Видаліть картку або натисніть на картинку в списку, щоб замінити її.",
+"addH":"Додати картинку","q":"Знайти картинку","qPh":"наприклад, гуляти","qHint":"Шукаємо в нашій добірці, а потім в ARASAAC російською та англійською: українською ARASAAC поки не шукає.",
+"catsLabel":"Розділи добірки","searching":"Шукаємо в ARASAAC…","found":"Знайдено: {n}","fromArasaac":"Ще з ARASAAC",
+"noRes":"Нічого не знайшлося. Спробуйте інше, простіше слово (можна російською чи англійською) або додайте своє фото.","offline":"Пошук ARASAAC зараз недоступний, показано лише картинки з добірки.",
+"addAria":"Додати: {x}","putAria":"Поставити: {x}",
+"target":"Виберіть нову картинку для «{x}».","cancel":"Скасувати","ftTarget":"Куди поставити картинку",
+"photo":"Своє фото","text":"Лише текст","photoHint":"Фото залишається на цьому пристрої: воно нікуди не завантажується і не потрапляє в посилання.",
+"photoDef":"фото","textDef":"текст","photoErr":"Не вдалося відкрити цей файл як картинку.","photoMissing":"Деяких фото немає на цьому пристрої, на їхньому місці лише підпис.","photoMem":"Фото не вмістилися в пам’ять браузера і зникнуть, коли ви закриєте сторінку.",
+"sheetH":"Аркуш","title":"Заголовок","titleHint":"Можна стерти, якщо заголовок не потрібен.",
+"layout":"Вигляд розкладу","lay_v":"Список","lay_h":"Стрічка",
+"times":"Час біля кроків","done":"Клітинка «готово» для позначки",
+"head":"Підписи над картками","head_ft":"Спочатку – потім","head_nn":"Зараз – потім",
+"cols":"Стовпці","rows":"Рядки",
+"fitz":"Кольори за типом слова (ключ Фіцджеральда)","ty_p":"люди","ty_a":"дії","ty_d":"описи","ty_n":"предмети","ty_s":"спілкування",
+"size":"Розмір карток","size_s":"3,8 см","size_m":"5 см","size_l":"7,6 см","fill":"Заповнити порожні місця повторами",
+"letters":"Літери в підписах","cs_low":"абв","cs_cap":"Абв","cs_up":"АБВ","csA_low":"малі","csA_cap":"перша велика","csA_up":"усі великі",
+"lsize":"Розмір підпису","lsz_s":"Дрібніше","lsz_m":"Звичайний","lsz_l":"Більше",
+"lang2":"Другий рядок іншою мовою","lang2None":"Не потрібен","lang2Hint":"Для двомовних родин і лікарень: «Пити / Drink».",
+"paper":"Папір","orient":"Орієнтація","o_p":"Книжкова","o_l":"Альбомна",
+"reset":"Скинути всі налаштування",
+"sheetAria":"Аркуш {n} з {m}: {x}","pageNo":"Аркуш {n} з {m}",
+"loading":"Завантажуємо картинки…","libFail":"Не вдалося завантажити добірку картинок. Перевірте інтернет і оновіть сторінку.",
+"prep":"Готуємо аркуш {n} з {m}…",
+"copied":"Посилання скопійовано. За ним відкриється такий самий аркуш.","copiedPh":"Посилання скопійовано. Свої фото в нього не потрапляють: в отримувача на їхньому місці буде лише підпис.","copyFail":"Не вдалося скопіювати. Скопіюйте адресу з адресного рядка браузера.",
+"eLib":"Не вдалося завантажити модуль PDF. Перевірте інтернет і спробуйте ще раз.","eGen":"Не вдалося зробити PDF. Спробуйте ще раз.","eImg":"Частина картинок не завантажилася, на їхньому місці порожньо. Перевірте інтернет і спробуйте ще раз.",
+"helpTitle":"Як користуватися візуальними підказками",
+"helpA":"<h3>Навіщо вони потрібні</h3><p>Багатьом дітям легше зрозуміти картинку, ніж слова на слух: дітям з аутизмом, дітям, які лише вчать мову, і всім, на кого чекає щось нове, наприклад лікарня. Розклад з картинок показує, що відбувається зараз і що буде далі, тож день стає передбачуванішим. Дошка «спочатку – потім» пов’язує завдання з тим, на що дитина чекає. Дошка вибору дає змогу відповісти, просто показавши пальцем. Дошка спілкування дає дитині, яка не говорить або не може говорити зараз (після операції, від утоми чи перевантаження), спосіб сказати «так», «ні», «ще», «стоп» або «боляче».</p><h3>Як зробити аркуш</h3><ol><li>Виберіть вигляд аркуша вгорі й почніть із шаблону або з готового прикладу.</li><li>Додайте картинки з добірки або знайдіть їх у бібліотеці ARASAAC. Змініть підписи й порядок (стрілками або перетягуванням за ручку ліворуч), додайте своє фото.</li><li>Виберіть папір, розмір підписів і, якщо треба, другий рядок іншою мовою.</li><li>Завантажте PDF або роздрукуйте. Посиланням можна поділитися: за ним відкриється такий самий аркуш.</li></ol><h3>Як запровадити розклад</h3><ul><li>Почніть з малого: три-чотири кроки, які дитина вже знає.</li><li>Перегляньте розклад разом у спокійну хвилину, показуючи на кожну картинку й називаючи її.</li><li>Коли крок зроблено, поставте позначку, переверніть картку або покладіть її в кишеньку «готово».</li><li>Кажіть одними й тими самими словами. Тримайте розклад там, де він потрібен: у ванній, на холодильнику, на парті.</li><li>Усі діти різні. Скільки картинок брати і як їх запроваджувати, краще обговорити з логопедом, педагогом чи іншим фахівцем, який знає дитину.</li></ul>",
+"helpB":"<h3>Друк, ламінування, липучки</h3><ul><li>Друкуйте в масштабі 100% («Фактичний розмір»), а не «За розміром сторінки», щоб картки збіглися з указаними розмірами.</li><li>Щільний папір або ламінування подовжать життя карткам. Вирізаючи заламінований аркуш, залишайте кілька міліметрів плівки навколо картки, щоб краї не розшаровувалися.</li><li>М’яку частину липучки клейте на дошку, а жорстку на зворотний бік карток: дошка буде приємною на дотик, а картки триматимуться будь-де.</li><li>У лікарні ламіновану дошку можна протирати; які засоби можна використовувати, уточніть у персоналу відділення.</li></ul><h3>Запитання</h3><details><summary>Це безкоштовно?</summary><p>Так, без реєстрації і реклами. Піктограми намалював Серхіо Палао для ARASAAC, ліцензія CC BY-NC-SA: їх можна друкувати й поширювати не для продажу, зберігаючи рядок про авторство внизу аркуша.</p></details><details><summary>Мої фото кудись завантажуються?</summary><p>Ні. Фото залишається в цьому браузері на цьому пристрої і нікуди не надсилається. У посилання воно теж не потрапляє: той, кому ви його надішлете, побачить на цьому місці лише підпис.</p></details><details><summary>Це картки ПЕКС?</summary><p>PECS (ПЕКС) — окрема методика зі своїм навчанням і правилами. Картки звідси підходять для різних способів роботи з картинками, зокрема для дошок на липучках. Як саме їх використовувати, запитайте у фахівця, який займається з дитиною. Сайт не пов’язаний з авторами PECS.</p></details><details><summary>Що означають кольори на дошці спілкування?</summary><p>Це необов’язкова розмітка за типом слова, заснована на ключі Фіцджеральда, який часто використовують в альтернативній комунікації: люди — жовтий, дії — зелений, описи — синій, предмети — помаранчевий, слова спілкування — рожевий. Тип будь-якої картки можна змінити, а кольори можна вимкнути.</p></details><details><summary>Не знаходжу потрібного слова</summary><p>Спробуйте простіше або загальніше слово, або те саме слово російською чи англійською. Якщо відповідної картинки немає, додайте своє фото або картку лише з текстом.</p></details>"
+},
+"en":{
+"h1":"Visual schedules, boards and picture cards",
+"lede":"Picture schedules, first/then boards, choice and communication boards, cards for Velcro. For home, school and hospital. Free, no sign-up.",
+"modesLegend":"What to make",
+"m_s":"Schedule","m_f":"First / Then","m_c":"Choice","m_b":"Communication board","m_k":"Cards",
+"md_s":"steps in order","md_f":"two big cards","md_c":"2 to 6 options","md_b":"a grid of words","md_k":"cut along the lines",
+"pdf":"Download PDF","print":"Print","copy":"Copy link",
+"cardsH":"Cards","tplLabel":"Start from a template",
+"t_morning":"Morning","t_bedtime":"Bedtime","t_school":"School day","t_doctor":"Doctor visit","t_blood":"Blood test","t_hospital":"Hospital day","t_dentist":"Dentist",
+"t_f1":"Doctor → playground","t_f2":"Homework → tablet","t_f3":"Get dressed → go out","t_f4":"Blood test → snack","t_f5":"Brush teeth → story",
+"t_c1":"Things to do","t_c2":"Calming down","t_c3":"Who with","t_c4":"Where to go",
+"t_core":"Core words","t_hosp":"Hospital","t_feel":"Feelings","t_bschool":"School",
+"t_fromS":"From my schedule","t_fromB":"From my board","t_routine":"Daily routine","t_medical":"Doctor & hospital",
+"empty":"No cards yet. Add some from the library below.",
+"clearAll":"Remove all cards",
+"nCards":{"one":"{n} card","other":"{n} cards"},
+"nSheets":{"one":"{n} sheet","other":"{n} sheets"},
+"labelAria":"Label, card {n}","timeAria":"Time, card {n}","label2Aria":"Label in {l}, card {n}","typeAria":"Word type, card {n}",
+"up":"Move up: {x}","down":"Move down: {x}","remove":"Remove: {x}","changePic":"Change picture: {x}","noLabel":"no label",
+"moved":"“{x}” is now {n} of {m}.","added":"Added “{x}”. {n} cards in all.","replaced":"Picture changed: “{x}”.","removed":"Removed “{x}”.",
+"tplApplied":"Template “{x}” is in place.","cleared":"All cards removed.","resetDone":"All settings reset.","undo":"Undo","undone":"Back as it was.",
+"full":"This fits {n} at most. Remove a card, or tap a picture in the list to replace it.",
+"addH":"Add a picture","q":"Find a picture","qPh":"for example, walk","qHint":"Searches our selection and the whole ARASAAC library.",
+"catsLabel":"Library sections","searching":"Searching ARASAAC…","found":"Found: {n}","fromArasaac":"More from ARASAAC",
+"noRes":"Nothing found. Try a different or simpler word, or add your own photo.","offline":"ARASAAC search isn’t available right now, so only our selection is shown.",
+"addAria":"Add: {x}","putAria":"Use: {x}",
+"target":"Pick a new picture for “{x}”.","cancel":"Cancel","ftTarget":"Where the picture goes",
+"photo":"Your photo","text":"Text only","photoHint":"Photos stay on this device: they are not uploaded and not included in the link.",
+"photoDef":"photo","textDef":"text","photoErr":"This file couldn’t be opened as a picture.","photoMissing":"Some photos aren’t on this device, so those cards show the label only.","photoMem":"The photos didn’t fit in the browser’s storage and will be gone when you close the page.",
+"sheetH":"Sheet","title":"Title","titleHint":"Clear it if you don’t want a title.",
+"layout":"Schedule layout","lay_v":"List","lay_h":"Strip",
+"times":"Times next to steps","done":"“Done” box to tick",
+"head":"Words above the cards","head_ft":"First – Then","head_nn":"Now – Next",
+"cols":"Columns","rows":"Rows",
+"fitz":"Colours by word type (Fitzgerald key)","ty_p":"people","ty_a":"actions","ty_d":"describing","ty_n":"things","ty_s":"social",
+"size":"Card size","size_s":"1.5 in","size_m":"2 in","size_l":"3 in","fill":"Fill empty spaces with repeats",
+"letters":"Letters in labels","cs_low":"abc","cs_cap":"Abc","cs_up":"ABC","csA_low":"lowercase","csA_cap":"first letter capital","csA_up":"all capitals",
+"lsize":"Label size","lsz_s":"Smaller","lsz_m":"Normal","lsz_l":"Larger",
+"lang2":"Second line in another language","lang2None":"None","lang2Hint":"For bilingual families and hospitals: “Drink / Boire”.",
+"paper":"Paper","orient":"Orientation","o_p":"Portrait","o_l":"Landscape",
+"reset":"Reset all settings",
+"sheetAria":"Sheet {n} of {m}: {x}","pageNo":"Sheet {n} of {m}",
+"loading":"Loading pictures…","libFail":"The picture library didn’t load. Check your connection and reload the page.",
+"prep":"Preparing sheet {n} of {m}…",
+"copied":"Link copied. It opens this same sheet.","copiedPh":"Link copied. Your own photos aren’t included: the person who opens it will see the label only.","copyFail":"Couldn’t copy. Copy the address from your browser’s address bar.",
+"eLib":"The PDF module didn’t load. Check your connection and try again.","eGen":"Couldn’t make the PDF. Please try again.","eImg":"Some pictures didn’t load and are blank. Check your connection and try again.",
+"helpTitle":"How to use visual supports",
+"helpA":"<h3>What they are for</h3><p>Many children understand a picture more easily than spoken words: autistic children, children learning a new language, and anyone facing something new, like a hospital stay. A picture schedule shows what is happening now and what comes next, so the day is more predictable. A First / Then board links a task to something the child is looking forward to. A choice board lets a child answer by pointing. A communication board gives a child who doesn’t speak, or can’t speak right now (after surgery, when exhausted or overwhelmed), a way to say yes, no, more, stop or “it hurts”.</p><h3>Making a sheet</h3><ol><li>Pick what to make at the top, then start from a template or from the example already there.</li><li>Add pictures from the library or search ARASAAC. Change labels, reorder with the arrows or by dragging the handle on the left, or add your own photo.</li><li>Choose the paper, label size and, if you like, a second line in another language.</li><li>Download the PDF or print. Copy the link to send the same sheet to a parent, teacher or colleague.</li></ol><h3>Introducing a schedule</h3><ul><li>Start small: three or four steps the child already knows.</li><li>Look at it together at a calm moment, pointing to each picture as you name it.</li><li>When a step is done, tick the box, turn the card over or move it to a “done” pocket.</li><li>Use the same words each time. Keep the schedule where it’s used: bathroom wall, fridge, school desk.</li><li>Every child is different. The child’s speech therapist, teacher or care team can help you decide how many pictures to use and how to introduce them.</li></ul>",
+"helpB":"<h3>Printing, laminating, Velcro</h3><ul><li>Print at 100% or “Actual size”, not “Fit to page”, so the cards come out at the sizes shown.</li><li>Card stock or lamination makes cards last. When cutting a laminated sheet, leave a few millimetres of plastic around each card so the edges stay sealed.</li><li>Put the soft (loop) side of the Velcro on the board and the hook side on the back of the cards. The board stays gentle to touch and the cards stick anywhere.</li><li>In hospital a laminated board can be wiped clean; ask the unit staff which cleaning products are allowed.</li></ul><h3>Questions</h3><details><summary>Is it free?</summary><p>Yes, with no sign-up and no ads. The pictograms are by Sergio Palao for ARASAAC under a CC BY-NC-SA licence: you can print and share them for non-commercial use, keeping the credit line at the bottom of each page.</p></details><details><summary>Are my photos uploaded?</summary><p>No. A photo stays in this browser on this device and is not sent anywhere. It isn’t included in the link either: the person you send it to will see the label only.</p></details><details><summary>Are these PECS cards?</summary><p>PECS is a specific method with its own training and rules. The cards here suit many ways of using pictures, including Velcro boards; ask the child’s therapist how they want them used. This site is not affiliated with PECS.</p></details><details><summary>What do the colours on the communication board mean?</summary><p>They are an optional colour code by word type, based on the Fitzgerald key often used in AAC: people yellow, actions green, describing words blue, things orange, social words pink. You can change the type of any card or turn the colours off.</p></details><details><summary>I can’t find a word</summary><p>Try a simpler or more general word. If no picture fits, add your own photo or a text-only card.</p></details>"
+},
+"fr":{
+"h1":"Horaires visuels, tableaux et cartes illustrées",
+"lede":"Horaire en images, tableau d’abord-ensuite, tableaux de choix et de communication, cartes pour velcro. Pour la maison, l’école et l’hôpital. Gratuit, sans inscription.",
+"modesLegend":"Que faire",
+"m_s":"Horaire","m_f":"D’abord / Ensuite","m_c":"Choix","m_b":"Tableau de communication","m_k":"Cartes",
+"md_s":"les étapes dans l’ordre","md_f":"deux grandes cartes","md_c":"de 2 à 6 options","md_b":"une grille de mots","md_k":"à découper",
+"pdf":"Télécharger le PDF","print":"Imprimer","copy":"Copier le lien",
+"cardsH":"Cartes","tplLabel":"Partir d’un modèle",
+"t_morning":"Le matin","t_bedtime":"Le coucher","t_school":"Journée d’école","t_doctor":"Chez le médecin","t_blood":"Prise de sang","t_hospital":"Journée à l’hôpital","t_dentist":"Chez le dentiste",
+"t_f1":"Médecin → parc","t_f2":"Devoirs → tablette","t_f3":"S’habiller → sortir","t_f4":"Prise de sang → collation","t_f5":"Dents → histoire",
+"t_c1":"Activités","t_c2":"Se calmer","t_c3":"Avec qui","t_c4":"Où aller",
+"t_core":"Mots de base","t_hosp":"Hôpital","t_feel":"Émotions","t_bschool":"École",
+"t_fromS":"Depuis mon horaire","t_fromB":"Depuis mon tableau","t_routine":"Routine","t_medical":"Médecin et hôpital",
+"empty":"Aucune carte pour l’instant. Ajoutez-en depuis la bibliothèque ci-dessous.",
+"clearAll":"Retirer toutes les cartes",
+"nCards":{"one":"{n} carte","many":"{n} cartes","other":"{n} cartes"},
+"nSheets":{"one":"{n} feuille","many":"{n} feuilles","other":"{n} feuilles"},
+"labelAria":"Texte, carte {n}","timeAria":"Heure, carte {n}","label2Aria":"Texte en {l}, carte {n}","typeAria":"Type de mot, carte {n}",
+"up":"Monter : {x}","down":"Descendre : {x}","remove":"Retirer : {x}","changePic":"Changer l’image : {x}","noLabel":"sans texte",
+"moved":"« {x} » est maintenant {n} sur {m}.","added":"Ajouté : « {x} ». {n} cartes en tout.","replaced":"Image changée : « {x} ».","removed":"Retiré : « {x} ».",
+"tplApplied":"Le modèle « {x} » est en place.","cleared":"Toutes les cartes ont été retirées.","resetDone":"Tous les réglages sont réinitialisés.","undo":"Annuler","undone":"C’est revenu comme avant.",
+"full":"On peut en mettre {n} au maximum. Retirez une carte, ou touchez une image dans la liste pour la remplacer.",
+"addH":"Ajouter une image","q":"Chercher une image","qPh":"par exemple, marcher","qHint":"Recherche dans notre sélection et dans toute la bibliothèque ARASAAC.",
+"catsLabel":"Sections de la bibliothèque","searching":"Recherche dans ARASAAC…","found":"Trouvé : {n}","fromArasaac":"Plus d’images ARASAAC",
+"noRes":"Rien trouvé. Essayez un autre mot, plus simple, ou ajoutez votre propre photo.","offline":"La recherche ARASAAC n’est pas disponible pour le moment : seule notre sélection est affichée.",
+"addAria":"Ajouter : {x}","putAria":"Mettre : {x}",
+"target":"Choisissez une nouvelle image pour « {x} ».","cancel":"Annuler","ftTarget":"Où placer l’image",
+"photo":"Votre photo","text":"Texte seulement","photoHint":"Les photos restent sur cet appareil : elles ne sont pas envoyées et ne font pas partie du lien.",
+"photoDef":"photo","textDef":"texte","photoErr":"Impossible d’ouvrir ce fichier comme image.","photoMissing":"Certaines photos ne sont pas sur cet appareil : ces cartes n’affichent que le texte.","photoMem":"Les photos n’ont pas pu être gardées dans le navigateur et disparaîtront à la fermeture de la page.",
+"sheetH":"Feuille","title":"Titre","titleHint":"Effacez-le si vous ne voulez pas de titre.",
+"layout":"Présentation","lay_v":"Liste","lay_h":"Bande",
+"times":"Heure à côté des étapes","done":"Case « fait » à cocher",
+"head":"Mots au-dessus des cartes","head_ft":"D’abord – Ensuite","head_nn":"Maintenant – Après",
+"cols":"Colonnes","rows":"Rangées",
+"fitz":"Couleurs selon le type de mot (clé Fitzgerald)","ty_p":"personnes","ty_a":"actions","ty_d":"descriptions","ty_n":"objets","ty_s":"mots sociaux",
+"size":"Taille des cartes","size_s":"3,8 cm","size_m":"5 cm","size_l":"7,6 cm","fill":"Remplir les espaces vides avec des copies",
+"letters":"Lettres","cs_low":"abc","cs_cap":"Abc","cs_up":"ABC","csA_low":"minuscules","csA_cap":"majuscule au début","csA_up":"tout en majuscules",
+"lsize":"Taille du texte","lsz_s":"Plus petit","lsz_m":"Normal","lsz_l":"Plus grand",
+"lang2":"Deuxième ligne dans une autre langue","lang2None":"Aucune","lang2Hint":"Pour les familles bilingues et les hôpitaux : « Boire / Drink ».",
+"paper":"Papier","orient":"Orientation","o_p":"Portrait","o_l":"Paysage",
+"reset":"Réinitialiser tous les réglages",
+"sheetAria":"Feuille {n} sur {m} : {x}","pageNo":"Feuille {n} sur {m}",
+"loading":"Chargement des images…","libFail":"La bibliothèque d’images n’a pas pu être chargée. Vérifiez la connexion et rechargez la page.",
+"prep":"Préparation de la feuille {n} sur {m}…",
+"copied":"Lien copié. Il ouvre cette même feuille.","copiedPh":"Lien copié. Vos photos n’y sont pas : la personne qui l’ouvrira verra seulement le texte.","copyFail":"Impossible de copier. Copiez l’adresse dans la barre d’adresse du navigateur.",
+"eLib":"Le module PDF n’a pas pu être chargé. Vérifiez la connexion et réessayez.","eGen":"Impossible de créer le PDF. Veuillez réessayer.","eImg":"Certaines images n’ont pas été chargées et sont vides. Vérifiez la connexion et réessayez.",
+"helpTitle":"Comment utiliser les supports visuels",
+"helpA":"<h3>À quoi ils servent</h3><p>Beaucoup d’enfants comprennent plus facilement une image que des mots entendus : les enfants autistes, ceux qui apprennent une nouvelle langue, et tous ceux qui vivent quelque chose de nouveau, comme un séjour à l’hôpital. Un horaire en images montre ce qui se passe maintenant et ce qui vient ensuite, ce qui rend la journée plus prévisible. Le tableau d’abord-ensuite relie une tâche à quelque chose que l’enfant attend avec plaisir. Le tableau de choix permet de répondre en pointant. Le tableau de communication donne à un enfant qui ne parle pas, ou qui ne peut pas parler pour le moment (après une opération, quand il est épuisé ou submergé), un moyen de dire oui, non, encore, arrête ou « j’ai mal ».</p><h3>Créer une feuille</h3><ol><li>Choisissez en haut ce que vous voulez créer, puis partez d’un modèle ou de l’exemple déjà affiché.</li><li>Ajoutez des images de la bibliothèque ou cherchez dans ARASAAC. Modifiez les textes, changez l’ordre avec les flèches ou en glissant la poignée à gauche, ou ajoutez votre photo.</li><li>Choisissez le papier, la taille du texte et, si vous voulez, une deuxième ligne dans une autre langue.</li><li>Téléchargez le PDF ou imprimez. Copiez le lien pour envoyer la même feuille à un parent, une enseignante ou un collègue.</li></ol><h3>Introduire un horaire</h3><ul><li>Commencez petit : trois ou quatre étapes que l’enfant connaît déjà.</li><li>Regardez-le ensemble à un moment calme, en pointant chaque image et en la nommant.</li><li>Quand une étape est faite, cochez la case, retournez la carte ou rangez-la dans une pochette « fait ».</li><li>Utilisez toujours les mêmes mots. Placez l’horaire là où il sert : salle de bain, frigo, pupitre.</li><li>Chaque enfant est différent. L’orthophoniste, l’enseignante ou l’équipe soignante de l’enfant peut vous aider à choisir combien d’images utiliser et comment les présenter.</li></ul>",
+"helpB":"<h3>Imprimer, plastifier, velcro</h3><ul><li>Imprimez à 100 % ou « Taille réelle », et non « Ajuster à la page », pour que les cartes aient les tailles indiquées.</li><li>Le papier cartonné ou la plastification font durer les cartes. En découpant une feuille plastifiée, laissez quelques millimètres de plastique autour de chaque carte pour que les bords restent scellés.</li><li>Collez le côté doux du velcro sur le tableau et le côté rugueux au dos des cartes : le tableau reste agréable au toucher et les cartes tiennent partout.</li><li>À l’hôpital, un tableau plastifié peut être essuyé ; demandez au personnel de l’unité quels produits de nettoyage sont permis.</li></ul><h3>Questions</h3><details><summary>Est-ce gratuit ?</summary><p>Oui, sans inscription et sans publicité. Les pictogrammes sont de Sergio Palao pour ARASAAC, sous licence CC BY-NC-SA : vous pouvez les imprimer et les partager à des fins non commerciales, en gardant la ligne de crédit au bas de chaque page.</p></details><details><summary>Mes photos sont-elles envoyées quelque part ?</summary><p>Non. Une photo reste dans ce navigateur, sur cet appareil, et n’est envoyée nulle part. Elle ne fait pas partie du lien non plus : la personne à qui vous l’envoyez verra seulement le texte.</p></details><details><summary>Est-ce que ce sont des cartes PECS ?</summary><p>Le PECS est une méthode précise, avec sa propre formation et ses règles. Les cartes d’ici conviennent à bien des façons d’utiliser les images, y compris les tableaux à velcro ; demandez à l’intervenante ou à l’orthophoniste de l’enfant comment les utiliser. Ce site n’est pas affilié au PECS.</p></details><details><summary>Que veulent dire les couleurs du tableau de communication ?</summary><p>C’est un code de couleurs facultatif selon le type de mot, inspiré de la clé Fitzgerald souvent utilisée en communication alternative : personnes en jaune, actions en vert, descriptions en bleu, objets en orange, mots sociaux en rose. Vous pouvez changer le type de chaque carte ou désactiver les couleurs.</p></details><details><summary>Je ne trouve pas un mot</summary><p>Essayez un mot plus simple ou plus général. Si aucune image ne convient, ajoutez votre propre photo ou une carte avec du texte seulement.</p></details>"
+}
+}
+</script>
+
+<script>{
+const L=JSON.parse(document.getElementById('i18n').textContent),LANG=document.documentElement.lang;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const KEY='almerico:visual',PKEY='almerico:visual:photos';
+const LANGS=['ru','uk','en','fr'],MODES=['s','f','c','b','k'];
+const LNAME={ru:'Русский',uk:'Українська',en:'English',fr:'Français'};
+const IMG=(id,s)=>`https://static.arasaac.org/pictograms/${id}/${id}_${s||500}.png`;
+const API='https://api.arasaac.org/v1/pictograms/';
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(s,o)=>String(s).replace(/\{(\w+)\}/g,(m,k)=>k in o?o[k]:m);
+const PR=new Intl.PluralRules(LANG);
+const pl=(f,n)=>fmt(f[PR.select(n)]||f.other,{n:n.toLocaleString(LANG)});
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const f2=n=>+n.toFixed(2);
+const norm=s=>String(s||'').toLocaleLowerCase(LANG).replace(/ё/g,'е').replace(/[’ʼ`]/g,"'").replace(/\s+/g,' ').trim();
+
+/* words printed on the sheet itself; kept for every language because of the optional second line */
+const SW={
+ ru:{done:'Готово',first:'Сначала',then:'Потом',now:'Сейчас',next:'Потом',choose:'Я выбираю…',sched:'Моё расписание',
+  tpl:{morning:'Утро',bedtime:'Перед сном',school:'Школьный день',doctor:'Идём к врачу',blood:'Анализ крови',hospital:'День в больнице',dentist:'Идём к стоматологу'},
+  ty:{p:'люди',a:'действия',d:'описания',n:'предметы',s:'общение'},
+  credit:'Пиктограммы: Серхио Палао. Источник: ARASAAC (arasaac.org). Лицензия: CC BY-NC-SA. Владелец: Правительство Арагона (Испания).'},
+ uk:{done:'Готово',first:'Спочатку',then:'Потім',now:'Зараз',next:'Потім',choose:'Я обираю…',sched:'Мій розклад',
+  tpl:{morning:'Ранок',bedtime:'Перед сном',school:'Шкільний день',doctor:'Ідемо до лікаря',blood:'Аналіз крові',hospital:'День у лікарні',dentist:'Ідемо до стоматолога'},
+  ty:{p:'люди',a:'дії',d:'описи',n:'предмети',s:'спілкування'},
+  credit:'Піктограми: Серхіо Палао. Джерело: ARASAAC (arasaac.org). Ліцензія: CC BY-NC-SA. Власник: Уряд Арагону (Іспанія).'},
+ en:{done:'Done',first:'First',then:'Then',now:'Now',next:'Next',choose:'I choose…',sched:'My schedule',
+  tpl:{morning:'Morning',bedtime:'Bedtime',school:'School day',doctor:'Going to the doctor',blood:'Blood test',hospital:'Hospital day',dentist:'Going to the dentist'},
+  ty:{p:'people',a:'actions',d:'describing',n:'things',s:'social'},
+  credit:'Pictograms: Sergio Palao. Origin: ARASAAC (arasaac.org). Licence: CC BY-NC-SA. Owner: Government of Aragón (Spain).'},
+ fr:{done:'Fait',first:'D’abord',then:'Ensuite',now:'Maintenant',next:'Après',choose:'Je choisis…',sched:'Mon horaire',
+  tpl:{morning:'Le matin',bedtime:'Le coucher',school:'Journée d’école',doctor:'Chez le médecin',blood:'Prise de sang',hospital:'Journée à l’hôpital',dentist:'Chez le dentiste'},
+  ty:{p:'personnes',a:'actions',d:'descriptions',n:'objets',s:'mots sociaux'},
+  credit:'Pictogrammes : Sergio Palao. Origine : ARASAAC (arasaac.org). Licence : CC BY-NC-SA. Propriétaire : Gouvernement d’Aragon (Espagne).'}
+};
+
+/* ---------- library, templates, word types ---------- */
+const TPL={
+ s:{morning:[['wake_up',420],['toilet',425],['wash_hands',430],['get_dressed',435],['breakfast',450],['brush_teeth',470],['coat',480],['bus',490]],
+    bedtime:[['bath',1140],['pajamas',1160],['brush_teeth',1170],['toilet',1175],['read',1180],['hug',1195],['bedtime',1200]],
+    school:[['bus',495],['circle_time',525],['math',555],['recess',615],['lunch',705],['gym',780],['draw',840],['home',915]],
+    doctor:[['car',540],['waiting_room',560],['doctor',570],['stethoscope'],['thermometer'],['finished'],['park',600]],
+    blood:[['waiting_room',480],['nurse'],['sit'],['blood_test'],['bandage'],['finished'],['snack']],
+    hospital:[['wake_up',420],['breakfast',480],['medicine',540],['doctor',600],['play',660],['lunch',720],['rest',780],['dinner',1020],['sleep',1200]],
+    dentist:[['car'],['waiting_room'],['dentist'],['sit'],['tooth'],['finished'],['playground']]},
+ f:{f1:'doctor playground',f2:'homework tablet',f3:'get_dressed go_out',f4:'blood_test snack',f5:'brush_teeth read'},
+ c:{c1:'play draw read music',c2:'rest hug earmuffs water',c3:'mom dad grandma grandpa',c4:'park playground pool library'},
+ b:{core:[5,4,'yes no stop help finished me you want like dislike go eat drink look open play wc break more again'],
+    hosp:[6,4,'yes no stop help wait finished mom dad nurse doctor drink wc pain head tummy throat sick vomit scared tired hot cold sleep medicine'],
+    feel:[4,4,'happy sad angry scared tired calm surprised bored worried love hungry thirsty hot cold pain sick'],
+    bschool:[5,4,'yes no help finished break wc drink eat my_turn wait teacher friend listen write draw play read computer quiet loud']},
+ k:{routine:'wake_up toilet wash_hands brush_teeth get_dressed breakfast lunch dinner play bath read sleep',
+    medical:'doctor nurse waiting_room medicine injection blood_test thermometer stethoscope xray bandage hospital_bed iv'}
+};
+const MAX={s:20,f:2,c:6,b:72,k:60};
+const TY={};
+'me you'.split(' ').forEach(k=>TY[k]='p');
+'wake_up wash_hands brush_teeth get_dressed comb shoes coat water sleep bedtime read play tv music tidy wait rest cook go_out walk draw paint write sit listen raise_hand want like dislike hug look go come give open close eat drink choose cough vomit'.split(' ').forEach(k=>TY[k]='a');
+'more again now later today quiet loud pain sick'.split(' ').forEach(k=>TY[k]='d');
+'yes no stop help finished please thanks hello bye my_turn break'.split(' ').forEach(k=>TY[k]='s');
+const defType=e=>TY[e.key]||(e.cat==='people'?'p':e.cat==='feelings'?'d':'n');
+const DEFCAT={s:'routine',f:'routine',c:'routine',b:'talk',k:'routine'};
+
+function tfmt(min){const h=Math.floor(min/60),m=min%60,mm=String(m).padStart(2,'0');
+  if(LANG==='en')return `${h%12||12}:${mm}`;
+  if(LANG==='fr')return m?`${h} h ${mm}`:`${h} h`;
+  return `${h}:${mm}`}
+function tplItems(m,k){
+  const t=TPL[m][k];if(!t)return [];
+  if(m==='s')return t.map(([r,min])=>min!=null?{r,m:tfmt(min)}:{r});
+  return (m==='b'?t[2]:t).split(' ').map(r=>({r}));
+}
+
+/* ---------- state ---------- */
+const PAPER={letter:{w:215.9,h:279.4,n:'Letter'},a4:{w:210,h:297,n:'A4'}};
+const LSZ={s:.82,m:1,l:1.2};
+const defPaper=()=>{try{return /^America\//.test(Intl.DateTimeFormat().resolvedOptions().timeZone)?'letter':'a4'}catch(e){return 'a4'}};
+function modeDefault(m){
+  switch(m){
+    case 's':return {tpl:'morning',title:null,lay:'v',times:false,done:true,o:'p',items:tplItems('s','morning')};
+    case 'f':return {tpl:'f1',head:'ft',o:'l',items:tplItems('f','f1')};
+    case 'c':return {tpl:'c1',title:null,o:'l',items:tplItems('c','c1')};
+    case 'b':return {tpl:'core',title:'',cols:5,rows:4,fitz:true,o:'l',items:tplItems('b','core')};
+    case 'k':return {tpl:'routine',size:'m',fill:false,fitz:false,o:'p',items:tplItems('k','routine')};
+  }
+}
+const str=(v,n)=>typeof v==='string'?v.replace(/[\u0000-\u001f]/g,' ').slice(0,n):null;
+function cleanItem(x){
+  if(typeof x==='string')x={r:x};
+  if(!x||typeof x!=='object'||typeof x.r!=='string')return null;
+  if(!/^([a-z_]{1,24}|a\d{1,7}|p:[a-z0-9]{4,16}|)$/.test(x.r))return null;
+  const o={r:x.r};
+  for(const k of ['t','u','m']){const v=str(x[k],k==='m'?12:80);if(v!=null)o[k]=v}
+  if(typeof x.w==='string'&&/^[padns]$/.test(x.w))o.w=x.w;
+  return o;
+}
+function cleanMode(m,x){
+  const d=modeDefault(m);
+  if(!x||typeof x!=='object')return d;
+  const o={...d};
+  if(x.tpl===null||(typeof x.tpl==='string'&&x.tpl.length<12))o.tpl=x.tpl;
+  if('title' in d&&'title' in x)o.title=x.title===null?null:(str(x.title,60)??d.title);
+  if(x.o==='p'||x.o==='l')o.o=x.o;
+  if(m==='s'){o.lay=x.lay==='h'?'h':'v';if('times' in x)o.times=!!x.times;if('done' in x)o.done=!!x.done}
+  if(m==='f')o.head=x.head==='nn'?'nn':'ft';
+  if(m==='b'){const ci=+x.cols,ri=+x.rows;if(ci>=3&&ci<=6)o.cols=ci|0;if(ri>=3&&ri<=6)o.rows=ri|0;if('fitz' in x)o.fitz=!!x.fitz}
+  if(m==='k'){if(['s','m','l'].includes(x.size))o.size=x.size;o.fill=!!x.fill;o.fitz=!!x.fitz}
+  if(Array.isArray(x.items))o.items=x.items.slice(0,MAX[m]).map(cleanItem).filter(Boolean);
+  return o;
+}
+function cleanState(x){
+  const d={mode:'s',paper:defPaper(),cs:'cap',lsz:'m',lang2:'',m:{}};
+  if(x&&typeof x==='object'){
+    if(MODES.includes(x.mode))d.mode=x.mode;
+    if(x.paper==='letter'||x.paper==='a4')d.paper=x.paper;
+    if(['low','cap','up'].includes(x.cs))d.cs=x.cs;
+    if(['s','m','l'].includes(x.lsz))d.lsz=x.lsz;
+    if(LANGS.includes(x.lang2))d.lang2=x.lang2;
+  }
+  for(const m of MODES)d.m[m]=cleanMode(m,x&&x.m&&x.m[m]);
+  return d;
+}
+let S=cleanState(null),PHOTOS={},LIB=null,READY=false,TARGET=null,UNDO=null,CAT=DEFCAT.s;
+const cur=()=>S.m[S.mode];
+const L2=()=>S.lang2&&S.lang2!==LANG?S.lang2:'';
+
+/* link: the current mode only, as base64url JSON (safe in every messenger) */
+function b64e(s){const b=new TextEncoder().encode(s);let bin='';for(let i=0;i<b.length;i+=8192)bin+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function b64d(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const bin=atob(s);return new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0)))}
+function hashNow(){
+  const md=cur(),d={...md,items:md.items.map(it=>Object.keys(it).length===1?it.r:it)};
+  return '#v1='+b64e(JSON.stringify({m:S.mode,p:S.paper,c:S.cs,z:S.lsz,b:S.lang2,d}));
+}
+function fromHash(){
+  const m=location.hash.match(/^#v1=([A-Za-z0-9_-]{4,})/);if(!m)return false;
+  let x;try{x=JSON.parse(b64d(m[1]))}catch(e){return false}
+  if(!x||!MODES.includes(x.m))return false;
+  S.mode=x.m;
+  if(x.p==='letter'||x.p==='a4')S.paper=x.p;
+  if(['low','cap','up'].includes(x.c))S.cs=x.c;
+  if(['s','m','l'].includes(x.z))S.lsz=x.z;
+  S.lang2=LANGS.includes(x.b)?x.b:'';
+  S.m[x.m]=cleanMode(x.m,x.d);
+  return true;
+}
+function load(){
+  let st=null;try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+  S=cleanState(st);
+  try{const p=JSON.parse(localStorage.getItem(PKEY)||'{}');if(p&&typeof p==='object')for(const k in p)if(/^[a-z0-9]{4,16}$/.test(k)&&/^data:image\/(jpeg|png|webp);base64,/.test(p[k]))PHOTOS[k]=p[k]}catch(e){}
+  fromHash();
+}
+let saveT=0;
+function persist(){
+  clearTimeout(saveT);
+  saveT=setTimeout(()=>{
+    try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+    const h=hashNow();
+    try{if(location.hash!==h)history.replaceState(null,'',h)}catch(e){}
+    $$('.langs a').forEach(a=>{a.href=a.href.split('#')[0]+h});
+  },250);
+}
+let photoWarned=false;
+function savePhotos(){
+  const used=new Set();
+  for(const m of MODES)for(const it of S.m[m].items)if(it.r.startsWith('p:'))used.add(it.r.slice(2));
+  const keep={};for(const k of used)if(PHOTOS[k])keep[k]=PHOTOS[k];
+  try{localStorage.setItem(PKEY,JSON.stringify(keep))}catch(e){if(!photoWarned){photoWarned=true;note(L.photoMem)}}
+}
+
+/* ---------- item info ---------- */
+const PURL={};
+function photoURL(id){
+  if(PURL[id])return PURL[id];
+  const d=PHOTOS[id];if(!d)return '';
+  try{const [h,b]=d.split(','),bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);PURL[id]=URL.createObjectURL(new Blob([u],{type:h.slice(5,h.indexOf(';'))}))}catch(e){PURL[id]=d}
+  return PURL[id];
+}
+const srcURL=(src,size)=>src.type==='a'?IMG(src.id,size):photoURL(src.id);
+function info(it){
+  const e=LIB&&LIB.byKey[it.r],l2=L2();
+  let src=null;
+  if(e)src={type:'a',id:e.id};
+  else if(/^a\d+$/.test(it.r))src={type:'a',id:+it.r.slice(1)};
+  else if(it.r.startsWith('p:')&&PHOTOS[it.r.slice(2)])src={type:'p',id:it.r.slice(2)};
+  const def=e?e[LANG]:'',def2=l2&&e?e[l2]:'';
+  return {src,e,def,def2,label:it.t!=null?it.t:def,label2:l2?(it.u!=null?it.u:def2):'',w:it.w||(e?defType(e):'n'),time:it.m||'',
+    missing:it.r.startsWith('p:')&&!PHOTOS[it.r.slice(2)]};
+}
+function caseT(s,lang){
+  if(!s)return '';
+  if(S.cs==='up')return s.toLocaleUpperCase(lang);
+  if(S.cs==='cap'){const i=s.search(/\p{L}/u);return i<0?s:s.slice(0,i)+s.charAt(i).toLocaleUpperCase(lang)+s.slice(i+1)}
+  return s;
+}
+
+/* ---------- text measuring ---------- */
+const FONT='Andika',UIF='Golos Text';
+const mc=document.createElement('canvas').getContext('2d');
+let CAP=.7;const WC=new Map();
+function measureInit(){WC.clear();mc.font=`700 100px "${FONT}"`;const m=mc.measureText('H');if(m.actualBoundingBoxAscent)CAP=m.actualBoundingBoxAscent/100}
+function tw(s,wt,fs,f){const k=wt+(f||FONT)+'|'+s;let w=WC.get(k);if(w==null){mc.font=`${wt} 100px "${f||FONT}"`;w=mc.measureText(s).width/100;WC.set(k,w)}return w*fs}
+function wrap(text,wt,fs,maxW,maxL){
+  const words=text.split(/\s+/).filter(Boolean);if(!words.length)return [];
+  for(const w of words)if(tw(w,wt,fs)>maxW)return null;
+  const lines=[];let cur='';
+  for(const w of words){const n=cur?cur+' '+w:w;if(tw(n,wt,fs)<=maxW)cur=n;else{lines.push(cur);cur=w}}
+  if(cur)lines.push(cur);
+  if(lines.length>maxL)return null;
+  if(lines.length===2&&words.length>2){ /* balance two lines */
+    let best=null;
+    for(let i=1;i<words.length;i++){const a=words.slice(0,i).join(' '),b=words.slice(i).join(' '),wa=tw(a,wt,fs),wb=tw(b,wt,fs);if(wa<=maxW&&wb<=maxW){const m=Math.max(wa,wb);if(!best||m<best.m)best={m,l:[a,b]}}}
+    if(best)return best.l;
+  }
+  return lines;
+}
+const LH1=1.14,LH2=1.18;
+const blockH=(na,s,nb,s2)=>na*s*LH1+(nb?nb*s2*LH2+s*.06:0);
+function fitLabel(t1,t2,fs,maxW,maxH,maxL){
+  let s=fs;
+  for(let i=0;i<16;i++,s*=.93){
+    const s2=s*.74,a=t1?wrap(t1,700,s,maxW,maxL):[];if(!a)continue;
+    const b=t2?wrap(t2,400,s2,maxW,Math.max(1,maxL-1)):[];if(!b)continue;
+    const h=blockH(a.length,s,b.length,s2);
+    if(h<=maxH)return {a,b,s,s2,h};
+  }
+  /* last resort: one line each, scaled to the width */
+  s=Math.min(fs,maxH/(t2?2.1:1.15));
+  if(t1)s=Math.min(s,s*maxW/tw(t1,700,s));
+  let s2=s*.74;if(t2)s2=Math.min(s2,s2*maxW/tw(t2,400,s2));
+  const a=t1?[t1]:[],b=t2?[t2]:[];
+  return {a,b,s,s2,h:blockH(a.length,s,b.length,s2)};
+}
+function labelOps(o,F,x,y,w,h,align){
+  let cy=y+(h-F.h)/2;const tx=align==='start'?x:x+w/2;
+  for(const s of F.a){o.push({k:'t',x:tx,y:cy+F.s*LH1/2+CAP*F.s/2,s,fs:F.s,wt:700,fill:C.ink,a:align});cy+=F.s*LH1}
+  if(F.b.length)cy+=F.s*.06;
+  for(const s of F.b){o.push({k:'t',x:tx,y:cy+F.s2*LH2/2+CAP*F.s2/2,s,fs:F.s2,wt:400,fill:C.ink2,a:align});cy+=F.s2*LH2}
+}
+
+/* ---------- sheet layout, in millimetres ---------- */
+const M=12,CRED=7;
+const C={ink:'#1d2522',ink2:'#46514c',line:'#39433f',soft:'#b3bbb7',cut:'#8b9490',muted:'#5d6762',band:'#f4efe1',foot:'#67706c'};
+const FZ={p:['#e3ad00','#fdf2c4'],a:['#3c8c43','#e0efdc'],d:['#2c6cbd','#dde8f6'],n:['#e0742a','#fce3cf'],s:['#d0519a','#f9dfec']};
+function rrc(x,y,w,h,tl,tr,br,bl){
+  const a=(r,ex,ey)=>r?`A${f2(r)} ${f2(r)} 0 0 1 ${f2(ex)} ${f2(ey)}`:'';
+  return `M${f2(x+tl)} ${f2(y)}H${f2(x+w-tr)}${a(tr,x+w,y+tr)}V${f2(y+h-br)}${a(br,x+w-br,y+h)}H${f2(x+bl)}${a(bl,x,y+h-bl)}V${f2(y+tl)}${a(tl,x+tl,y)}Z`;
+}
+const newPage=()=>({ops:[],names:[]});
+function titleFit(t1,t2,W,fs){
+  t1=caseT(t1,LANG);t2=caseT(t2,L2());
+  if(!t1&&!t2)return null;
+  const F=fitLabel(t1,t2,fs,W-2*M,fs*2.4,1);
+  return {F,h:F.h};
+}
+const titleOps=(p,T,W,y)=>{if(T)labelOps(p.ops,T.F,M,y,W-2*M,T.h,'middle')};
+function titleOf(m,md){
+  const l2=L2();
+  if(m==='s'){
+    if(md.title!=null)return [md.title,''];
+    const k=md.tpl&&SW[LANG].tpl[md.tpl]?md.tpl:null;
+    return k?[SW[LANG].tpl[k],l2?SW[l2].tpl[k]:'']:[SW[LANG].sched,l2?SW[l2].sched:''];
+  }
+  if(m==='c')return md.title!=null?[md.title,'']:[SW[LANG].choose,l2?SW[l2].choose:''];
+  if(m==='b')return [md.title||'',''];
+  return ['',''];
+}
+
+/* a card in a box: picture plus label below (or to the right, in a list) */
+function prepSlot(s){
+  const {x,y,w,h,inf}=s,l2=L2();
+  s.t1=caseT(inf.label,LANG);s.t2=l2?caseT(inf.label2,l2):'';
+  const pic=!!inf.src;
+  if(s.lay==='right'){
+    const pad=clamp(h*.1,1.5,4),side=h-2*pad;
+    s.pic=pic?{x:x+pad,y:y+pad,w:side,h:side}:null;
+    const lx=pic?x+pad+side+pad*1.9:x+pad*2.4;
+    s.lb={x:lx,y:y+pad*.4,w:x+w-pad*1.6-lx,h:h-pad*.8};s.align='start';s.maxL=2;
+    return;
+  }
+  const band=s.band||0,top=y+band,ih=h-band,pad=clamp(Math.min(w,ih)*.065,1.6,5);s.pad=pad;
+  if(!pic){s.pic=null;s.tonly=true;s.lb={x:x+pad,y:top+pad,w:w-2*pad,h:ih-2*pad};s.align='middle';s.maxL=4;s.fs*=1.3;return}
+  const labH=s.anyLabel?ih*(l2?.3:.215):0,labTop=y+h-pad*.7-labH;
+  const picTop=top+pad,ph=(labH?labTop-pad*.3:y+h-pad)-picTop,pw=w-2*pad,side=Math.max(4,Math.min(pw,ph));
+  s.pic={x:x+(w-side)/2,y:picTop+(ph-side)/2,w:side,h:side};
+  s.lb=labH?{x:x+pad*.7,y:labTop,w:w-pad*1.4,h:labH}:null;
+  s.align='middle';s.maxL=2;
+}
+function cardOps(p,s,F){
+  const {x,y,w,h}=s,o=p.ops,fz=s.fitz?FZ[s.inf.w]:null;
+  const r=s.r!=null?s.r:clamp(Math.min(w,h)*.07,2,4.5);
+  const bw=fz?clamp(Math.min(w,h)*.034,1.1,2.4):(s.sw||.45);
+  o.push({k:'r',x:x+bw/2,y:y+bw/2,w:w-bw,h:h-bw,r:Math.max(0,r-bw/2),fill:fz&&s.tonly?fz[1]:'#fff',stroke:fz?fz[0]:C.line,sw:bw});
+  const ri=Math.max(0,r-bw);
+  if(fz&&s.lb&&!s.tonly){const ty=s.lb.y-s.pad*.25,yb=y+h-bw;o.push({k:'path',d:rrc(x+bw,ty,w-2*bw,yb-ty,0,0,ri,ri),fill:fz[1]})}
+  if(s.band){
+    o.push({k:'path',d:rrc(x+bw,y+bw,w-2*bw,s.band-bw,ri,ri,0,0),fill:C.band});
+    o.push({k:'l',x1:x+bw,y1:y+s.band,x2:x+w-bw,y2:y+s.band,stroke:C.line,sw:bw*.8});
+    const HF=fitLabel(caseT(s.head[0],LANG),caseT(s.head[1],L2()),s.band*.46,w-2*s.pad-4,s.band-3,1);
+    labelOps(o,HF,x+s.pad,y+bw,w-2*s.pad,s.band-bw,'middle');
+  }
+  if(s.pic)o.push({k:'i',...s.pic,src:s.inf.src});
+  if(F)labelOps(o,F,s.lb.x,s.lb.y,s.lb.w,s.lb.h,s.align);
+  o.push({k:'hit',x,y,w,h,i:s.i});
+  p.names.push(s.t1||s.t2||L.noLabel);
+}
+function emptyOps(p,s){
+  const r=s.r!=null?s.r:clamp(Math.min(s.w,s.h)*.07,2,4.5);
+  p.ops.push({k:'r',x:s.x+.3,y:s.y+.3,w:s.w-.6,h:s.h-.6,r,fill:'none',stroke:C.soft,sw:.35,dash:[1.8,1.4]});
+  if(s.band){const HF=fitLabel(caseT(s.head[0],LANG),caseT(s.head[1],L2()),s.band*.46,s.w-8,s.band-3,1);labelOps(p.ops,HF,s.x,s.y,s.w,s.band,'middle')}
+  p.ops.push({k:'hit',x:s.x,y:s.y,w:s.w,h:s.h,i:-1});
+}
+function drawSlots(p,slots){
+  const real=slots.filter(s=>s.inf),l2=L2();
+  const any=real.some(s=>s.inf.label||(l2&&s.inf.label2));
+  real.forEach(s=>{s.anyLabel=any;prepSlot(s)});
+  const pics=real.filter(s=>!s.tonly&&s.lb&&(s.t1||s.t2));
+  let ratio=1;
+  if(pics.length)ratio=Math.max(.7,Math.min(...pics.map(s=>fitLabel(s.t1,s.t2,s.fs,s.lb.w,s.lb.h,s.maxL).s/s.fs)));
+  for(const s of slots){
+    if(!s.inf){emptyOps(p,s);continue}
+    const F=s.lb&&(s.t1||s.t2)?fitLabel(s.t1,s.t2,s.tonly?s.fs:s.fs*ratio,s.lb.w,s.lb.h,s.maxL):null;
+    cardOps(p,s,F);
+  }
+}
+
+/* schedule as a vertical list */
+function laySV(md,items,W,H){
+  const sz=LSZ[S.lsz],l2=L2(),[a,b]=titleOf('s',md),T=titleFit(a,b,W,9.5);
+  const timeW=md.times?(LANG==='fr'?24:20):0,gapX=md.times?3.5:0,doneW=md.done?20:0;
+  const x0=M+timeW+gapX,x1=W-M-(md.done?doneW+4:0);
+  const headH=md.done?(l2?9:6):0,yT=M+(T?T.h+4.5:0)+headH,yB=H-M-CRED+2,avail=yB-yT;
+  const gap=3.2,per=clamp(Math.floor((avail+gap)/(19+gap)),1,10);
+  const n=clamp(items.length,1,per),rowH=Math.min(42,(avail-gap*(n-1))/n);
+  const nP=Math.max(1,Math.ceil(items.length/per)),pages=[];
+  for(let pi=0;pi<nP;pi++){
+    const p=newPage(),chunk=items.slice(pi*per,(pi+1)*per);
+    titleOps(p,T,W,M);
+    if(md.done){const DF=fitLabel(caseT(SW[LANG].done,LANG),l2?caseT(SW[l2].done,l2):'',3.7,doneW+6,headH-.5,1);labelOps(p.ops,DF,W-M-doneW-3,yT-headH-1.2,doneW+6,headH,'middle')}
+    const slots=chunk.map((e,j)=>({x:x0,y:yT+j*(rowH+gap),w:x1-x0,h:rowH,inf:e.inf,i:e.i,lay:'right',fs:clamp(rowH*.3,4.5,11)*sz}));
+    if(!chunk.length)slots.push({x:x0,y:yT,w:x1-x0,h:rowH,inf:null,i:-1});
+    drawSlots(p,slots);
+    chunk.forEach((e,j)=>{
+      const yc=yT+j*(rowH+gap)+rowH/2;
+      if(md.times&&e.inf.time){let fs=clamp(rowH*.24,4,6.5)*sz;const w=tw(e.inf.time,700,fs);if(w>timeW+2)fs*=(timeW+2)/w;p.ops.push({k:'t',x:x0-gapX,y:yc+CAP*fs/2,s:e.inf.time,fs,wt:700,fill:C.ink,a:'end'})}
+      if(md.done){const bs=Math.min(rowH*.58,14);p.ops.push({k:'r',x:W-M-doneW/2-1-bs/2,y:yc-bs/2,w:bs,h:bs,r:2,fill:'#fff',stroke:C.ink,sw:.5})}
+    });
+    pages.push(p);
+  }
+  return pages;
+}
+/* schedule as a strip, left to right */
+function laySH(md,items,W,H){
+  const sz=LSZ[S.lsz],l2=L2(),[a,b]=titleOf('s',md),T=titleFit(a,b,W,9.5);
+  const yT=M+(T?T.h+5:0),yB=H-M-CRED+1,aw=W-2*M,avail=yB-yT;
+  const n=Math.max(1,items.length),maxPer=W>H?6:4,nRows=Math.ceil(n/maxPer),per=Math.ceil(n/nRows);
+  const gap=9,rgap=7,A=l2?1.28:1.2;
+  let cw=Math.min(68,(aw-gap*(per-1))/per);
+  const tFs=()=>clamp(cw*.13,3.8,6.5)*sz,timeH=()=>md.times?tFs()*1.9:0,boxS=()=>Math.min(cw*.3,13),doneH=()=>md.done?boxS()+4:0,blk=()=>timeH()+cw*A+doneH();
+  if(blk()>avail)cw*=avail/blk();
+  const rowsPP=Math.max(1,Math.floor((avail+rgap)/(blk()+rgap))),nP=Math.ceil(nRows/rowsPP),pages=[];
+  for(let pi=0;pi<nP;pi++){
+    const p=newPage();titleOps(p,T,W,M);
+    const r0=pi*rowsPP,rN=Math.min(rowsPP,nRows-r0),totalH=rN*blk()+(rN-1)*rgap;
+    let ry=yT+(nP===1?Math.max(0,(avail-totalH)/2.2):0);
+    const slots=[],extra=[];
+    for(let ri=0;ri<rN;ri++,ry+=blk()+rgap){
+      const row=items.slice((r0+ri)*per,(r0+ri+1)*per),k=Math.max(1,row.length),rowW=k*cw+(k-1)*gap,sx=(W-rowW)/2,cy=ry+timeH();
+      if(!row.length)slots.push({x:sx,y:cy,w:cw,h:cw*A,inf:null,i:-1});
+      row.forEach((e,j)=>{
+        const x=sx+j*(cw+gap);
+        slots.push({x,y:cy,w:cw,h:cw*A,inf:e.inf,i:e.i,lay:'below',fs:clamp(cw*.12,3.4,8)*sz});
+        if(md.times&&e.inf.time){let fs=tFs();const w=tw(e.inf.time,700,fs);if(w>cw)fs*=cw/w;extra.push({k:'t',x:x+cw/2,y:ry+tFs()*1.3,s:e.inf.time,fs,wt:700,fill:C.ink,a:'middle'})}
+        if(md.done){const bs=boxS();extra.push({k:'r',x:x+cw/2-bs/2,y:cy+cw*A+3.5,w:bs,h:bs,r:2,fill:'#fff',stroke:C.ink,sw:.5})}
+        if(j<row.length-1){const ax=x+cw+gap/2,ay=cy+cw*A*.42,s=gap*.2;extra.push({k:'path',d:`M${f2(ax-s*.6)} ${f2(ay-s)}L${f2(ax+s*.6)} ${f2(ay)}L${f2(ax-s*.6)} ${f2(ay+s)}`,stroke:C.muted,sw:.8,fill:'none',lc:1})}
+      });
+    }
+    drawSlots(p,slots);p.ops.push(...extra);pages.push(p);
+  }
+  return pages;
+}
+/* first / then */
+function layFT(md,items,W,H){
+  const sz=LSZ[S.lsz],l2=L2(),hk=md.head==='nn'?['now','next']:['first','then'];
+  const land=W>=H,y0=M+2,aw=W-2*M,ah=H-M-CRED+1-y0,gapA=land?26:20;
+  let cw,ch;
+  if(land){cw=Math.min((aw-gapA)/2,118);ch=Math.min(ah,cw*1.36)}else{ch=Math.min((ah-gapA)/2,124);cw=Math.min(aw,ch*1.15)}
+  const hb=clamp(Math.min(cw,ch)*.15,13,21)*(l2?1.4:1);
+  const pos=land?[0,1].map(i=>({x:(W-2*cw-gapA)/2+i*(cw+gapA),y:y0+(ah-ch)/2})):[0,1].map(i=>({x:(W-cw)/2,y:y0+(ah-2*ch-gapA)/2+i*(ch+gapA)}));
+  const p=newPage();
+  const slots=[0,1].map(i=>{const e=items[i];return {...pos[i],w:cw,h:ch,band:hb,head:[SW[LANG][hk[i]],l2?SW[l2][hk[i]]:''],inf:e?e.inf:null,i:e?e.i:-1,lay:'below',fs:clamp(cw*.1,5,12)*sz,sw:.7,r:5}});
+  drawSlots(p,slots);
+  const s=gapA*.22;let d;
+  if(land){const ax=pos[0].x+cw+gapA/2,ay=pos[0].y+hb+(ch-hb)*.45;d=`M${f2(ax-gapA*.3)} ${f2(ay)}H${f2(ax+gapA*.28)}M${f2(ax+gapA*.28-s)} ${f2(ay-s)}L${f2(ax+gapA*.28)} ${f2(ay)}L${f2(ax+gapA*.28-s)} ${f2(ay+s)}`}
+  else{const ax=W/2,ay=pos[0].y+ch+gapA/2;d=`M${f2(ax)} ${f2(ay-gapA*.3)}V${f2(ay+gapA*.28)}M${f2(ax-s)} ${f2(ay+gapA*.28-s)}L${f2(ax)} ${f2(ay+gapA*.28)}L${f2(ax+s)} ${f2(ay+gapA*.28-s)}`}
+  p.ops.push({k:'path',d,stroke:C.ink,sw:1.6,fill:'none',lc:1});
+  return [p];
+}
+/* choice board */
+function layC(md,items,W,H){
+  const sz=LSZ[S.lsz],l2=L2(),[a,b]=titleOf('c',md),T=titleFit(a,b,W,10);
+  const yT=M+(T?T.h+7:2),yB=H-M-CRED+1,aw=W-2*M,ah=yB-yT,g=7,A=l2?1.26:1.18;
+  const n=Math.max(2,items.length);let best=null;
+  for(let c=1;c<=n;c++){const r=Math.ceil(n/c),w=Math.min((aw-(c-1)*g)/c,((ah-(r-1)*g)/r)/A,92);if(!best||w>best.w+.01)best={c,r,w}}
+  const {c,r,w}=best,h=w*A,sy=yT+Math.max(0,(ah-(r*h+(r-1)*g))/2.4);
+  const p=newPage();titleOps(p,T,W,M);
+  const slots=[];
+  for(let i=0;i<n;i++){
+    const row=Math.floor(i/c),col=i%c,k=row===r-1?n-(r-1)*c:c,sx=(W-(k*w+(k-1)*g))/2,e=items[i];
+    slots.push({x:sx+col*(w+g),y:sy+row*(h+g),w,h,inf:e?e.inf:null,i:e?e.i:-1,lay:'below',fs:clamp(w*.11,4,10)*sz,sw:.6});
+  }
+  drawSlots(p,slots);
+  return [p];
+}
+/* communication board */
+function layB(md,items,W,H){
+  const sz=LSZ[S.lsz],T=md.title?titleFit(md.title,'',W,7.5):null,legH=md.fitz?6.5:0;
+  const yT=M+(T?T.h+3.5:0),yB=H-M-CRED+1-legH,aw=W-2*M,ah=yB-yT,g=2.4;
+  const cols=md.cols,rows=md.rows,per=cols*rows,cw=(aw-(cols-1)*g)/cols,ch=(ah-(rows-1)*g)/rows;
+  const nP=Math.max(1,Math.ceil(items.length/per)),pages=[],mn=Math.min(cw,ch);
+  for(let pi=0;pi<nP;pi++){
+    const p=newPage();titleOps(p,T,W,M);
+    const slots=[];
+    for(let j=0;j<per;j++){const e=items[pi*per+j],x=M+(j%cols)*(cw+g),y=yT+Math.floor(j/cols)*(ch+g);
+      slots.push({x,y,w:cw,h:ch,inf:e?e.inf:null,i:e?e.i:-1,lay:'below',fitz:md.fitz,fs:clamp(mn*.15,3.4,9)*sz,r:clamp(mn*.06,1.8,3.5)})}
+    drawSlots(p,slots);
+    if(md.fitz)legendOps(p,W,yB+legH-1.6);
+    pages.push(p);
+  }
+  return pages;
+}
+function legendOps(p,W,y){
+  const fs=2.9,sq=3,parts='padns'.split('').map(t=>({t,s:SW[LANG].ty[t],w:sq+1.4+tw(SW[LANG].ty[t],400,fs,UIF)}));
+  const total=parts.reduce((a,b)=>a+b.w,0)+(parts.length-1)*5;let x=(W-total)/2;
+  for(const q of parts){p.ops.push({k:'r',x:x+.4,y:y-sq+.2,w:sq-.8,h:sq-.8,r:.6,fill:FZ[q.t][1],stroke:FZ[q.t][0],sw:.8});p.ops.push({k:'t',x:x+sq+1.4,y,s:q.s,fs,wt:400,f:UIF,fill:C.muted,a:'start'});x+=q.w+5}
+}
+/* cards to cut out */
+function layK(md,items,W,H){
+  const sz=LSZ[S.lsz],S0={s:38.1,m:50.8,l:76.2}[md.size];
+  const aw=W-2*M,ah=H-2*M-CRED+3,cols=Math.max(1,Math.floor((aw+.01)/S0)),rows=Math.max(1,Math.floor((ah+.01)/S0)),per=cols*rows;
+  let list=items.slice();
+  if(md.fill&&list.length){const need=Math.ceil(list.length/per)*per;for(let j=0;list.length<need;j++)list.push(items[j%items.length])}
+  const nP=Math.max(1,Math.ceil(list.length/per)),gx=(W-cols*S0)/2,gy=M+Math.max(0,(ah-rows*S0)/2),pages=[],ins=2.2;
+  for(let pi=0;pi<nP;pi++){
+    const p=newPage(),chunk=list.slice(pi*per,(pi+1)*per),k=Math.max(1,chunk.length),ur=Math.ceil(k/cols),lastN=k-(ur-1)*cols;
+    const inRow=r=>r<0||r>=ur?0:(r===ur-1?lastN:cols);
+    const cut={stroke:C.cut,sw:.3,dash:[2.2,1.6]},ext=4;
+    for(let r=0;r<=ur;r++){const span=Math.max(inRow(r-1),inRow(r)),y=gy+r*S0;p.ops.push({k:'l',x1:gx-ext,y1:y,x2:gx+span*S0+ext,y2:y,...cut})}
+    for(let c=0;c<=cols;c++){const nr=c<=lastN?ur:ur-1;if(!nr)continue;const x=gx+c*S0;p.ops.push({k:'l',x1:x,y1:gy-ext,x2:x,y2:gy+nr*S0+ext,...cut})}
+    const slots=chunk.map((e,j)=>({x:gx+(j%cols)*S0+ins,y:gy+Math.floor(j/cols)*S0+ins,w:S0-2*ins,h:S0-2*ins,inf:e.inf,i:e.i,lay:'below',fitz:md.fitz,fs:clamp(S0*.12,3.2,8)*sz,sw:.4,r:2.6}));
+    if(!chunk.length)slots.push({x:gx+ins,y:gy+ins,w:S0-2*ins,h:S0-2*ins,inf:null,i:-1});
+    drawSlots(p,slots);pages.push(p);
+  }
+  return pages;
+}
+function footOps(p,W,H,i,n){
+  const pic=p.ops.some(o=>o.k==='i'&&o.src.type==='a');
+  const s=(pic?SW[LANG].credit+'  ·  ':'')+'almerico.org'+(n>1?`  ·  ${i+1} / ${n}`:'');
+  let fs=2.3;const w=tw(s,400,fs,UIF),mw=W-2*M;if(w>mw)fs*=mw/w;
+  p.ops.push({k:'t',x:W/2,y:H-6.2,s,fs,wt:400,f:UIF,fill:C.foot,a:'middle'});
+}
+function layout(){
+  const md=cur(),P=PAPER[S.paper],land=md.o==='l',W=land?P.h:P.w,H=land?P.w:P.h;
+  const items=md.items.map((it,i)=>({it,i,inf:info(it)}));
+  const fn={s:md.lay==='h'?laySH:laySV,f:layFT,c:layC,b:layB,k:layK}[S.mode];
+  const pages=fn(md,items,W,H);
+  pages.forEach((p,i)=>footOps(p,W,H,i,pages.length));
+  return {W,H,pages,missing:items.some(e=>e.inf.missing)};
+}
+
+/* ---------- renderers: SVG preview and canvas for the PDF ---------- */
+function svgOf(p,W,H,aria){
+  let s=`<svg class="sheet" viewBox="0 0 ${f2(W)} ${f2(H)}" role="img" aria-label="${esc(aria)}" xmlns="http://www.w3.org/2000/svg"><rect width="${f2(W)}" height="${f2(H)}" fill="#fff"/>`;
+  const paint=o=>`fill="${o.fill||'none'}"${o.stroke?` stroke="${o.stroke}" stroke-width="${f2(o.sw)}"`:''}${o.dash?` stroke-dasharray="${o.dash.join(' ')}"`:''}${o.lc?' stroke-linecap="round" stroke-linejoin="round"':''}`;
+  for(const o of p.ops){
+    if(o.k==='r')s+=`<rect x="${f2(o.x)}" y="${f2(o.y)}" width="${f2(o.w)}" height="${f2(o.h)}" rx="${f2(o.r||0)}" ${paint(o)}/>`;
+    else if(o.k==='path')s+=`<path d="${o.d}" ${paint(o)}/>`;
+    else if(o.k==='l')s+=`<line x1="${f2(o.x1)}" y1="${f2(o.y1)}" x2="${f2(o.x2)}" y2="${f2(o.y2)}" ${paint({...o,fill:null})}/>`;
+    else if(o.k==='i')s+=`<image href="${esc(srcURL(o.src,500))}" x="${f2(o.x)}" y="${f2(o.y)}" width="${f2(o.w)}" height="${f2(o.h)}" preserveAspectRatio="xMidYMid meet"/>`;
+    else if(o.k==='t')s+=`<text x="${f2(o.x)}" y="${f2(o.y)}" font-family="${o.f===UIF?"'Golos Text'":'Andika'},sans-serif" font-weight="${o.wt}" font-size="${+o.fs.toFixed(3)}" fill="${o.fill}"${o.a==='middle'?' text-anchor="middle"':o.a==='end'?' text-anchor="end"':''}>${esc(o.s)}</text>`;
+    else if(o.k==='hit')s+=`<rect class="vs-hit" data-ix="${o.i}" x="${f2(o.x)}" y="${f2(o.y)}" width="${f2(o.w)}" height="${f2(o.h)}" rx="2" fill="transparent"/>`;
+  }
+  return s+'</svg>';
+}
+const skey=src=>src.type+src.id;
+function drawPage(ctx,p,k,imgs){
+  const c=ctx.canvas;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  const stroke=o=>{if(!o.stroke)return;ctx.lineWidth=o.sw;ctx.strokeStyle=o.stroke;ctx.setLineDash(o.dash||[]);ctx.lineCap=o.lc?'round':'butt';ctx.lineJoin=o.lc?'round':'miter'};
+  for(const o of p.ops){
+    ctx.setTransform(k,0,0,k,0,0);
+    if(o.k==='r'||o.k==='path'){
+      const path=new Path2D(o.k==='r'?rrc(o.x,o.y,o.w,o.h,o.r||0,o.r||0,o.r||0,o.r||0):o.d);
+      if(o.fill&&o.fill!=='none'){ctx.fillStyle=o.fill;ctx.fill(path)}
+      if(o.stroke){stroke(o);ctx.stroke(path)}
+    }else if(o.k==='l'){stroke(o);ctx.beginPath();ctx.moveTo(o.x1,o.y1);ctx.lineTo(o.x2,o.y2);ctx.stroke()}
+    else if(o.k==='i'){
+      const im=imgs.get(skey(o.src));if(!im)continue;
+      const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,q=Math.min(o.w/iw,o.h/ih),dw=iw*q,dh=ih*q;
+      ctx.drawImage(im,o.x+(o.w-dw)/2,o.y+(o.h-dh)/2,dw,dh);
+    }else if(o.k==='t'){
+      ctx.setTransform(1,0,0,1,0,0);ctx.font=`${o.wt} ${o.fs*k}px "${o.f||FONT}"`;
+      ctx.textAlign=o.a==='middle'?'center':o.a==='end'?'right':'left';ctx.textBaseline='alphabetic';ctx.fillStyle=o.fill;ctx.fillText(o.s,o.x*k,o.y*k);
+    }
+  }
+}
+const ICACHE=new Map();
+function loadSrc(src){
+  const key=skey(src);if(ICACHE.has(key))return ICACHE.get(key);
+  const pr=(async()=>{
+    let url;
+    if(src.type==='a'){const r=await fetch(IMG(src.id,500),{mode:'cors',credentials:'omit'});if(!r.ok)throw new Error('img');url=URL.createObjectURL(await r.blob())}
+    else url=photoURL(src.id);
+    const im=new Image();im.decoding='async';im.src=url;await im.decode();return im;
+  })().catch(()=>{ICACHE.delete(key);return null});
+  ICACHE.set(key,pr);return pr;
+}
+
+/* ---------- preview ---------- */
+let LAST=null,RAF=0,PREV=[];
+function update(){persist();if(RAF)return;RAF=requestAnimationFrame(()=>{RAF=0;draw()})}
+function draw(){
+  if(!LIB||!READY)return;
+  const Lo=LAST=layout(),n=Lo.pages.length,box=$('#pages');
+  const html=Lo.pages.map((p,i)=>{
+    const aria=fmt(L.sheetAria,{n:i+1,m:n,x:[...new Set(p.names)].join(', ')});
+    return `<figure class="vs-page" style="--ar:${f2(Lo.W/Lo.H)}">${n>1?`<figcaption class="vs-pno">${esc(fmt(L.pageNo,{n:i+1,m:n}))}</figcaption>`:''}${svgOf(p,Lo.W,Lo.H,aria)}</figure>`;
+  });
+  if(html.length!==PREV.length||box.querySelector('#wait')){box.innerHTML=html.join('')}
+  else html.forEach((h,i)=>{if(h!==PREV[i]){const t=document.createElement('template');t.innerHTML=h;box.children[i].replaceWith(t.content.firstChild)}});
+  PREV=html;
+  box.classList.toggle('multi',n>1);
+  $('#count').textContent=`${pl(L.nSheets,n)} · ${PAPER[S.paper].n}`;
+  $('#vs-pagecss').textContent=`@page{size:${f2(Lo.W)}mm ${f2(Lo.H)}mm;margin:0}@media print{body.tool-visual .vs-page .sheet{width:${f2(Lo.W)}mm!important;height:${f2(Lo.H-.6)}mm!important}}`;
+  if(Lo.missing&&!$('#note').textContent)note(L.photoMissing);
+}
+
+/* ---------- status, notes, undo ---------- */
+function status(msg,ok){const s=$('#status');s.textContent=msg||'';s.classList.toggle('ok',!!ok)}
+const announce=msg=>{const l=$('#live');l.textContent='';setTimeout(()=>{l.textContent=msg},30)};
+function note(msg,undo){
+  const n=$('#note');n.textContent='';if(!msg)return;
+  const t=document.createElement('span');t.textContent=msg;n.appendChild(t);
+  if(undo){UNDO=undo;const b=document.createElement('button');b.type='button';b.className='link-btn';b.textContent=L.undo;b.onclick=doUndo;n.appendChild(b)}else UNDO=null;
+}
+function snapshot(all){return all?{all:JSON.stringify(S)}:{mode:S.mode,data:JSON.stringify(cur())}}
+function doUndo(){
+  if(!UNDO)return;
+  if(UNDO.all)S=cleanState(JSON.parse(UNDO.all));else S.m[UNDO.mode]=cleanMode(UNDO.mode,JSON.parse(UNDO.data));
+  UNDO=null;note('');TARGET=S.mode==='f'?0:null;syncForm();renderList();renderLib();update();announce(L.undone);
+  const first=$('#list input');if(first)first.focus();else $('#q').focus();
+}
+
+/* ---------- the card list ---------- */
+const ICON={
+  grip:'<svg viewBox="0 0 12 20" aria-hidden="true"><circle cx="3" cy="4" r="1.6"/><circle cx="9" cy="4" r="1.6"/><circle cx="3" cy="10" r="1.6"/><circle cx="9" cy="10" r="1.6"/><circle cx="3" cy="16" r="1.6"/><circle cx="9" cy="16" r="1.6"/></svg>',
+  up:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+  down:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
+  del:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  photo:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg>'
+};
+const nameOf=inf=>inf.label||inf.def||inf.label2||L.noLabel;
+function rowHTML(it,i,md,n){
+  const inf=info(it),nm=esc(nameOf(inf)),l2=L2();
+  const th=inf.src?`<img src="${esc(srcURL(inf.src,300))}" alt="" width="42" height="42">`:inf.missing?ICON.photo:'<span aria-hidden="true">Aa</span>';
+  const ex=[];
+  if(S.mode==='f'){const hk=md.head==='nn'?['now','next']:['first','then'];ex.push(`<span class="vs-tag">${esc(SW[LANG][hk[i]]||'')}</span>`)}
+  if(S.mode==='s'&&md.times)ex.push(`<input type="text" class="vs-time" data-f="m" value="${esc(it.m||'')}" placeholder="${esc(tfmt(480))}" maxlength="12" autocomplete="off" aria-label="${esc(fmt(L.timeAria,{n:i+1}))}">`);
+  if(l2)ex.push(`<input type="text" data-f="u" lang="${l2}" value="${esc(inf.label2)}" placeholder="${esc(inf.def2||LNAME[l2])}" maxlength="80" autocomplete="off" aria-label="${esc(fmt(L.label2Aria,{l:LNAME[l2],n:i+1}))}">`);
+  if((S.mode==='b'||S.mode==='k')&&md.fitz)ex.push(`<select data-f="w" aria-label="${esc(fmt(L.typeAria,{n:i+1}))}">${'padns'.split('').map(t=>`<option value="${t}"${inf.w===t?' selected':''}>${esc(L['ty_'+t])}</option>`).join('')}</select>`);
+  return `<li class="vs-row" data-ix="${i}"><span class="vs-grip" title="">${ICON.grip}</span>`
+    +`<button type="button" class="vs-thumb" data-act="pic" aria-pressed="${TARGET===i}" aria-label="${esc(fmt(L.changePic,{x:nameOf(inf)}))}">${th}</button>`
+    +`<input type="text" data-f="t" value="${esc(inf.label)}" placeholder="${esc(inf.def||L.textDef)}" maxlength="80" autocomplete="off" aria-label="${esc(fmt(L.labelAria,{n:i+1}))}">`
+    +`<span class="vs-acts"><button type="button" class="vs-ib" data-act="up" aria-label="${esc(fmt(L.up,{x:nameOf(inf)}))}"${i===0?' disabled':''}>${ICON.up}</button>`
+    +`<button type="button" class="vs-ib" data-act="down" aria-label="${esc(fmt(L.down,{x:nameOf(inf)}))}"${i===n-1?' disabled':''}>${ICON.down}</button>`
+    +`<button type="button" class="vs-ib del" data-act="del" aria-label="${esc(fmt(L.remove,{x:nameOf(inf)}))}">${ICON.del}</button></span>`
+    +(ex.length?`<div class="vs-extra">${ex.join('')}</div>`:'')+`</li>`;
+}
+function renderList(){
+  const md=cur(),n=md.items.length,list=$('#list');
+  list.innerHTML=md.items.map((it,i)=>rowHTML(it,i,md,n)).join('');
+  $('#empty').hidden=n>0;$('#clear').hidden=n===0;
+  $('#ncards').textContent=pl(L.nCards,n);
+  syncTarget();fetchSecond();
+}
+function focusRow(i,act){
+  const li=$(`#list li[data-ix="${i}"]`);if(!li)return;
+  let el=act?li.querySelector(`[data-act="${act}"]`):li.querySelector('input[data-f="t"]');
+  if(el&&el.disabled)el=li.querySelector(act==='up'?'[data-act="down"]':'[data-act="up"]');
+  if(el&&el.disabled)el=li.querySelector('input[data-f="t"]');
+  if(el)el.focus({preventScroll:!!act});
+}
+function move(from,to,act){
+  const md=cur();if(to<0||to>=md.items.length||from===to)return;
+  const [it]=md.items.splice(from,1);md.items.splice(to,0,it);
+  if(TARGET===from)TARGET=to;
+  renderList();update();focusRow(to,act);
+  announce(fmt(L.moved,{x:nameOf(info(it)),n:to+1,m:md.items.length}));
+}
+function removeAt(i){
+  const md=cur(),it=md.items[i];if(!it)return;
+  const snap=snapshot();md.items.splice(i,1);
+  if(S.mode==='f')TARGET=Math.min(TARGET??0,md.items.length);else if(TARGET!=null)TARGET=TARGET===i?null:TARGET>i?TARGET-1:TARGET;
+  renderList();update();
+  note(fmt(L.removed,{x:nameOf(info(it))}),snap);
+  const n=md.items.length;if(n)focusRow(Math.min(i,n-1),'del');else $('#q').focus();
+}
+$('#list').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const i=+b.closest('li').dataset.ix,a=b.dataset.act;
+  if(a==='up')move(i,i-1,'up');
+  else if(a==='down')move(i,i+1,'down');
+  else if(a==='del')removeAt(i);
+  else if(a==='pic'){
+    TARGET=S.mode==='f'?i:(TARGET===i?null:i);
+    renderList();
+    if(TARGET!=null){const lib=$('#lib');lib.scrollIntoView({block:'start',behavior:RM.matches?'auto':'smooth'});$('#q').focus({preventScroll:true})}
+    else focusRow(i,'pic');
+  }
+});
+$('#list').addEventListener('input',e=>{
+  const t=e.target,f=t.dataset.f;if(!f)return;
+  const i=+t.closest('li').dataset.ix,it=cur().items[i];if(!it)return;
+  const inf=info(it),v=t.value;
+  if(f==='t'){if(inf.e&&v===inf.def)delete it.t;else it.t=v;
+    const nm=nameOf(info(it)),li=t.closest('li');li.querySelector('[data-act="pic"]').setAttribute('aria-label',fmt(L.changePic,{x:nm}));
+    li.querySelector('[data-act="up"]').setAttribute('aria-label',fmt(L.up,{x:nm}));li.querySelector('[data-act="down"]').setAttribute('aria-label',fmt(L.down,{x:nm}));li.querySelector('[data-act="del"]').setAttribute('aria-label',fmt(L.remove,{x:nm}))}
+  else if(f==='u'){if(inf.e&&v===inf.def2)delete it.u;else it.u=v}
+  else if(f==='m'){if(v)it.m=v;else delete it.m}
+  update();
+});
+$('#list').addEventListener('change',e=>{
+  const t=e.target;if(t.dataset.f!=='w')return;
+  const it=cur().items[+t.closest('li').dataset.ix];if(!it)return;
+  const e0=LIB.byKey[it.r];if(e0&&defType(e0)===t.value)delete it.w;else it.w=t.value;
+  update();
+});
+/* drag to reorder (pointer only; the arrow buttons do the same from the keyboard) */
+let DRAG=null;
+$('#list').addEventListener('pointerdown',e=>{
+  const g=e.target.closest('.vs-grip');if(!g||e.button>0)return;
+  e.preventDefault();const li=g.closest('li');
+  DRAG={li,g,from:+li.dataset.ix,id:e.pointerId};try{g.setPointerCapture(e.pointerId)}catch(err){}li.classList.add('vs-drag');
+});
+$('#list').addEventListener('pointermove',e=>{
+  if(!DRAG||e.pointerId!==DRAG.id)return;
+  const list=$('#list'),y=e.clientY;
+  if(y<56)scrollBy(0,-14);else if(y>innerHeight-90)scrollBy(0,14);
+  for(const r of list.children){if(r===DRAG.li)continue;const b=r.getBoundingClientRect();
+    if(y>b.top&&y<b.bottom){const before=y<b.top+b.height/2;let moved=false;
+      if(before&&r.previousElementSibling!==DRAG.li){list.insertBefore(DRAG.li,r);moved=true}
+      else if(!before&&r.nextElementSibling!==DRAG.li){list.insertBefore(DRAG.li,r.nextSibling);moved=true}
+      if(moved)try{DRAG.g.setPointerCapture(DRAG.id)}catch(err){}
+      break}}
+});
+const endDrag=e=>{
+  if(!DRAG||e.pointerId!==DRAG.id)return;
+  const md=cur(),order=[...$('#list').children].map(li=>+li.dataset.ix),to=order.indexOf(DRAG.from),old=md.items.slice();
+  DRAG.li.classList.remove('vs-drag');DRAG=null;
+  if(order.every((v,i)=>v===i)){return}
+  md.items=order.map(i=>old[i]);if(TARGET!=null)TARGET=order.indexOf(TARGET);
+  renderList();update();announce(fmt(L.moved,{x:nameOf(info(md.items[to])),n:to+1,m:md.items.length}));
+};
+$('#list').addEventListener('pointerup',endDrag);$('#list').addEventListener('pointercancel',endDrag);
+
+/* ---------- target (replace a picture) ---------- */
+function syncTarget(){
+  const md=cur(),box=$('#target');
+  if(S.mode==='f'){box.hidden=true;const hk=md.head==='nn'?['now','next']:['first','then'];$('#ftt0').textContent=SW[LANG][hk[0]];$('#ftt1').textContent=SW[LANG][hk[1]];$$('input[name=ftt]').forEach(r=>{r.checked=+r.value===(TARGET??0)});return}
+  if(TARGET==null||!md.items[TARGET]){TARGET=null;box.hidden=true;return}
+  $('#target-t').textContent=fmt(L.target,{x:nameOf(info(md.items[TARGET]))});box.hidden=false;
+}
+$('#target-x').onclick=()=>{const i=TARGET;TARGET=null;renderList();if(i!=null)focusRow(i,'pic')};
+function pick(en,keepLabel){
+  const md=cur(),it={r:en.r};if(en.t!=null)it.t=en.t;
+  if(TARGET!=null){
+    const i=Math.min(TARGET,md.items.length),old=md.items[i];
+    if(old){if(old.m)it.m=old.m;if(keepLabel){const oi=info(old);it.t=oi.label;if(oi.label2)it.u=oi.label2;if(old.w)it.w=old.w}md.items[i]=it}
+    else if(md.items.length<MAX[S.mode])md.items.push(it);else return note(fmt(L.full,{n:MAX[S.mode]}));
+    const was=TARGET;TARGET=S.mode==='f'?(was===0?1:was):null;
+    renderList();update();announce(fmt(L.replaced,{x:nameOf(info(it))}));
+    if(S.mode!=='f')focusRow(Math.min(was,md.items.length-1),'pic');
+    return it;
+  }
+  if(md.items.length>=MAX[S.mode]){note(fmt(L.full,{n:MAX[S.mode]}));return}
+  md.items.push(it);renderList();update();announce(fmt(L.added,{x:nameOf(info(it)),n:md.items.length}));
+  return it;
+}
+
+/* ---------- picture library and search ---------- */
+function picBtn(e){
+  return `<button type="button" class="vs-pic" data-r="${esc(e.r)}"${e.t!=null?` data-t="${esc(e.t)}"`:''} aria-label="${esc(fmt(TARGET!=null||S.mode==='f'?L.putAria:L.addAria,{x:e.label}))}"><img src="${IMG(e.id,300)}" alt="" loading="lazy" width="64" height="64"><span>${esc(e.label)}</span></button>`;
+}
+const libEntry=x=>({r:x.key,id:x.id,label:x[LANG]});
+function renderCats(){
+  $('#cats').innerHTML=Object.keys(LIB.cats).map(c=>`<button type="button" class="chip" data-cat="${c}" aria-pressed="${!$('#q').value.trim()&&c===CAT}">${esc(LIB.cats[c][LANG])}</button>`).join('');
+}
+function renderLib(){
+  if(!LIB)return;
+  const q=$('#q').value.trim();renderCats();
+  if(q)return search(q);
+  $('#res').textContent='';
+  $('#grid').innerHTML=LIB.items.filter(x=>x.cat===CAT).map(x=>picBtn(libEntry(x))).join('');
+}
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;CAT=b.dataset.cat;$('#q').value='';renderLib()});
+$('#grid').addEventListener('click',e=>{const b=e.target.closest('.vs-pic');if(!b)return;pick({r:b.dataset.r,t:b.dataset.t})});
+let SQ=0,SAB=null,ST=0;
+$('#q').addEventListener('input',()=>{clearTimeout(ST);ST=setTimeout(renderLib,300)});
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(ST);renderLib()}});
+async function search(q){
+  const my=++SQ,nq=norm(q),l2=L2();
+  const local=LIB.items.filter(x=>[x[LANG],x.en,l2&&x[l2]].some(s=>s&&norm(s).includes(nq))).map(libEntry);
+  const grid=$('#grid'),res=$('#res');
+  grid.innerHTML=local.map(picBtn).join('');
+  if(nq.length<2){res.textContent=local.length?fmt(L.found,{n:local.length}):L.noRes;return}
+  res.textContent=L.searching;
+  if(SAB)SAB.abort();SAB=typeof AbortController==='function'?new AbortController():null;
+  const langs=LANG==='uk'?['ru','en']:[LANG];let api=[],failed=false;
+  await Promise.all(langs.map(async l=>{
+    try{const r=await fetch(API+l+'/search/'+encodeURIComponent(q),{signal:SAB&&SAB.signal,credentials:'omit'});
+      if(r.status===404)return;if(!r.ok)throw new Error('api');
+      const j=await r.json();if(Array.isArray(j))api.push(...j)}
+    catch(e){if(!e||e.name!=='AbortError')failed=true}
+  }));
+  if(my!==SQ)return;
+  const seen=new Set(local.map(x=>x.id)),more=[];
+  for(const p of api){
+    const id=+p._id;if(!id||seen.has(id))continue;seen.add(id);
+    const kws=Array.isArray(p.keywords)?p.keywords.map(k=>k&&k.keyword).filter(Boolean):[];
+    const kw=kws.find(k=>norm(k)===nq)||kws.find(k=>norm(k).includes(nq))||kws[0]||q;
+    const label=String(LANG==='uk'?q:kw).slice(0,80);
+    more.push({r:'a'+id,id,label,t:label});if(more.length>=36)break;
+  }
+  if(more.length)grid.insertAdjacentHTML('beforeend',`<p class="vs-gh">${esc(L.fromArasaac)}</p>`+more.map(picBtn).join(''));
+  const total=local.length+more.length;
+  res.textContent=total?fmt(L.found,{n:total})+(failed&&!more.length?' · '+L.offline:''):(failed?L.offline:L.noRes);
+}
+/* second-language label for pictures found through search */
+const TRIED=new Set();
+function fetchSecond(){
+  const l2=L2();if(!l2||l2==='uk')return;
+  cur().items.forEach(it=>{
+    if(!/^a\d+$/.test(it.r)||it.u!=null)return;const key=l2+it.r;if(TRIED.has(key))return;TRIED.add(key);
+    fetch(API+l2+'/'+it.r.slice(1),{credentials:'omit'}).then(r=>r.ok?r.json():null).then(j=>{
+      const kw=j&&Array.isArray(j.keywords)&&j.keywords[0]&&j.keywords[0].keyword;
+      if(kw&&it.u==null&&L2()===l2){it.u=String(kw).slice(0,80);const i=cur().items.indexOf(it);const inp=i>=0&&$(`#list li[data-ix="${i}"] input[data-f="u"]`);if(inp&&document.activeElement!==inp)inp.value=it.u;update()}
+    }).catch(()=>{});
+  });
+}
+
+/* ---------- own photos and text cards ---------- */
+$('#photoBtn').onclick=()=>$('#photo').click();
+$('#photo').onchange=async e=>{
+  const files=[...e.target.files].slice(0,12);e.target.value='';let last=null;
+  for(const f of files){
+    const url=await shrink(f);if(!url){note(L.photoErr);continue}
+    const id=Math.random().toString(36).slice(2,10).replace(/[^a-z0-9]/g,'')+'0000';PHOTOS[id.slice(0,10)]=url;
+    const it=pick({r:'p:'+id.slice(0,10),t:TARGET!=null?undefined:L.photoDef},true);if(it)last=it;
+  }
+  savePhotos();
+  if(last){const i=cur().items.indexOf(last),inp=$(`#list li[data-ix="${i}"] input[data-f="t"]`);if(inp){inp.focus();inp.select()}}
+};
+function shrink(file){
+  return new Promise(res=>{
+    if(!file||!/^image\//.test(file.type||'image/'))return res(null);
+    const u=URL.createObjectURL(file),im=new Image();
+    im.onload=()=>{try{const mx=900,q=Math.min(1,mx/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*q));c.height=Math.max(1,Math.round(im.naturalHeight*q));
+      const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.86))}catch(err){URL.revokeObjectURL(u);res(null)}};
+    im.onerror=()=>{URL.revokeObjectURL(u);res(null)};im.src=u;
+  });
+}
+$('#textBtn').onclick=()=>{
+  const it=pick({r:'',t:TARGET!=null?undefined:L.textDef},true);if(!it)return;
+  const i=cur().items.indexOf(it),inp=$(`#list li[data-ix="${i}"] input[data-f="t"]`);if(inp){inp.focus();inp.select()}
+};
+
+/* ---------- templates, clear, reset ---------- */
+$('.vs-tpls').addEventListener('click',e=>{
+  const b=e.target.closest('[data-tpl]');if(!b)return;
+  const k=b.dataset.tpl,md=cur(),snap=snapshot();
+  if(S.mode==='k'&&(k==='fromS'||k==='fromB')){const src=S.m[k==='fromS'?'s':'b'].items;md.items=src.slice(0,MAX.k).map(({m,...rest})=>({...rest}))}
+  else{md.items=tplItems(S.mode,k);if(S.mode==='b'){md.cols=TPL.b[k][0];md.rows=TPL.b[k][1]}}
+  md.tpl=k;if('title' in md)md.title=S.mode==='b'?'':null;
+  TARGET=S.mode==='f'?0:null;
+  syncForm();renderList();update();note(fmt(L.tplApplied,{x:b.textContent}),snap);
+});
+$('#clear').onclick=()=>{const snap=snapshot(),md=cur();md.items=[];if(S.mode==='s'&&md.title==null){md.tpl=null}TARGET=S.mode==='f'?0:null;renderList();update();note(L.cleared,snap);$('#q').focus()};
+$('#reset').onclick=()=>{const snap=snapshot(true);S=cleanState(null);TARGET=S.mode==='f'?0:null;CAT=DEFCAT[S.mode];$('#q').value='';syncForm();renderList();renderLib();update();note(L.resetDone,snap);
+  $('#list').scrollIntoView({block:'center',behavior:RM.matches?'auto':'smooth'})};
+
+/* ---------- form ---------- */
+function setRadio(name,v){$$(`input[name="${name}"]`).forEach(r=>{r.checked=r.value===String(v)})}
+function syncForm(){
+  const md=cur();
+  setRadio('mode',S.mode);setRadio('paper',S.paper);setRadio('cs',S.cs);setRadio('lsz',S.lsz);setRadio('o',md.o);
+  $$('[data-for]').forEach(el=>{el.hidden=!el.dataset.for.split(' ').includes(S.mode)});
+  if(S.mode==='s'){setRadio('lay',md.lay);$('#times').checked=md.times;$('#done').checked=md.done}
+  if(S.mode==='f')setRadio('head',md.head);
+  if(S.mode==='b'){setRadio('cols',md.cols);setRadio('rows',md.rows)}
+  if(S.mode==='k'){setRadio('size',md.size);$('#fill').checked=md.fill}
+  if('fitz' in md){$('#fitz').checked=md.fitz;$('#legend').hidden=!md.fitz}
+  if('title' in md&&document.activeElement!==$('#title')){const t=$('#title'),[a]=titleOf(S.mode,md);t.value=md.title!=null?md.title:(S.mode==='b'?'':a)}
+  const sel=$('#lang2'),l2=L2();
+  sel.innerHTML=`<option value="">${esc(L.lang2None)}</option>`+LANGS.filter(l=>l!==LANG).map(l=>`<option value="${l}" lang="${l}"${l===l2?' selected':''}>${LNAME[l]}</option>`).join('');
+  $$('.vs-tpls [data-tpl]').forEach(b=>b.setAttribute('aria-pressed',String(b.parentElement.dataset.for===S.mode&&b.dataset.tpl===md.tpl)));
+}
+function setMode(m){
+  S.mode=m;TARGET=m==='f'?0:null;
+  if(!$('#q').value.trim())CAT=DEFCAT[m];
+  note('');syncForm();renderList();renderLib();update();
+}
+$('#app').addEventListener('change',e=>{
+  const t=e.target,md=cur(),k=t.name||t.id;
+  switch(k){
+    case 'mode':return setMode(t.value);
+    case 'ftt':TARGET=+t.value;return;
+    case 'lay':md.lay=t.value;md.o=t.value==='h'?'l':'p';break;
+    case 'times':md.times=t.checked;renderList();break;
+    case 'done':md.done=t.checked;break;
+    case 'head':md.head=t.value;renderList();break;
+    case 'cols':md.cols=+t.value;break;
+    case 'rows':md.rows=+t.value;break;
+    case 'fitz':md.fitz=t.checked;renderList();break;
+    case 'size':md.size=t.value;break;
+    case 'fill':md.fill=t.checked;break;
+    case 'cs':S.cs=t.value;break;
+    case 'lsz':S.lsz=t.value;break;
+    case 'lang2':S.lang2=t.value;renderList();if($('#q').value.trim())renderLib();break;
+    case 'paper':S.paper=t.value;break;
+    case 'o':md.o=t.value;break;
+    default:return;
+  }
+  syncForm();update();
+});
+$('#title').addEventListener('input',e=>{cur().title=e.target.value;update()});
+$('#pages').addEventListener('click',e=>{
+  const h=e.target.closest('.vs-hit');if(!h)return;const i=+h.dataset.ix;
+  if(i<0){$('#q').focus();return}
+  const li=$(`#list li[data-ix="${i}"]`);if(!li)return;
+  li.scrollIntoView({block:'center',behavior:RM.matches?'auto':'smooth'});focusRow(i);
+});
+
+/* ---------- PDF, print, link ---------- */
+let JSP=null;
+const jspdf=()=>JSP||(JSP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.async=true;
+  s.onload=()=>window.jspdf?res(window.jspdf):rej(new Error('lib'));s.onerror=()=>{JSP=null;s.remove();rej(new Error('lib'))};document.head.appendChild(s)}));
+function fileName(){
+  const md=cur(),[a]=titleOf(S.mode,md);
+  const base=`${L['m_'+S.mode]} ${a||''}`.replace(/[^\p{L}\p{N} ._-]/gu,' ').replace(/\s+/g,' ').trim().slice(0,60)||'almerico';
+  return base+'.pdf';
+}
+$('#pdf').onclick=async()=>{
+  if(!LAST)return;const b=$('#pdf');b.disabled=true;status('');
+  try{
+    const {jsPDF}=await jspdf(),{W,H,pages}=LAST,k=200/25.4,orient=W>H?'landscape':'portrait';
+    const srcs=new Map();pages.forEach(p=>p.ops.forEach(o=>{if(o.k==='i')srcs.set(skey(o.src),o.src)}));
+    const imgs=new Map();let miss=0;
+    await Promise.all([...srcs].map(async([key,src])=>{const im=await loadSrc(src);if(im)imgs.set(key,im);else miss++}));
+    const doc=new jsPDF({unit:'mm',format:[W,H],orientation:orient,compress:true});
+    const cv=document.createElement('canvas');cv.width=Math.round(W*k);cv.height=Math.round(H*k);const ctx=cv.getContext('2d');
+    for(let i=0;i<pages.length;i++){
+      b.textContent=fmt(L.prep,{n:i+1,m:pages.length});await new Promise(r=>setTimeout(r,0));
+      drawPage(ctx,pages[i],k,imgs);
+      if(i)doc.addPage([W,H],orient);
+      const photo=pages[i].ops.some(o=>o.k==='i'&&o.src.type==='p');
+      doc.addImage(cv.toDataURL(photo?'image/jpeg':'image/png',.9),photo?'JPEG':'PNG',0,0,W,H,undefined,'FAST');
+    }
+    doc.setProperties({title:fileName().replace(/\.pdf$/,''),creator:'almerico.org'});
+    const blob=doc.output('blob'),a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download=fileName();document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+    if(miss)status(L.eImg);
+  }catch(e){status(e&&e.message==='lib'?L.eLib:L.eGen)}
+  finally{b.disabled=false;b.textContent=L.pdf}
+};
+$('#print').onclick=()=>window.print();
+$('#copy').onclick=async()=>{
+  const url=location.href.split('#')[0]+hashNow();let ok=false;
+  try{await navigator.clipboard.writeText(url);ok=true}catch(e){}
+  if(!ok){const ta=document.createElement('textarea');ta.value=url;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(e){}ta.remove()}
+  const ph=cur().items.some(it=>it.r.startsWith('p:'));
+  status(ok?(ph?L.copiedPh:L.copied):L.copyFail,ok);
+};
+window.addEventListener('hashchange',()=>{if(fromHash()){TARGET=S.mode==='f'?0:null;syncForm();renderList();renderLib();update()}});
+
+/* ---------- start ---------- */
+load();TARGET=S.mode==='f'?0:null;CAT=DEFCAT[S.mode];syncForm();persist();
+const fontsReady=()=>Promise.race([Promise.all([`700 40px "${FONT}"`,`400 40px "${FONT}"`,`400 40px "${UIF}"`].map(f=>document.fonts?document.fonts.load(f,'AaЯяЇїҐґÉé’'):0)).catch(()=>{}),new Promise(r=>setTimeout(r,3000))]);
+Promise.all([
+  fetch('/assets/visual/pictos.json').then(r=>{if(!r.ok)throw new Error('lib');return r.json()}),
+  fontsReady()
+]).then(([j])=>{
+  const byKey={};for(const x of j.items)byKey[x.key]=x;
+  LIB={cats:j.cats,items:j.items,byKey};READY=true;measureInit();
+  renderList();renderLib();draw();
+}).catch(()=>{$('#pages').innerHTML=`<p class="vs-wait">${esc(L.libFail)}</p>`});
+if(document.fonts)document.fonts.addEventListener('loadingdone',()=>{if(READY){measureInit();PREV=[];update()}});
+}</script>
