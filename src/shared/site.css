@@ -67,7 +67,7 @@ img{max-width:100%}
 
 /* form controls */
 .field{margin:0 0 16px;border:0;padding:0}
-.field>legend,.field>label,.label{display:block;font-weight:600;font-size:15px;margin:0 0 6px;padding:0}
+.field>legend,.field>label:not(.check),.label{display:block;font-weight:600;font-size:15px;margin:0 0 6px;padding:0}
 .hint{margin:6px 0 0;font-size:14px;color:var(--muted)}
 input[type=text],input[type=number],input[type=search],textarea,select{width:100%;font:16px/1.4 var(--font);color:var(--ink);background:#fff;border:1px solid var(--line-2);border-radius:8px;padding:10px 12px;min-height:44px}
 textarea{resize:vertical;min-height:96px}

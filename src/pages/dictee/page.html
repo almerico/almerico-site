@@ -131,8 +131,8 @@ body.tool-dictee .dx-input[readonly]{background-color:#fcfbf8}
 .dx-msg .ico{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%}
 .dx-msg .ico svg{width:20px;height:20px}
 .is-ok .ico{background:var(--green);color:#fff}
-.is-ok .ico path{stroke-dasharray:24;stroke-dashoffset:24;animation:dx-draw .35s .05s ease-out forwards}
-@keyframes dx-draw{to{stroke-dashoffset:0}}
+.is-ok .ico path{stroke-dasharray:24;animation:dx-draw .35s .05s ease-out both}
+@keyframes dx-draw{from{stroke-dashoffset:24}}
 .is-no .ico{background:#f6d9d2;color:var(--red-2)}
 .dx-word{margin:10px 0 0 46px;font:400 46px/1.25 var(--pf);overflow-wrap:anywhere}
 .is-ok .dx-word{color:var(--green-2)}
