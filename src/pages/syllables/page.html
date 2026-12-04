@@ -8,6 +8,7 @@ body.tool-syllables .sy-modes{border:0;margin:0 0 20px;padding:0;position:relati
 body.tool-syllables .sy-modes .seg{max-width:640px;box-shadow:0 10px 24px -16px rgba(0,0,0,.5);border-color:var(--line)}
 body.tool-syllables .sy-modes .seg span{font-size:16px;padding:10px 12px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;white-space:normal;line-height:1.2}
 body.tool-syllables .sy-modes .seg svg{width:22px;height:22px;flex:none}
+body.tool-syllables .seg span span{display:inline;padding:0;min-height:0;border-radius:0;background:none!important;white-space:normal}
 body.tool-syllables .sy-grid{display:flex;flex-direction:column;gap:18px}
 body.tool-syllables .sy-view{display:contents}
 body.tool-syllables .sy-tip{order:1}
@@ -17,7 +18,7 @@ body.tool-syllables .sy-bar{order:4}
 @media(min-width:900px){
   body.tool-syllables .sy-grid{display:grid;grid-template-columns:minmax(320px,370px) minmax(0,1fr);gap:28px;align-items:start}
   body.tool-syllables .sy-view{display:block;position:relative;min-width:0}
-  body.tool-syllables .sy-panel{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+  body.tool-syllables .sy-panel{order:0;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
   body.tool-syllables .sy-bar{position:sticky;top:0;z-index:4;background:var(--paper);padding:10px 0 12px}
 }
 /* panel */
@@ -1013,7 +1014,7 @@ const APS="'\u2019\u02bc`\u2018";
 const isL=c=>/\p{L}/u.test(c),isM=c=>/\p{M}/u.test(c);
 const cyrl=lang=>lang==='ru'||lang==='uk';
 function tokens(line,lang){
-  const out=[],re=/\S+/g;let m;
+  const out=[],re=/[^ \t\r\n\f\v\u2000-\u200b\u3000]+/g;let m;
   while((m=re.exec(line))){
     const t=m[0];let a=-1,b=-1;
     for(let i=0;i<t.length;i++)if(isL(t[i])||/[0-9]/.test(t[i])){if(a<0)a=i;b=i}
@@ -1099,7 +1100,7 @@ const upc=s=>s.split('').map(c=>{const u=c.toUpperCase();return u.length===1?u:c
 
 /* ---------- state: URL hash first, then localStorage (per page language), then defaults ---------- */
 let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
-const defaults=()=>({m:'text',tl:LANG,tx:null,pw:null,st:LANG==='fr'?'col':'arc',pal:'rb',sil:1,fs:2,tfs:3,ls:0,lh:1,up:0,tup:null,b:0,f:'a',
+const defaults=()=>({m:'text',tl:LANG,tx:null,pw:null,st:LANG==='fr'?'col':'arc',pal:'rb',sil:1,fs:1,tfs:2,ls:0,lh:1,up:0,tup:null,b:0,f:'a',
   pp:/^America\//.test(tz)?'letter':'a4',fx:{},tc:null,tv:null,tk:null,tf:'t',ts:1,tst:'arc',pa:'c'});
 const ALLOW={m:['text','table','pyr'],tl:LANGS,st:['arc','col','hyph','space'],pal:['rb','bo','bw'],f:['a','n'],pp:['letter','a4'],tk:[null,'cv','vc','cvc'],tst:['arc','col','none'],pa:['c','l']};
 const isInt=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
@@ -1182,7 +1183,7 @@ function buildPart(raw,lang,ctx,field,off){
 }
 /* text -> lines (null = blank line) -> tokens {seq:[{t:'x',s} | {t:'p',p}]} */
 function readText(text,field){
-  const out=[];let off=0,plural=false;
+  const out=[];let off=0,plural=false,glue='';
   for(const line of text.split('\n')){
     if(!line.trim()){out.push(null);off+=line.length+1;plural=false;continue}
     const toks=[];
@@ -1201,8 +1202,15 @@ function readText(text,field){
       }
       if(t.post)seq.push({t:'x',s:t.post});
       if(/[.!?;…]/.test(t.post+(t.core?'':t.pre)))plural=false;
+      // a lone closing mark (French “mot :”, “nuit !”) sticks to the word before it with a thin gap,
+      // a lone opening quote sticks to the next word; a dash stays a separate token
+      const lone=!t.core&&t.pre;
+      if(lone&&/^[:;!?»”)\]…,.]+$/.test(t.pre)&&toks.length){toks[toks.length-1].seq.push({t:'x',s:'\u00a0'+t.pre});continue}
+      if(lone&&/^[«“(\[]+$/.test(t.pre)){glue+=t.pre+'\u00a0';continue}
+      if(glue){seq.unshift({t:'x',s:glue});glue=''}
       toks.push({seq});
     }
+    if(glue){toks.push({seq:[{t:'x',s:glue.trim()}]});glue=''}
     out.push(toks);off+=line.length+1;
   }
   return out;
@@ -1330,7 +1338,7 @@ function layoutTable(){
   const fake=s=>({seq:[{t:'p',p:{letters:s,low:s,cuts:[],muteSet:new Set(),stress:new Set(),hasV:true,lang:tl}}]});
   let fs=PT[S.tfs]*MM,o=opts(fs,st,up);
   const flat=cells.flat().filter(Boolean);
-  const cellW=()=>Math.max(fs*1.6,...flat.map(s=>layToken(fake(s),o).w))+fs*.9;
+  const cellW=()=>Math.max(fs*1.3,...flat.map(s=>layToken(fake(s),o).w))+fs*.7;
   let cw=flat.length?cellW():fs;
   if(cw>avail){fs*=avail/cw;o=opts(fs,st,up);cw=cellW()}
   const per=Math.max(1,Math.floor(avail/cw)),nb=Math.max(1,Math.ceil(V.length/per)),chunk=Math.ceil(V.length/nb);
