@@ -99,7 +99,7 @@ function head(page, lang) {
   const fams = ['Golos+Text:wght@400..700', ...(page.fonts || [])];
   const fonts = `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>`
     + `<link href="https://fonts.googleapis.com/css2?${fams.map(f => 'family=' + f).join('&')}&display=swap" rel="stylesheet">`;
-  const og = existsSync(`static/assets/og/${page.id}-${lang}.png`) ? `/assets/og/${page.id}-${lang}.png` : existsSync(`static/assets/og/${page.id}.png`) ? `/assets/og/${page.id}.png` : '/assets/og/site.png';
+  const og = existsSync(`static/assets/og/${page.id}-${lang}.png`) ? `/assets/og/${page.id}-${lang}.png` : existsSync(`static/assets/og/${page.id}.png`) ? `/assets/og/${page.id}.png` : existsSync(`static/assets/og/site-${lang}.png`) ? `/assets/og/site-${lang}.png` : '/assets/og/site.png';
   const ld = page.kind === 'tool' ? `<script type="application/ld+json">${JSON.stringify({
     '@context': 'https://schema.org', '@type': 'WebApplication', name: page.title[lang], description: page.description[lang],
     url, inLanguage: lang, applicationCategory: 'EducationalApplication', operatingSystem: 'Any',
@@ -139,7 +139,8 @@ function footer(page, lang) {
     + (privacy ? `<a href="${urlOf(privacy, lang)}">${esc(privacy.nav?.[lang] || privacy.title[lang])}</a>` : '')
     + `<a href="https://github.com/almerico/almerico-site">${esc(f.source)}</a>`
     + credits
-    + `</div></footer>`;
+    + `</div></footer>`
+    + `<script>try{localStorage.setItem('almerico-lang','${lang}')}catch(e){}</script>`;
 }
 
 // ---------- write ----------

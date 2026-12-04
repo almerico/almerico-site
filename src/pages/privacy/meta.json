@@ -1,0 +1,18 @@
+{
+  "kind": "page",
+  "order": 90,
+  "slug": { "ru": "privacy", "uk": "privacy", "en": "privacy", "fr": "privacy" },
+  "nav": { "ru": "Приватность", "uk": "Конфіденційність", "en": "Privacy", "fr": "Confidentialité" },
+  "title": {
+    "ru": "Приватность · Альмерико",
+    "uk": "Конфіденційність · Альмеріко",
+    "en": "Privacy · Almerico",
+    "fr": "Confidentialité · Almerico"
+  },
+  "description": {
+    "ru": "Что происходит с данными на almerico.org: без аккаунтов, cookies, аналитики и рекламы. Какие внешние сервисы загружает страница.",
+    "uk": "Що відбувається з даними на almerico.org: без акаунтів, cookies, аналітики й реклами. Які зовнішні сервіси завантажує сторінка.",
+    "en": "What happens to your data on almerico.org: no accounts, cookies, analytics or ads. Which outside services the pages load.",
+    "fr": "Ce qui arrive à vos données sur almerico.org : pas de compte, de témoins, d’analytique ni de publicité. Les services externes utilisés."
+  }
+}

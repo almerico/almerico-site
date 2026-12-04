@@ -1,0 +1,184 @@
+<style>
+body.tool-home .home-hero{background:var(--green);color:var(--green-ink);overflow:hidden}
+body.tool-home .home-hero .wrap{display:grid;gap:28px;align-items:center;padding-top:28px;padding-bottom:40px}
+@media(min-width:900px){body.tool-home .home-hero .wrap{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);padding-top:44px;padding-bottom:56px}}
+body.tool-home .home-hero h1{margin:0 0 14px;font-weight:650;font-size:clamp(32px,4.6vw,52px);line-height:1.06;letter-spacing:-.02em;max-width:17ch}
+body.tool-home .home-hero p{margin:0 0 22px;color:var(--green-mute);font-size:18px;max-width:54ch}
+body.tool-home .home-hero .btn-primary{background:var(--green-ink);color:var(--ink)}
+body.tool-home .home-hero .btn-primary:hover{background:#fff;color:var(--ink)}
+body.tool-home .art{width:100%;max-width:560px;justify-self:center;height:auto;display:block}
+body.tool-home .tools{padding-block:40px 8px}
+body.tool-home .tool-cards{list-style:none;margin:0;padding:0;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
+body.tool-home .tool-cards a{display:grid;grid-template-columns:64px minmax(0,1fr);grid-template-rows:auto auto 1fr;column-gap:16px;height:100%;padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);color:var(--ink);text-decoration:none;transition:border-color .15s,box-shadow .15s}
+body.tool-home .tool-cards a:hover{border-color:var(--green);box-shadow:0 10px 24px -18px rgba(0,0,0,.5)}
+body.tool-home .tool-cards img{grid-row:1/4;width:64px;height:64px}
+body.tool-home .tc-name{font-size:14px;font-weight:600;color:var(--green)}
+body.tool-home .tc-title{font-size:18px;font-weight:650;line-height:1.25;margin:2px 0 6px}
+body.tool-home .tc-text{font-size:15px;color:var(--muted)}
+body.tool-home .how{padding-block:40px 8px}
+body.tool-home .steps{list-style:none;margin:0;padding:0;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));counter-reset:s}
+body.tool-home .steps li{counter-increment:s;padding:18px 20px;background:var(--cream);border-radius:var(--radius)}
+body.tool-home .steps li::before{content:counter(s);display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--green);color:var(--green-ink);font-weight:650;font-size:15px;margin-bottom:10px}
+body.tool-home .steps b{display:block;font-size:17px;margin-bottom:4px}
+body.tool-home .steps span{color:var(--muted);font-size:15px}
+body.tool-home .who{display:grid;gap:16px 40px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+body.tool-home .who b{display:block;font-size:17px;margin-bottom:4px}
+body.tool-home .who p{margin:0;color:var(--muted);font-size:15px}
+body.tool-home .priv{margin-top:40px;padding:22px 24px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);display:grid;gap:6px}
+body.tool-home .priv b{font-size:18px}
+body.tool-home .priv p{margin:0;color:var(--muted);max-width:70ch}
+@media(prefers-reduced-motion:no-preference){body.tool-home .art .float{animation:fl 6s ease-in-out infinite}@keyframes fl{50%{transform:translateY(-6px)}}}
+</style>
+
+<section class="home-hero"><div class="wrap">
+  <div>
+    <h1 data-i="h1">Листы и карточки для печати, которые вы делаете сами</h1>
+    <p data-i="lede">Прописи с именем ребёнка, визуальные расписания, чтение по слогам и диктанты.</p>
+    <a class="btn btn-primary" href="#tools" data-i="cta">Выбрать инструмент</a>
+  </div>
+  <svg class="art" viewBox="0 0 560 400" role="img" data-i-attr="aria-label:artLabel">
+    <defs>
+      <filter id="sh" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="10" stdDeviation="10" flood-color="#0b241b" flood-opacity=".35"/></filter>
+    </defs>
+    <!-- tracing sheet -->
+    <g transform="rotate(-6 170 210)" filter="url(#sh)">
+      <rect x="40" y="40" width="250" height="330" rx="4" fill="#fff"/>
+      <g stroke="#b7c8e4" stroke-width="1.5"><line x1="62" y1="104" x2="268" y2="104"/><line x1="62" y1="184" x2="268" y2="184"/><line x1="62" y1="264" x2="268" y2="264"/></g>
+      <g stroke="#e0675c" stroke-width="2"><line x1="62" y1="140" x2="268" y2="140"/><line x1="62" y1="220" x2="268" y2="220"/><line x1="62" y1="300" x2="268" y2="300"/></g>
+      <path d="M70 136c10-30 24-42 32-42s4 22-4 30 20-26 28-26-4 26 4 26 12-8 16-12c6-6 10-14 18-14s2 18 8 18 10-10 14-14" fill="none" stroke="#1d2522" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M70 216c10-30 24-42 32-42s4 22-4 30 20-26 28-26-4 26 4 26 12-8 16-12c6-6 10-14 18-14s2 18 8 18 10-10 14-14" fill="none" stroke="#a9afb4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6"/>
+      <path d="M70 296c10-30 24-42 32-42s4 22-4 30 20-26 28-26-4 26 4 26" fill="none" stroke="#a9afb4" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6"/>
+      <rect x="60" y="56" width="90" height="6" rx="3" fill="#dde3e0"/>
+    </g>
+    <!-- picture schedule strip -->
+    <g class="float" filter="url(#sh)">
+      <rect x="320" y="26" width="200" height="250" rx="12" fill="#f5f1e4"/>
+      <g>
+        <rect x="338" y="44" width="164" height="62" rx="8" fill="#fff"/>
+        <circle cx="370" cy="75" r="20" fill="#ffd66b"/><rect x="360" y="70" width="20" height="18" rx="4" fill="#2b6a54"/>
+        <rect x="402" y="66" width="70" height="8" rx="4" fill="#1d2522"/><rect x="402" y="80" width="46" height="7" rx="3.5" fill="#c3cbc7"/>
+        <rect x="478" y="64" width="18" height="18" rx="4" fill="none" stroke="#2b6a54" stroke-width="2.5"/><path d="M482 73l4 4 7-8" fill="none" stroke="#2b6a54" stroke-width="2.5" stroke-linecap="round"/>
+      </g>
+      <g>
+        <rect x="338" y="116" width="164" height="62" rx="8" fill="#fff"/>
+        <rect x="352" y="130" width="36" height="34" rx="6" fill="#7fb3d5"/><rect x="360" y="122" width="20" height="10" rx="3" fill="#7fb3d5"/>
+        <rect x="402" y="138" width="80" height="8" rx="4" fill="#1d2522"/><rect x="402" y="152" width="40" height="7" rx="3.5" fill="#c3cbc7"/>
+        <rect x="478" y="136" width="18" height="18" rx="4" fill="none" stroke="#2b6a54" stroke-width="2.5"/>
+      </g>
+      <g>
+        <rect x="338" y="188" width="164" height="62" rx="8" fill="#fff"/>
+        <path d="M352 236l18-30 18 30z" fill="#9cc98f"/><circle cx="384" cy="206" r="8" fill="#ffd66b"/>
+        <rect x="402" y="210" width="64" height="8" rx="4" fill="#1d2522"/><rect x="402" y="224" width="52" height="7" rx="3.5" fill="#c3cbc7"/>
+        <rect x="478" y="208" width="18" height="18" rx="4" fill="none" stroke="#2b6a54" stroke-width="2.5"/>
+      </g>
+    </g>
+    <!-- syllables card -->
+    <g transform="rotate(4 400 335)" filter="url(#sh)">
+      <rect x="280" y="296" width="250" height="84" rx="8" fill="#fff"/>
+      <g fill="#1d2522"><rect x="304" y="318" width="44" height="22" rx="4"/><rect x="360" y="318" width="44" height="22" rx="4" fill="#cf3a2f"/><rect x="416" y="318" width="44" height="22" rx="4"/><rect x="472" y="318" width="30" height="22" rx="4" fill="#cf3a2f"/></g>
+      <g fill="none" stroke="#2b6a54" stroke-width="3" stroke-linecap="round"><path d="M304 352q22 14 44 0"/><path d="M360 352q22 14 44 0"/><path d="M416 352q22 14 44 0"/><path d="M472 352q15 12 30 0"/></g>
+    </g>
+  </svg>
+</div></section>
+
+<section class="tools" id="tools"><div class="wrap">
+  <h2 class="section-title" data-i="toolsTitle">Инструменты</h2>
+  <!--TOOL-CARDS-->
+</div></section>
+
+<section class="how"><div class="wrap">
+  <h2 class="section-title" data-i="howTitle">Как это работает</h2>
+  <ol class="steps">
+    <li><b data-i="how1t">Впишите своё</b><span data-i="how1">Имя, слова на неделю, распорядок дня.</span></li>
+    <li><b data-i="how2t">Настройте</b><span data-i="how2">Язык, шрифт, размер, Letter или A4.</span></li>
+    <li><b data-i="how3t">Распечатайте или отправьте ссылку</b><span data-i="how3">Скачайте PDF или поделитесь ссылкой.</span></li>
+  </ol>
+
+  <h2 class="section-title" style="margin-top:40px" data-i="whoTitle">Для кого</h2>
+  <div class="who">
+    <div><b data-i="who1t">Родители</b><p data-i="who1">…</p></div>
+    <div><b data-i="who2t">Учителя</b><p data-i="who2">…</p></div>
+    <div><b data-i="who3t">Терапевты и воспитатели</b><p data-i="who3">…</p></div>
+  </div>
+
+  <div class="priv">
+    <b data-i="privTitle">Без регистрации и слежки</b>
+    <p data-i="priv">…</p>
+    <p><a href="/ru/privacy/" data-i-attr="href:privHref" data-i="privLink">Подробнее о приватности</a></p>
+  </div>
+</div></section>
+
+<script type="application/json" id="i18n">{
+"ru":{
+ "h1":"Листы и карточки для печати, которые вы делаете сами",
+ "lede":"Прописи с именем ребёнка, визуальные расписания, чтение по слогам и диктанты. Бесплатно, без регистрации, на русском, украинском, английском и французском.",
+ "cta":"Выбрать инструмент",
+ "artLabel":"Лист прописей, картинное расписание и слова, разделённые на слоги",
+ "toolsTitle":"Инструменты",
+ "howTitle":"Как это работает",
+ "how1t":"Впишите своё","how1":"Имя ребёнка, слова на неделю, распорядок дня. Лист меняется сразу.",
+ "how2t":"Настройте","how2":"Язык, шрифт, линовку и размер. Бумага Letter или A4.",
+ "how3t":"Распечатайте или отправьте ссылку","how3":"Скачайте PDF или поделитесь ссылкой: по ней откроется тот же самый лист.",
+ "whoTitle":"Для кого",
+ "who1t":"Родители","who1":"Готовить ребёнка к школе, к врачу или к новому дню спокойно и понятно.",
+ "who2t":"Учителя","who2":"Листы на весь класс и списки слов для домашней практики одной ссылкой.",
+ "who3t":"Терапевты и воспитатели","who3":"Визуальные опоры и коммуникационные доски на нескольких языках сразу.",
+ "privTitle":"Без регистрации и слежки",
+ "priv":"Всё, что вы вписываете, остаётся в вашем браузере. Здесь нет аккаунтов, рекламы и счётчиков посещений.",
+ "privLink":"Подробнее о приватности","privHref":"/ru/privacy/"
+},
+"uk":{
+ "h1":"Аркуші й картки для друку, які ви робите самі",
+ "lede":"Прописи з іменем дитини, візуальні розклади, читання по складах і диктанти. Безкоштовно, без реєстрації, українською, російською, англійською та французькою.",
+ "cta":"Обрати інструмент",
+ "artLabel":"Аркуш прописів, розклад у картинках і слова, поділені на склади",
+ "toolsTitle":"Інструменти",
+ "howTitle":"Як це працює",
+ "how1t":"Впишіть своє","how1":"Ім’я дитини, слова на тиждень, розпорядок дня. Аркуш змінюється одразу.",
+ "how2t":"Налаштуйте","how2":"Мову, шрифт, лініювання й розмір. Папір Letter або A4.",
+ "how3t":"Надрукуйте або надішліть посилання","how3":"Завантажте PDF або поділіться посиланням: за ним відкриється той самий аркуш.",
+ "whoTitle":"Для кого",
+ "who1t":"Батьки","who1":"Готувати дитину до школи, до лікаря чи до нового дня спокійно й зрозуміло.",
+ "who2t":"Учителі","who2":"Аркуші на весь клас і списки слів для домашньої практики одним посиланням.",
+ "who3t":"Терапевти й вихователі","who3":"Візуальні опори й комунікаційні дошки кількома мовами одразу.",
+ "privTitle":"Без реєстрації та стеження",
+ "priv":"Усе, що ви вписуєте, залишається у вашому браузері. Тут немає акаунтів, реклами й лічильників відвідувань.",
+ "privLink":"Докладніше про конфіденційність","privHref":"/uk/privacy/"
+},
+"en":{
+ "h1":"Printable sheets and cards you make yourself",
+ "lede":"Name tracing, visual schedules, syllable reading sheets and spelling practice. Free, no sign-up, in English, French, Ukrainian and Russian.",
+ "cta":"Choose a tool",
+ "artLabel":"A tracing sheet, a picture schedule and words split into syllables",
+ "toolsTitle":"Tools",
+ "howTitle":"How it works",
+ "how1t":"Type your own","how1":"Your child’s name, this week’s words, the daily routine. The sheet updates as you type.",
+ "how2t":"Adjust it","how2":"Language, font, lines and size. Letter or A4 paper.",
+ "how3t":"Print it or send a link","how3":"Download a PDF or share a link that opens the exact same sheet.",
+ "whoTitle":"Who it’s for",
+ "who1t":"Parents","who1":"Help your child get ready for school, the doctor or a new day, calmly and clearly.",
+ "who2t":"Teachers","who2":"Sheets for the whole class and word lists for home practice, shared with one link.",
+ "who3t":"Therapists and educators","who3":"Visual supports and communication boards in several languages at once.",
+ "privTitle":"No sign-up, no tracking",
+ "priv":"Whatever you type stays in your browser. There are no accounts, no ads and no visitor tracking here.",
+ "privLink":"More about privacy","privHref":"/en/privacy/"
+},
+"fr":{
+ "h1":"Des fiches et des cartes à imprimer, faites par vous",
+ "lede":"Écriture du prénom, horaires visuels, lecture syllabique et dictée. Gratuit, sans inscription, en français, en anglais, en ukrainien et en russe.",
+ "cta":"Choisir un outil",
+ "artLabel":"Une fiche d’écriture, un horaire en images et des mots découpés en syllabes",
+ "toolsTitle":"Outils",
+ "howTitle":"Comment ça marche",
+ "how1t":"Écrivez le vôtre","how1":"Le prénom de l’enfant, les mots de la semaine, la routine du jour. La fiche change aussitôt.",
+ "how2t":"Ajustez","how2":"Langue, police, lignage et taille. Papier Lettre ou A4.",
+ "how3t":"Imprimez ou envoyez un lien","how3":"Téléchargez un PDF ou partagez un lien qui ouvre exactement la même fiche.",
+ "whoTitle":"Pour qui",
+ "who1t":"Parents","who1":"Préparer l’enfant à l’école, au médecin ou à une nouvelle journée, calmement et clairement.",
+ "who2t":"Enseignants","who2":"Des fiches pour toute la classe et des listes de mots pour la maison, en un seul lien.",
+ "who3t":"Thérapeutes et éducateurs","who3":"Des aides visuelles et des tableaux de communication en plusieurs langues à la fois.",
+ "privTitle":"Sans inscription ni pistage",
+ "priv":"Ce que vous écrivez reste dans votre navigateur. Il n’y a ni compte, ni publicité, ni mesure d’audience.",
+ "privLink":"En savoir plus sur la confidentialité","privHref":"/fr/privacy/"
+}
+}</script>
