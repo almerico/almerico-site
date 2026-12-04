@@ -97,9 +97,10 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px soli
 
 /* action bar: sticky at the bottom on phones */
 .bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
-.bar .count{flex:1;color:var(--muted);font-size:15px;white-space:nowrap}
+.bar .count{flex:1 0 auto;color:var(--muted);font-size:15px;white-space:nowrap}
 .status{width:100%;margin:0;font-size:14px;color:var(--red-2)}
 .status:empty{display:none}
+.status.ok{color:var(--green)}
 @media(max-width:899px){.bar.sticky{position:sticky;bottom:0;z-index:5;background:var(--paper);margin:0 calc(-1*var(--gut));padding:10px var(--gut) calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 18px -14px rgba(0,0,0,.45)}}
 
 /* printable sheet preview */

@@ -21,6 +21,7 @@ body.tool-visual .vs-mode input:focus-visible+span{outline:2px solid var(--red);
 /* preview column */
 body.tool-visual .vs-side{grid-area:side;position:sticky;top:12px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
 body.tool-visual .vs-bar{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px}
+body.tool-visual .vs-bar .count{flex:1 0 auto}
 body.tool-visual .vs-bar .btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 body.tool-visual .status.ok{color:var(--green-2)}
 body.tool-visual .vs-preview{flex:1 1 auto;overflow:auto;background:var(--cream);border:1px solid var(--line);border-radius:var(--radius);padding:22px;display:flex;flex-direction:column;align-items:center;gap:22px;min-height:320px;overscroll-behavior:contain}
@@ -60,7 +61,8 @@ body.tool-visual .vs-ib.del:hover{color:var(--red-2)}
 body.tool-visual .vs-extra{grid-column:3/5;display:flex;flex-wrap:wrap;gap:6px 8px;align-items:center}
 body.tool-visual .vs-extra input,body.tool-visual .vs-extra select{min-height:40px;padding:7px 10px;font-size:15px;width:auto;flex:1 1 120px}
 body.tool-visual .vs-extra .vs-time{flex:0 0 6.6em}
-body.tool-visual .vs-tag{font-size:13.5px;font-weight:650;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;flex:0 0 100%}
+body.tool-visual .vs-lw{display:grid;gap:2px}
+body.tool-visual .vs-tag{font-size:13.5px;font-weight:650;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
 body.tool-visual .vs-empty{margin:12px 0 4px;color:var(--muted);font-size:15px}
 body.tool-visual .vs-note{margin:10px 0 0;font-size:15px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
 body.tool-visual .vs-note:empty{display:none}
@@ -166,7 +168,7 @@ body.tool-visual .vs-set hr{border:0;border-top:1px solid var(--line);margin:4px
       <span class="count" id="count"></span>
       <p class="status" id="status" role="status" aria-live="polite"></p>
     </div>
-    <div class="vs-preview" id="pages"><p class="vs-wait" id="wait" data-i="loading">…</p></div>
+    <div class="vs-preview" id="pages" role="region" data-i-attr="aria-label:previewAria"><p class="vs-wait" id="wait" data-i="loading">…</p></div>
   </div>
 
   <div class="vs-ctrl">
@@ -336,6 +338,8 @@ body.tool-visual .vs-set hr{border:0;border-top:1px solid var(--line);margin:4px
 <script type="application/json" id="i18n">
 {
 "ru":{
+"fromLink":"Открыт лист по ссылке. Если здесь был ваш лист, его можно вернуть.",
+"previewAria":"Предпросмотр листа",
 "h1":"Визуальное расписание и карточки из картинок",
 "lede":"Расписание дня, доска «сначала – потом», доски выбора и общения, карточки на липучки. Для дома, школы и больницы. Бесплатно и без регистрации.",
 "modesLegend":"Что делаем",
@@ -386,6 +390,8 @@ body.tool-visual .vs-set hr{border:0;border-top:1px solid var(--line);margin:4px
 "helpB":"<h3>Печать, ламинирование, липучки</h3><ul><li>Печатайте в масштабе 100% («Фактический размер»), а не «По размеру страницы», чтобы карточки совпали с указанными размерами.</li><li>Плотная бумага или ламинирование продлят жизнь карточкам. Вырезая заламинированный лист, оставляйте пару миллиметров плёнки вокруг карточки, чтобы края не расслаивались.</li><li>Мягкую часть липучки клейте на доску, а жёсткую на обратную сторону карточек: доска останется приятной на ощупь, а карточки будут держаться где угодно.</li><li>В больнице ламинированную доску можно протирать; какие средства можно использовать, уточните у персонала отделения.</li></ul><h3>Вопросы</h3><details><summary>Это бесплатно?</summary><p>Да, без регистрации и рекламы. Пиктограммы нарисовал Серхио Палао для ARASAAC, лицензия CC BY-NC-SA: их можно печатать и раздавать не для продажи, сохраняя строку об авторстве внизу листа.</p></details><details><summary>Мои фото куда-то загружаются?</summary><p>Нет. Фото остаётся в этом браузере на этом устройстве и никуда не отправляется. В ссылку оно тоже не попадает: тот, кому вы её пошлёте, увидит на этом месте только подпись.</p></details><details><summary>Это карточки ПЕКС?</summary><p>PECS (ПЕКС) — отдельная методика со своим обучением и правилами. Карточки отсюда подходят для разных способов работы с картинками, в том числе для досок на липучках. Как именно их использовать, спросите у специалиста, который занимается с ребёнком. Сайт не связан с авторами PECS.</p></details><details><summary>Что значат цвета на доске общения?</summary><p>Это необязательная разметка по типу слова, основанная на ключе Фицджеральда, который часто используют в альтернативной коммуникации: люди — жёлтый, действия — зелёный, описания — синий, предметы — оранжевый, слова общения — розовый. Тип любой карточки можно поменять, а цвета можно выключить.</p></details><details><summary>Не нахожу нужное слово</summary><p>Попробуйте слово попроще или более общее. Если подходящей картинки нет, добавьте своё фото или карточку только с текстом.</p></details>"
 },
 "uk":{
+"fromLink":"Відкрито аркуш за посиланням. Якщо тут був ваш аркуш, його можна повернути.",
+"previewAria":"Попередній перегляд аркуша",
 "h1":"Візуальний розклад і картки з картинками",
 "lede":"Розклад дня, дошка «спочатку – потім», дошки вибору і спілкування, картки на липучки. Для дому, школи й лікарні. Безкоштовно і без реєстрації.",
 "modesLegend":"Що робимо",
@@ -436,6 +442,8 @@ body.tool-visual .vs-set hr{border:0;border-top:1px solid var(--line);margin:4px
 "helpB":"<h3>Друк, ламінування, липучки</h3><ul><li>Друкуйте в масштабі 100% («Фактичний розмір»), а не «За розміром сторінки», щоб картки збіглися з указаними розмірами.</li><li>Щільний папір або ламінування подовжать життя карткам. Вирізаючи заламінований аркуш, залишайте кілька міліметрів плівки навколо картки, щоб краї не розшаровувалися.</li><li>М’яку частину липучки клейте на дошку, а жорстку на зворотний бік карток: дошка буде приємною на дотик, а картки триматимуться будь-де.</li><li>У лікарні ламіновану дошку можна протирати; які засоби можна використовувати, уточніть у персоналу відділення.</li></ul><h3>Запитання</h3><details><summary>Це безкоштовно?</summary><p>Так, без реєстрації і реклами. Піктограми намалював Серхіо Палао для ARASAAC, ліцензія CC BY-NC-SA: їх можна друкувати й поширювати не для продажу, зберігаючи рядок про авторство внизу аркуша.</p></details><details><summary>Мої фото кудись завантажуються?</summary><p>Ні. Фото залишається в цьому браузері на цьому пристрої і нікуди не надсилається. У посилання воно теж не потрапляє: той, кому ви його надішлете, побачить на цьому місці лише підпис.</p></details><details><summary>Це картки ПЕКС?</summary><p>PECS (ПЕКС) — окрема методика зі своїм навчанням і правилами. Картки звідси підходять для різних способів роботи з картинками, зокрема для дошок на липучках. Як саме їх використовувати, запитайте у фахівця, який займається з дитиною. Сайт не пов’язаний з авторами PECS.</p></details><details><summary>Що означають кольори на дошці спілкування?</summary><p>Це необов’язкова розмітка за типом слова, заснована на ключі Фіцджеральда, який часто використовують в альтернативній комунікації: люди — жовтий, дії — зелений, описи — синій, предмети — помаранчевий, слова спілкування — рожевий. Тип будь-якої картки можна змінити, а кольори можна вимкнути.</p></details><details><summary>Не знаходжу потрібного слова</summary><p>Спробуйте простіше або загальніше слово, або те саме слово російською чи англійською. Якщо відповідної картинки немає, додайте своє фото або картку лише з текстом.</p></details>"
 },
 "en":{
+"fromLink":"This sheet came from a link. If you had your own sheet here, you can bring it back.",
+"previewAria":"Sheet preview",
 "h1":"Visual schedules, boards and picture cards",
 "lede":"Picture schedules, first/then boards, choice and communication boards, cards for Velcro. For home, school and hospital. Free, no sign-up.",
 "modesLegend":"What to make",
@@ -486,6 +494,8 @@ body.tool-visual .vs-set hr{border:0;border-top:1px solid var(--line);margin:4px
 "helpB":"<h3>Printing, laminating, Velcro</h3><ul><li>Print at 100% or “Actual size”, not “Fit to page”, so the cards come out at the sizes shown.</li><li>Card stock or lamination makes cards last. When cutting a laminated sheet, leave a few millimetres of plastic around each card so the edges stay sealed.</li><li>Put the soft (loop) side of the Velcro on the board and the hook side on the back of the cards. The board stays gentle to touch and the cards stick anywhere.</li><li>In hospital a laminated board can be wiped clean; ask the unit staff which cleaning products are allowed.</li></ul><h3>Questions</h3><details><summary>Is it free?</summary><p>Yes, with no sign-up and no ads. The pictograms are by Sergio Palao for ARASAAC under a CC BY-NC-SA licence: you can print and share them for non-commercial use, keeping the credit line at the bottom of each page.</p></details><details><summary>Are my photos uploaded?</summary><p>No. A photo stays in this browser on this device and is not sent anywhere. It isn’t included in the link either: the person you send it to will see the label only.</p></details><details><summary>Are these PECS cards?</summary><p>PECS is a specific method with its own training and rules. The cards here suit many ways of using pictures, including Velcro boards; ask the child’s therapist how they want them used. This site is not affiliated with PECS.</p></details><details><summary>What do the colours on the communication board mean?</summary><p>They are an optional colour code by word type, based on the Fitzgerald key often used in AAC: people yellow, actions green, describing words blue, things orange, social words pink. You can change the type of any card or turn the colours off.</p></details><details><summary>I can’t find a word</summary><p>Try a simpler or more general word. If no picture fits, add your own photo or a text-only card.</p></details>"
 },
 "fr":{
+"fromLink":"Cette feuille vient d’un lien. Si vous aviez votre propre feuille ici, vous pouvez la récupérer.",
+"previewAria":"Aperçu de la feuille",
 "h1":"Horaires visuels, tableaux et cartes illustrées",
 "lede":"Horaire en images, tableau d’abord-ensuite, tableaux de choix et de communication, cartes pour velcro. Pour la maison, l’école et l’hôpital. Gratuit, sans inscription.",
 "modesLegend":"Que faire",
@@ -532,8 +542,8 @@ body.tool-visual .vs-set hr{border:0;border-top:1px solid var(--line);margin:4px
 "copied":"Lien copié. Il ouvre cette même feuille.","copiedPh":"Lien copié. Vos photos n’y sont pas : la personne qui l’ouvrira verra seulement le texte.","copyFail":"Impossible de copier. Copiez l’adresse dans la barre d’adresse du navigateur.",
 "eLib":"Le module PDF n’a pas pu être chargé. Vérifiez la connexion et réessayez.","eGen":"Impossible de créer le PDF. Veuillez réessayer.","eImg":"Certaines images n’ont pas été chargées et sont vides. Vérifiez la connexion et réessayez.",
 "helpTitle":"Comment utiliser les supports visuels",
-"helpA":"<h3>À quoi ils servent</h3><p>Beaucoup d’enfants comprennent plus facilement une image que des mots entendus : les enfants autistes, ceux qui apprennent une nouvelle langue, et tous ceux qui vivent quelque chose de nouveau, comme un séjour à l’hôpital. Un horaire en images montre ce qui se passe maintenant et ce qui vient ensuite, ce qui rend la journée plus prévisible. Le tableau d’abord-ensuite relie une tâche à quelque chose que l’enfant attend avec plaisir. Le tableau de choix permet de répondre en pointant. Le tableau de communication donne à un enfant qui ne parle pas, ou qui ne peut pas parler pour le moment (après une opération, quand il est épuisé ou submergé), un moyen de dire oui, non, encore, arrête ou « j’ai mal ».</p><h3>Créer une feuille</h3><ol><li>Choisissez en haut ce que vous voulez créer, puis partez d’un modèle ou de l’exemple déjà affiché.</li><li>Ajoutez des images de la bibliothèque ou cherchez dans ARASAAC. Modifiez les textes, changez l’ordre avec les flèches ou en glissant la poignée à gauche, ou ajoutez votre photo.</li><li>Choisissez le papier, la taille du texte et, si vous voulez, une deuxième ligne dans une autre langue.</li><li>Téléchargez le PDF ou imprimez. Copiez le lien pour envoyer la même feuille à un parent, une enseignante ou un collègue.</li></ol><h3>Introduire un horaire</h3><ul><li>Commencez petit : trois ou quatre étapes que l’enfant connaît déjà.</li><li>Regardez-le ensemble à un moment calme, en pointant chaque image et en la nommant.</li><li>Quand une étape est faite, cochez la case, retournez la carte ou rangez-la dans une pochette « fait ».</li><li>Utilisez toujours les mêmes mots. Placez l’horaire là où il sert : salle de bain, frigo, pupitre.</li><li>Chaque enfant est différent. L’orthophoniste, l’enseignante ou l’équipe soignante de l’enfant peut vous aider à choisir combien d’images utiliser et comment les présenter.</li></ul>",
-"helpB":"<h3>Imprimer, plastifier, velcro</h3><ul><li>Imprimez à 100 % ou « Taille réelle », et non « Ajuster à la page », pour que les cartes aient les tailles indiquées.</li><li>Le papier cartonné ou la plastification font durer les cartes. En découpant une feuille plastifiée, laissez quelques millimètres de plastique autour de chaque carte pour que les bords restent scellés.</li><li>Collez le côté doux du velcro sur le tableau et le côté rugueux au dos des cartes : le tableau reste agréable au toucher et les cartes tiennent partout.</li><li>À l’hôpital, un tableau plastifié peut être essuyé ; demandez au personnel de l’unité quels produits de nettoyage sont permis.</li></ul><h3>Questions</h3><details><summary>Est-ce gratuit ?</summary><p>Oui, sans inscription et sans publicité. Les pictogrammes sont de Sergio Palao pour ARASAAC, sous licence CC BY-NC-SA : vous pouvez les imprimer et les partager à des fins non commerciales, en gardant la ligne de crédit au bas de chaque page.</p></details><details><summary>Mes photos sont-elles envoyées quelque part ?</summary><p>Non. Une photo reste dans ce navigateur, sur cet appareil, et n’est envoyée nulle part. Elle ne fait pas partie du lien non plus : la personne à qui vous l’envoyez verra seulement le texte.</p></details><details><summary>Est-ce que ce sont des cartes PECS ?</summary><p>Le PECS est une méthode précise, avec sa propre formation et ses règles. Les cartes d’ici conviennent à bien des façons d’utiliser les images, y compris les tableaux à velcro ; demandez à l’intervenante ou à l’orthophoniste de l’enfant comment les utiliser. Ce site n’est pas affilié au PECS.</p></details><details><summary>Que veulent dire les couleurs du tableau de communication ?</summary><p>C’est un code de couleurs facultatif selon le type de mot, inspiré de la clé Fitzgerald souvent utilisée en communication alternative : personnes en jaune, actions en vert, descriptions en bleu, objets en orange, mots sociaux en rose. Vous pouvez changer le type de chaque carte ou désactiver les couleurs.</p></details><details><summary>Je ne trouve pas un mot</summary><p>Essayez un mot plus simple ou plus général. Si aucune image ne convient, ajoutez votre propre photo ou une carte avec du texte seulement.</p></details>"
+"helpA":"<h3>À quoi ils servent</h3><p>Beaucoup d’enfants comprennent mieux une image que des mots entendus : les enfants autistes, ceux qui apprennent une langue, et tous ceux qui vivent du nouveau, comme un séjour à l’hôpital. Un horaire en images montre ce qui se passe maintenant et ensuite : la journée devient plus prévisible. Le tableau d’abord-ensuite relie une tâche à ce que l’enfant attend avec plaisir. Le tableau de choix permet de répondre en pointant. Le tableau de communication donne à un enfant qui ne parle pas, ou qui ne peut pas parler pour le moment (après une opération, quand il est épuisé ou submergé), un moyen de dire oui, non, encore, arrête ou « j’ai mal ».</p><h3>Créer une feuille</h3><ol><li>Choisissez en haut quoi créer, puis partez d’un modèle ou de l’exemple affiché.</li><li>Ajoutez des images de la bibliothèque ou cherchez dans ARASAAC. Modifiez les textes, changez l’ordre avec les flèches ou en glissant la poignée à gauche, ou ajoutez votre photo.</li><li>Choisissez le papier, la taille du texte et, si vous voulez, une deuxième ligne dans une autre langue.</li><li>Téléchargez le PDF ou imprimez. Copiez le lien pour envoyer la même feuille à un parent, une enseignante ou un collègue.</li></ol><h3>Introduire un horaire</h3><ul><li>Commencez petit : trois ou quatre étapes que l’enfant connaît déjà.</li><li>Regardez-le ensemble à un moment calme, en pointant chaque image et en la nommant.</li><li>Quand une étape est faite, cochez la case, retournez la carte ou rangez-la dans une pochette « fait ».</li><li>Utilisez toujours les mêmes mots. Placez l’horaire là où il sert : salle de bain, frigo, pupitre.</li><li>Chaque enfant est différent. L’orthophoniste, l’enseignante ou l’équipe soignante de l’enfant peut vous aider à choisir combien d’images utiliser et comment les présenter.</li></ul>",
+"helpB":"<h3>Imprimer, plastifier, velcro</h3><ul><li>Imprimez à 100 % ou « Taille réelle », et non « Ajuster à la page », pour que les cartes aient les tailles indiquées.</li><li>Le papier cartonné ou la plastification font durer les cartes. En découpant une feuille plastifiée, laissez quelques millimètres autour de chaque carte pour que les bords restent scellés.</li><li>Collez le côté doux du velcro sur le tableau et le côté rugueux au dos des cartes : le tableau reste agréable au toucher et les cartes tiennent partout.</li><li>À l’hôpital, un tableau plastifié peut être essuyé ; demandez au personnel de l’unité quels produits de nettoyage sont permis.</li></ul><h3>Questions</h3><details><summary>Est-ce gratuit ?</summary><p>Oui, sans inscription et sans publicité. Les pictogrammes sont de Sergio Palao pour ARASAAC, sous licence CC BY-NC-SA : vous pouvez les imprimer et les partager à des fins non commerciales, en gardant la ligne de crédit au bas de chaque page.</p></details><details><summary>Mes photos sont-elles envoyées quelque part ?</summary><p>Non. Une photo reste dans ce navigateur, sur cet appareil. Elle ne fait pas partie du lien : la personne qui l’ouvre verra seulement le texte.</p></details><details><summary>Est-ce que ce sont des cartes PECS ?</summary><p>Le PECS est une méthode précise, avec sa propre formation et ses règles. Ces cartes conviennent à bien des usages, y compris les tableaux à velcro ; demandez à l’intervenante ou à l’orthophoniste de l’enfant comment les utiliser. Ce site n’est pas affilié au PECS.</p></details><details><summary>Que veulent dire les couleurs du tableau de communication ?</summary><p>C’est un code de couleurs facultatif selon le type de mot, inspiré de la clé Fitzgerald souvent utilisée en communication alternative : personnes en jaune, actions en vert, descriptions en bleu, objets en orange, mots sociaux en rose. Vous pouvez changer le type de chaque carte ou désactiver les couleurs.</p></details><details><summary>Je ne trouve pas un mot</summary><p>Essayez un mot plus simple ou plus général. Si aucune image ne convient, ajoutez votre propre photo ou une carte avec du texte seulement.</p></details>"
 }
 }
 </script>
@@ -594,7 +604,7 @@ const TPL={
     medical:'doctor nurse waiting_room medicine injection blood_test thermometer stethoscope xray bandage hospital_bed iv'}
 };
 const MAX={s:20,f:2,c:6,b:72,k:60};
-const TY={};
+const TY=Object.create(null),own=(o,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(o,k);
 'me you'.split(' ').forEach(k=>TY[k]='p');
 'wake_up wash_hands brush_teeth get_dressed comb shoes coat water sleep bedtime read play tv music tidy wait rest cook go_out walk draw paint write sit listen raise_hand want like dislike hug look go come give open close eat drink choose cough vomit'.split(' ').forEach(k=>TY[k]='a');
 'more again now later today quiet loud pain sick'.split(' ').forEach(k=>TY[k]='d');
@@ -639,7 +649,7 @@ function cleanMode(m,x){
   const d=modeDefault(m);
   if(!x||typeof x!=='object')return d;
   const o={...d};
-  if(x.tpl===null||(typeof x.tpl==='string'&&x.tpl.length<12))o.tpl=x.tpl;
+  if(x.tpl===null||own(TPL[m],x.tpl)||(m==='k'&&(x.tpl==='fromS'||x.tpl==='fromB')))o.tpl=x.tpl;
   if('title' in d&&'title' in x)o.title=x.title===null?null:(str(x.title,60)??d.title);
   if(x.o==='p'||x.o==='l')o.o=x.o;
   if(m==='s'){o.lay=x.lay==='h'?'h':'v';if('times' in x)o.times=!!x.times;if('done' in x)o.done=!!x.done}
@@ -661,7 +671,7 @@ function cleanState(x){
   for(const m of MODES)d.m[m]=cleanMode(m,x&&x.m&&x.m[m]);
   return d;
 }
-let S=cleanState(null),PHOTOS={},LIB=null,READY=false,TARGET=null,UNDO=null,CAT=DEFCAT.s;
+let S=cleanState(null),PHOTOS=Object.create(null),LIB=null,READY=false,TARGET=null,UNDO=null,CAT=DEFCAT.s,LINKUNDO=null;
 const cur=()=>S.m[S.mode];
 const L2=()=>S.lang2&&S.lang2!==LANG?S.lang2:'';
 
@@ -687,8 +697,12 @@ function fromHash(){
 function load(){
   let st=null;try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
   S=cleanState(st);
+  const prev=JSON.stringify(S.m);
   try{const p=JSON.parse(localStorage.getItem(PKEY)||'{}');if(p&&typeof p==='object')for(const k in p)if(/^[a-z0-9]{4,16}$/.test(k)&&/^data:image\/(jpeg|png|webp);base64,/.test(p[k]))PHOTOS[k]=p[k]}catch(e){}
-  fromHash();
+  if(fromHash()){
+    const m=S.mode,was=JSON.parse(prev)[m],ws=JSON.stringify(was);
+    if(ws!==JSON.stringify(S.m[m])&&ws!==JSON.stringify(modeDefault(m)))LINKUNDO={mode:m,data:ws};
+  }
 }
 let saveT=0;
 function persist(){
@@ -709,7 +723,7 @@ function savePhotos(){
 }
 
 /* ---------- item info ---------- */
-const PURL={};
+const PURL=Object.create(null);
 function photoURL(id){
   if(PURL[id])return PURL[id];
   const d=PHOTOS[id];if(!d)return '';
@@ -740,8 +754,15 @@ const mc=document.createElement('canvas').getContext('2d');
 let CAP=.7;const WC=new Map();
 function measureInit(){WC.clear();mc.font=`700 100px "${FONT}"`;const m=mc.measureText('H');if(m.actualBoundingBoxAscent)CAP=m.actualBoundingBoxAscent/100}
 function tw(s,wt,fs,f){const k=wt+(f||FONT)+'|'+s;let w=WC.get(k);if(w==null){mc.font=`${wt} 100px "${f||FONT}"`;w=mc.measureText(s).width/100;WC.set(k,w)}return w*fs}
-function wrap(text,wt,fs,maxW,maxL){
-  const words=text.split(/\s+/).filter(Boolean);if(!words.length)return [];
+/* in Russian, Ukrainian and French a one- or two-letter word stays with the next one ("с папой", "de la musique") */
+function glue(words,lang){
+  if(lang==='en'||words.length<2)return words;
+  const out=[];let carry='';
+  words.forEach((w,i)=>{const t=carry?carry+' '+w:w;if([...w].length<=2&&i<words.length-1)carry=t;else{out.push(t);carry=''}});
+  return out;
+}
+function wrap(text,wt,fs,maxW,maxL,lang){
+  const words=glue(text.split(/\s+/).filter(Boolean),lang);if(!words.length)return [];
   for(const w of words)if(tw(w,wt,fs)>maxW)return null;
   const lines=[];let cur='';
   for(const w of words){const n=cur?cur+' '+w:w;if(tw(n,wt,fs)<=maxW)cur=n;else{lines.push(cur);cur=w}}
@@ -757,10 +778,10 @@ function wrap(text,wt,fs,maxW,maxL){
 const LH1=1.14,LH2=1.18;
 const blockH=(na,s,nb,s2)=>na*s*LH1+(nb?nb*s2*LH2+s*.06:0);
 function fitLabel(t1,t2,fs,maxW,maxH,maxL){
-  let s=fs;
+  let s=fs;const l2=L2();
   for(let i=0;i<16;i++,s*=.93){
-    const s2=s*.74,a=t1?wrap(t1,700,s,maxW,maxL):[];if(!a)continue;
-    const b=t2?wrap(t2,400,s2,maxW,Math.max(1,maxL-1)):[];if(!b)continue;
+    const s2=s*.74,a=t1?wrap(t1,700,s,maxW,maxL,LANG):[];if(!a)continue;
+    const b=t2?wrap(t2,400,s2,maxW,Math.max(1,maxL-1),l2):[];if(!b)continue;
     const h=blockH(a.length,s,b.length,s2);
     if(h<=maxH)return {a,b,s,s2,h};
   }
@@ -798,7 +819,7 @@ function titleOf(m,md){
   const l2=L2();
   if(m==='s'){
     if(md.title!=null)return [md.title,''];
-    const k=md.tpl&&SW[LANG].tpl[md.tpl]?md.tpl:null;
+    const k=own(SW[LANG].tpl,md.tpl)?md.tpl:null;
     return k?[SW[LANG].tpl[k],l2?SW[l2].tpl[k]:'']:[SW[LANG].sched,l2?SW[l2].sched:''];
   }
   if(m==='c')return md.title!=null?[md.title,'']:[SW[LANG].choose,l2?SW[l2].choose:''];
@@ -823,7 +844,7 @@ function prepSlot(s){
   const labH=s.anyLabel?ih*(l2?.3:.215):0,labTop=y+h-pad*.7-labH;
   const picTop=top+pad,ph=(labH?labTop-pad*.3:y+h-pad)-picTop,pw=w-2*pad,side=Math.max(4,Math.min(pw,ph));
   s.pic={x:x+(w-side)/2,y:picTop+(ph-side)/2,w:side,h:side};
-  s.lb=labH?{x:x+pad*.7,y:labTop,w:w-pad*1.4,h:labH}:null;
+  s.lb=labH?{x:x+pad*.9,y:labTop,w:w-pad*1.8,h:labH}:null;
   s.align='middle';s.maxL=2;
 }
 function cardOps(p,s,F){
@@ -869,14 +890,14 @@ function laySV(md,items,W,H){
   const sz=LSZ[S.lsz],l2=L2(),[a,b]=titleOf('s',md),T=titleFit(a,b,W,9.5);
   const timeW=md.times?(LANG==='fr'?24:20):0,gapX=md.times?3.5:0,doneW=md.done?20:0;
   const x0=M+timeW+gapX,x1=W-M-(md.done?doneW+4:0);
-  const headH=md.done?(l2?9:6):0,yT=M+(T?T.h+4.5:0)+headH,yB=H-M-CRED+2,avail=yB-yT;
+  const headH=md.done?(l2?10:6.5):0,yT=M+(T?T.h+4.5:0)+headH,yB=H-M-CRED+2,avail=yB-yT;
   const gap=3.2,per=clamp(Math.floor((avail+gap)/(19+gap)),1,10);
   const n=clamp(items.length,1,per),rowH=Math.min(42,(avail-gap*(n-1))/n);
   const nP=Math.max(1,Math.ceil(items.length/per)),pages=[];
   for(let pi=0;pi<nP;pi++){
     const p=newPage(),chunk=items.slice(pi*per,(pi+1)*per);
     titleOps(p,T,W,M);
-    if(md.done){const DF=fitLabel(caseT(SW[LANG].done,LANG),l2?caseT(SW[l2].done,l2):'',3.7,doneW+6,headH-.5,1);labelOps(p.ops,DF,W-M-doneW-3,yT-headH-1.2,doneW+6,headH,'middle')}
+    if(md.done){const DF=fitLabel(caseT(SW[LANG].done,LANG),l2?caseT(SW[l2].done,l2):'',4.3,doneW+6,headH-.5,1);labelOps(p.ops,DF,W-M-doneW-3,yT-headH-1.2,doneW+6,headH,'middle')}
     const slots=chunk.map((e,j)=>({x:x0,y:yT+j*(rowH+gap),w:x1-x0,h:rowH,inf:e.inf,i:e.i,lay:'right',fs:clamp(rowH*.3,4.5,11)*sz}));
     if(!chunk.length)slots.push({x:x0,y:yT,w:x1-x0,h:rowH,inf:null,i:-1});
     drawSlots(p,slots);
@@ -893,11 +914,20 @@ function laySV(md,items,W,H){
 function laySH(md,items,W,H){
   const sz=LSZ[S.lsz],l2=L2(),[a,b]=titleOf('s',md),T=titleFit(a,b,W,9.5);
   const yT=M+(T?T.h+5:0),yB=H-M-CRED+1,aw=W-2*M,avail=yB-yT;
-  const n=Math.max(1,items.length),maxPer=W>H?6:4,nRows=Math.ceil(n/maxPer),per=Math.ceil(n/nRows);
-  const gap=9,rgap=7,A=l2?1.28:1.2;
-  let cw=Math.min(68,(aw-gap*(per-1))/per);
-  const tFs=()=>clamp(cw*.13,3.8,6.5)*sz,timeH=()=>md.times?tFs()*1.9:0,boxS=()=>Math.min(cw*.3,13),doneH=()=>md.done?boxS()+4:0,blk=()=>timeH()+cw*A+doneH();
-  if(blk()>avail)cw*=avail/blk();
+  const n=Math.max(1,items.length),maxPer=W>H?6:4,gap=9,rgap=7,A=l2?1.28:1.2;
+  const tF=c=>clamp(c*.13,3.8,6.5)*sz,bH=c=>(md.times?tF(c)*1.9:0)+c*A+(md.done?Math.min(c*.3,13)+4:0);
+  /* pick the number of cards per row that gives the biggest cards with every row on one sheet */
+  let best=null;
+  for(let k=1;k<=Math.min(n,maxPer);k++){
+    const rows=Math.ceil(n/k),fits=c=>rows*bH(c)+(rows-1)*rgap<=avail;
+    let c=Math.min(68,(aw-gap*(k-1))/k);
+    if(!fits(c)){let lo=0,hi=c;for(let t=0;t<24;t++){const mid=(lo+hi)/2;if(fits(mid))lo=mid;else hi=mid}c=lo}
+    if(!best||c>best.c+.01)best={k,c};
+  }
+  let per=best.k,cw=best.c;
+  if(cw<30){per=Math.min(n,maxPer);cw=Math.min(68,(aw-gap*(per-1))/per);if(bH(cw)>avail){let lo=0,hi=cw;for(let t=0;t<24;t++){const mid=(lo+hi)/2;if(bH(mid)<=avail)lo=mid;else hi=mid}cw=lo}}
+  const nRows=Math.ceil(n/per);
+  const tFs=()=>tF(cw),timeH=()=>md.times?tFs()*1.9:0,boxS=()=>Math.min(cw*.3,13),blk=()=>bH(cw);
   const rowsPP=Math.max(1,Math.floor((avail+rgap)/(blk()+rgap))),nP=Math.ceil(nRows/rowsPP),pages=[];
   for(let pi=0;pi<nP;pi++){
     const p=newPage();titleOps(p,T,W,M);
@@ -1049,9 +1079,12 @@ function loadSrc(src){
   const key=skey(src);if(ICACHE.has(key))return ICACHE.get(key);
   const pr=(async()=>{
     let url;
-    if(src.type==='a'){const r=await fetch(IMG(src.id,500),{mode:'cors',credentials:'omit'});if(!r.ok)throw new Error('img');url=URL.createObjectURL(await r.blob())}
-    else url=photoURL(src.id);
-    const im=new Image();im.decoding='async';im.src=url;await im.decode();return im;
+    const im=new Image();im.decoding='async';
+    if(src.type==='a'){
+      try{const r=await fetch(IMG(src.id,500),{mode:'cors',credentials:'omit'});if(!r.ok)throw new Error('img');url=URL.createObjectURL(await r.blob())}
+      catch(e){im.crossOrigin='anonymous';url=IMG(src.id,500)}
+    }else url=photoURL(src.id);
+    im.src=url;await im.decode();return im;
   })().catch(()=>{ICACHE.delete(key);return null});
   ICACHE.set(key,pr);return pr;
 }
@@ -1076,7 +1109,8 @@ function draw(){
 }
 
 /* ---------- status, notes, undo ---------- */
-function status(msg,ok){const s=$('#status');s.textContent=msg||'';s.classList.toggle('ok',!!ok)}
+let STT=0;
+function status(msg,ok){const s=$('#status');clearTimeout(STT);s.textContent=msg||'';s.classList.toggle('ok',!!ok);if(ok)STT=setTimeout(()=>{s.textContent=''},7000)}
 const announce=msg=>{const l=$('#live');l.textContent='';setTimeout(()=>{l.textContent=msg},30)};
 function note(msg,undo){
   const n=$('#note');n.textContent='';if(!msg)return;
@@ -1103,14 +1137,14 @@ const nameOf=inf=>inf.label||inf.def||inf.label2||L.noLabel;
 function rowHTML(it,i,md,n){
   const inf=info(it),nm=esc(nameOf(inf)),l2=L2();
   const th=inf.src?`<img src="${esc(srcURL(inf.src,300))}" alt="" width="42" height="42">`:inf.missing?ICON.photo:'<span aria-hidden="true">Aa</span>';
-  const ex=[];
-  if(S.mode==='f'){const hk=md.head==='nn'?['now','next']:['first','then'];ex.push(`<span class="vs-tag">${esc(SW[LANG][hk[i]]||'')}</span>`)}
+  const ex=[],hk=md.head==='nn'?['now','next']:['first','then'];
+  const tag=S.mode==='f'&&SW[LANG][hk[i]]?`<span class="vs-tag">${esc(SW[LANG][hk[i]])}</span>`:'';
   if(S.mode==='s'&&md.times)ex.push(`<input type="text" class="vs-time" data-f="m" value="${esc(it.m||'')}" placeholder="${esc(tfmt(480))}" maxlength="12" autocomplete="off" aria-label="${esc(fmt(L.timeAria,{n:i+1}))}">`);
   if(l2)ex.push(`<input type="text" data-f="u" lang="${l2}" value="${esc(inf.label2)}" placeholder="${esc(inf.def2||LNAME[l2])}" maxlength="80" autocomplete="off" aria-label="${esc(fmt(L.label2Aria,{l:LNAME[l2],n:i+1}))}">`);
   if((S.mode==='b'||S.mode==='k')&&md.fitz)ex.push(`<select data-f="w" aria-label="${esc(fmt(L.typeAria,{n:i+1}))}">${'padns'.split('').map(t=>`<option value="${t}"${inf.w===t?' selected':''}>${esc(L['ty_'+t])}</option>`).join('')}</select>`);
   return `<li class="vs-row" data-ix="${i}"><span class="vs-grip" title="">${ICON.grip}</span>`
     +`<button type="button" class="vs-thumb" data-act="pic" aria-pressed="${TARGET===i}" aria-label="${esc(fmt(L.changePic,{x:nameOf(inf)}))}">${th}</button>`
-    +`<input type="text" data-f="t" value="${esc(inf.label)}" placeholder="${esc(inf.def||L.textDef)}" maxlength="80" autocomplete="off" aria-label="${esc(fmt(L.labelAria,{n:i+1}))}">`
+    +`<div class="vs-lw">${tag}<input type="text" data-f="t" value="${esc(inf.label)}" placeholder="${esc(inf.def||L.textDef)}" maxlength="80" autocomplete="off" aria-label="${esc(fmt(L.labelAria,{n:i+1}))}"></div>`
     +`<span class="vs-acts"><button type="button" class="vs-ib" data-act="up" aria-label="${esc(fmt(L.up,{x:nameOf(inf)}))}"${i===0?' disabled':''}>${ICON.up}</button>`
     +`<button type="button" class="vs-ib" data-act="down" aria-label="${esc(fmt(L.down,{x:nameOf(inf)}))}"${i===n-1?' disabled':''}>${ICON.down}</button>`
     +`<button type="button" class="vs-ib del" data-act="del" aria-label="${esc(fmt(L.remove,{x:nameOf(inf)}))}">${ICON.del}</button></span>`
@@ -1206,24 +1240,27 @@ $('#list').addEventListener('pointerup',endDrag);$('#list').addEventListener('po
 /* ---------- target (replace a picture) ---------- */
 function syncTarget(){
   const md=cur(),box=$('#target');
+  const put=S.mode==='f'||(TARGET!=null&&md.items[TARGET]);
+  $$('#grid .vs-pic').forEach(b=>b.setAttribute('aria-label',fmt(put?L.putAria:L.addAria,{x:b.textContent})));
   if(S.mode==='f'){box.hidden=true;const hk=md.head==='nn'?['now','next']:['first','then'];$('#ftt0').textContent=SW[LANG][hk[0]];$('#ftt1').textContent=SW[LANG][hk[1]];$$('input[name=ftt]').forEach(r=>{r.checked=+r.value===(TARGET??0)});return}
   if(TARGET==null||!md.items[TARGET]){TARGET=null;box.hidden=true;return}
   $('#target-t').textContent=fmt(L.target,{x:nameOf(info(md.items[TARGET]))});box.hidden=false;
 }
 $('#target-x').onclick=()=>{const i=TARGET;TARGET=null;renderList();if(i!=null)focusRow(i,'pic')};
-function pick(en,keepLabel){
+function told(msg,fromLib){if(fromLib)$('#res').textContent=msg;else announce(msg)}
+function pick(en,keepLabel,fromLib){
   const md=cur(),it={r:en.r};if(en.t!=null)it.t=en.t;
   if(TARGET!=null){
     const i=Math.min(TARGET,md.items.length),old=md.items[i];
     if(old){if(old.m)it.m=old.m;if(keepLabel){const oi=info(old);it.t=oi.label;if(oi.label2)it.u=oi.label2;if(old.w)it.w=old.w}md.items[i]=it}
     else if(md.items.length<MAX[S.mode])md.items.push(it);else return note(fmt(L.full,{n:MAX[S.mode]}));
     const was=TARGET;TARGET=S.mode==='f'?(was===0?1:was):null;
-    renderList();update();announce(fmt(L.replaced,{x:nameOf(info(it))}));
+    renderList();update();told(fmt(L.replaced,{x:nameOf(info(it))}),fromLib);
     if(S.mode!=='f')focusRow(Math.min(was,md.items.length-1),'pic');
     return it;
   }
-  if(md.items.length>=MAX[S.mode]){note(fmt(L.full,{n:MAX[S.mode]}));return}
-  md.items.push(it);renderList();update();announce(fmt(L.added,{x:nameOf(info(it)),n:md.items.length}));
+  if(md.items.length>=MAX[S.mode]){const m=fmt(L.full,{n:MAX[S.mode]});note(m);if(fromLib)$('#res').textContent=m;return}
+  md.items.push(it);renderList();update();told(fmt(L.added,{x:nameOf(info(it)),n:md.items.length}),fromLib);
   return it;
 }
 
@@ -1243,7 +1280,7 @@ function renderLib(){
   $('#grid').innerHTML=LIB.items.filter(x=>x.cat===CAT).map(x=>picBtn(libEntry(x))).join('');
 }
 $('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;CAT=b.dataset.cat;$('#q').value='';renderLib()});
-$('#grid').addEventListener('click',e=>{const b=e.target.closest('.vs-pic');if(!b)return;pick({r:b.dataset.r,t:b.dataset.t})});
+$('#grid').addEventListener('click',e=>{const b=e.target.closest('.vs-pic');if(!b)return;pick({r:b.dataset.r,t:b.dataset.t},false,true)});
 let SQ=0,SAB=null,ST=0;
 $('#q').addEventListener('input',()=>{clearTimeout(ST);ST=setTimeout(renderLib,300)});
 $('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(ST);renderLib()}});
@@ -1421,7 +1458,12 @@ $('#copy').onclick=async()=>{
   const ph=cur().items.some(it=>it.r.startsWith('p:'));
   status(ok?(ph?L.copiedPh:L.copied):L.copyFail,ok);
 };
-window.addEventListener('hashchange',()=>{if(fromHash()){TARGET=S.mode==='f'?0:null;syncForm();renderList();renderLib();update()}});
+window.addEventListener('hashchange',()=>{
+  const snap={all:JSON.stringify(S)};
+  if(!fromHash())return;
+  TARGET=S.mode==='f'?0:null;CAT=DEFCAT[S.mode];syncForm();renderList();renderLib();update();
+  if(snap.all!==JSON.stringify(S))note(L.fromLink,snap);
+});
 
 /* ---------- start ---------- */
 load();TARGET=S.mode==='f'?0:null;CAT=DEFCAT[S.mode];syncForm();persist();
@@ -1430,9 +1472,10 @@ Promise.all([
   fetch('/assets/visual/pictos.json').then(r=>{if(!r.ok)throw new Error('lib');return r.json()}),
   fontsReady()
 ]).then(([j])=>{
-  const byKey={};for(const x of j.items)byKey[x.key]=x;
+  const byKey=Object.create(null);for(const x of j.items)if(x&&typeof x.key==='string'&&x.id)byKey[x.key]=x;
   LIB={cats:j.cats,items:j.items,byKey};READY=true;measureInit();
   renderList();renderLib();draw();
+  if(LINKUNDO)note(L.fromLink,LINKUNDO);
 }).catch(()=>{$('#pages').innerHTML=`<p class="vs-wait">${esc(L.libFail)}</p>`});
 if(document.fonts)document.fonts.addEventListener('loadingdone',()=>{if(READY){measureInit();PREV=[];update()}});
 }</script>
