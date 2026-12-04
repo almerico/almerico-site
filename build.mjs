@@ -156,7 +156,7 @@ for (const l of LANGS) siteData[l] = tools.map(t => ({ id: t.id, url: urlOf(t, l
 for (const page of pages) {
   // extra files next to page.html go to /assets/<id>/
   for (const f of readdirSync(page.dir)) {
-    if (f === 'meta.json' || f === 'page.html') continue;
+    if (f === 'meta.json' || f === 'page.html' || /^test[-_.]/.test(f)) continue;
     mkdirSync(`${OUT}/assets/${page.id}`, { recursive: true });
     cpSync(`${page.dir}/${f}`, `${OUT}/assets/${page.id}/${f}`, { recursive: true });
   }
@@ -166,8 +166,8 @@ for (const page of pages) {
     // static tool cards for the home page (icon: src/pages/<tool>/icon.svg if present)
     body = body.replace('<!--TOOL-CARDS-->', `<ul class="tool-cards">` + tools.map(t => {
       const icon = existsSync(`${t.dir}/icon.svg`) ? `<img src="/assets/${t.id}/icon.svg" alt="" width="64" height="64">` : '';
-      return `<li><a href="${urlOf(t, lang)}">${icon}<span class="tc-name">${esc(t.nav[lang])}</span>`
-        + `<span class="tc-title">${esc(t.title[lang])}</span><span class="tc-text">${esc(t.card?.[lang] || t.description[lang])}</span></a></li>`;
+      return `<li><a href="${urlOf(t, lang)}">${icon}`
+        + `<span class="tc-title">${esc(t.nav[lang])}</span><span class="tc-text">${esc(t.card?.[lang] || t.description[lang])}</span></a></li>`;
     }).join('') + `</ul>`);
     const html = head(page, lang)
       + `<body class="page-${page.kind} tool-${page.id}">`

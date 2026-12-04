@@ -9,6 +9,10 @@ body.tool-syllables .sy-modes .seg{max-width:640px;box-shadow:0 10px 24px -16px 
 body.tool-syllables .sy-modes .seg span{font-size:16px;padding:10px 12px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;white-space:normal;line-height:1.2}
 body.tool-syllables .sy-modes .seg svg{width:22px;height:22px;flex:none}
 body.tool-syllables .seg span span{display:inline;padding:0;min-height:0;border-radius:0;background:none!important;white-space:normal}
+@media(max-width:599px){
+  body.tool-syllables .sy-modes .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  body.tool-syllables .sy-modes .seg span{flex-direction:column;gap:4px;font-size:14px;padding:8px 4px;text-align:center}
+}
 body.tool-syllables .sy-grid{display:flex;flex-direction:column;gap:18px}
 body.tool-syllables .sy-view{display:contents}
 body.tool-syllables .sy-tip{order:1}
@@ -18,7 +22,7 @@ body.tool-syllables .sy-bar{order:4}
 @media(min-width:900px){
   body.tool-syllables .sy-grid{display:grid;grid-template-columns:minmax(320px,370px) minmax(0,1fr);gap:28px;align-items:start}
   body.tool-syllables .sy-view{display:block;position:relative;min-width:0}
-  body.tool-syllables .sy-panel{order:0;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+  body.tool-syllables .sy-panel{order:0;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;scrollbar-width:thin}
   body.tool-syllables .sy-bar{position:sticky;top:0;z-index:4;background:var(--paper);padding:10px 0 12px}
 }
 /* panel */
@@ -50,6 +54,7 @@ body.tool-syllables .sy-row2{display:grid;grid-template-columns:1fr 1fr;gap:0 12
 body.tool-syllables #syReset{margin-top:2px}
 /* bar */
 body.tool-syllables .sy-short{display:none}
+@media(max-width:419px){body.tool-syllables #syPrint{display:none}}
 @media(max-width:560px){body.tool-syllables .sy-full{display:none}body.tool-syllables .sy-short{display:inline}body.tool-syllables .sy-bar .count{display:none}body.tool-syllables .sy-bar .btn{padding:11px 14px;flex:1 1 auto}}
 /* tip line over the sheets */
 body.tool-syllables .sy-tip{display:flex;gap:10px;align-items:flex-start;margin:0;font-size:15px;color:var(--muted);line-height:1.45}
@@ -78,7 +83,9 @@ body.tool-syllables .sy-lt{display:inline-flex;align-items:center;justify-conten
 body.tool-syllables button.sy-lt{cursor:pointer}
 body.tool-syllables button.sy-lt:hover{background:var(--cream)}
 body.tool-syllables .sy-lt.mu{color:#a9afac}
+body.tool-syllables .sy-lt{position:relative}
 body.tool-syllables .sy-lt.st{color:var(--red-2)}
+body.tool-syllables .sy-lt.st::after{content:"";position:absolute;left:50%;top:6px;width:3px;height:12px;margin-left:1px;border-radius:2px;background:currentColor;transform:rotate(38deg)}
 body.tool-syllables .sy-gp{position:relative;width:24px;height:58px;margin:0 -3px;padding:0;border:0;background:none;cursor:pointer;border-radius:6px}
 body.tool-syllables .sy-gp span{position:absolute;left:50%;top:12px;bottom:12px;width:2px;margin-left:-1px;border-radius:2px;background:transparent}
 body.tool-syllables .sy-gp:hover span{background:var(--line-2)}
@@ -695,8 +702,8 @@ body.tool-syllables .sy-wed-a .link-btn:disabled{color:var(--muted);text-decorat
 "fileText": "Syllabes",
 "fileTable": "Tableau de syllabes",
 "filePyr": "Pyramide",
-"help1": "<h2>La lecture syllabique, comment ça marche</h2><p>Une syllabe est un morceau de mot qu’on prononce d’une seule émission de voix, autour d’une voyelle : cho-co-lat, pa-pa, chat. Un enfant qui connaît ses lettres peut buter sur un long mot, mais deux ou trois petits morceaux sont à sa portée. Les couleurs ou les arcs montrent ces morceaux et disent : lis ce morceau d’un coup, pas lettre par lettre.</p><h3>Faire une fiche</h3><ol><li>Collez une comptine, une liste de mots ou quelques phrases. L’exemple est là pour être remplacé.</li><li>Choisissez comment montrer les syllabes : couleurs alternées, arcs, tirets ou espaces. Les lettres muettes peuvent s’afficher en gris clair.</li><li>Si un mot est découpé autrement que dans la méthode de la classe, cliquez dessus et touchez l’espace entre deux lettres pour couper ou réunir. La correction vaut pour ce mot partout et reste dans le lien.</li><li>Téléchargez le PDF ou imprimez. Le lien partagé rouvre la même fiche.</li></ol><h3>Au quotidien</h3><p>Cinq minutes par jour valent mieux qu’une longue séance. L’enfant glisse le doigt sous chaque syllabe en la disant, puis relit le mot entier, plus vite. Commencez par un tableau de syllabes (la le li lo lu), passez aux pyramides de mots (cho, choco, chocolat), puis, quand les repères ne servent plus, imprimez le même texte avec des tirets, et enfin sans rien.</p><p>Beaucoup d’enseignantes et d’enseignants de CP et de 1re année, d’orthophonistes et de parents en immersion française utilisent ce genre de fiches. La police Andika a été dessinée pour les lecteurs débutants : des lettres simples et faciles à distinguer.</p>",
-"help2": "<h3>Les règles de découpage</h3><p>Ce sont celles de la lecture syllabique au CP. Une consonne entre deux voyelles va avec la voyelle suivante (a-mi). Deux consonnes se séparent (por-te), sauf les groupes inséparables bl, br, ch, cl, cr, dr, fl, fr, gl, gr, gn, ph, pl, pr, th, tr, vr (ta-ble, li-vre). Les sons ou, ai, ei, au, eau, oi, eu, œu et les voyelles nasales an, en, in, on, un restent ensemble. Le e muet final et les terminaisons -es et -ent des verbes sont grisés (por-te, ils chan-tent).</p><h3>Les couleurs et les arcs</h3><p>Deux syllabes voisines n’ont jamais la même couleur : l’œil voit tout de suite où couper. Les arcs font le même travail en noir et blanc. Les lettres muettes en gris rappellent qu’on les écrit sans les dire.</p><h3>Imprimer</h3><p>Imprimez à 100 %, sans « ajuster à la page ». Avec une imprimante noir et blanc, prenez bleu et orange ou noir et gris : le rouge et le bleu deviennent presque le même gris. Au Canada, le format Letter est choisi par défaut ; ailleurs, A4.</p><h3>Questions</h3><details><summary>Pourquoi « fi-lle » et pas « fil-le » ?</summary><p>Dans fille, ill fait un seul son, et beaucoup de méthodes le gardent entier. Si votre méthode coupe autrement, cliquez sur le mot et corrigez.</p></details><details><summary>Comment la fiche sait-elle que -ent est muet ?</summary><p>Elle le grise dans les verbes (ils jouent) et le garde dans souvent, le vent ou un moment. En cas d’erreur, cliquez sur le mot et touchez la lettre.</p></details><details><summary>Peut-on faire une fiche dans une autre langue ?</summary><p>Oui. Choisissez l’anglais, le russe ou l’ukrainien comme langue du texte : le découpage suit les règles de cette langue.</p></details><details><summary>Où mon texte est-il gardé ?</summary><p>Seulement dans votre navigateur et dans le lien. Rien n’est envoyé à un serveur, aucun compte n’est nécessaire.</p></details><details><summary>Est-ce utile pour un enfant dyslexique ?</summary><p>La lecture syllabique est une pratique scolaire courante, et beaucoup d’enfants lisent plus facilement en gros caractères avec des repères. Nous ne donnons pas de conseils médicaux : en cas de difficulté, parlez-en à une orthophoniste.</p></details>"
+"help1": "<h2>La lecture syllabique, comment ça marche</h2><p>Une syllabe est un morceau de mot qu’on prononce d’une seule émission de voix, autour d’une voyelle : cho-co-lat, pa-pa, chat. Un enfant qui connaît ses lettres peut buter sur un long mot, mais deux ou trois petits morceaux sont à sa portée. Les couleurs ou les arcs montrent ces morceaux et disent : lis ce morceau d’un coup, pas lettre par lettre.</p><h3>Faire une fiche</h3><ol><li>Collez une comptine, une liste de mots ou quelques phrases.</li><li>Choisissez comment montrer les syllabes : couleurs alternées, arcs, tirets ou espaces. Les lettres muettes peuvent s’afficher en gris clair.</li><li>Si un mot est découpé autrement que dans la méthode de la classe, cliquez dessus et touchez l’espace entre deux lettres pour couper ou réunir. La correction vaut pour ce mot partout et reste dans le lien.</li><li>Téléchargez le PDF ou imprimez. Le lien partagé rouvre la même fiche.</li></ol><h3>Au quotidien</h3><p>Cinq minutes par jour valent mieux qu’une longue séance. L’enfant glisse le doigt sous chaque syllabe en la disant, puis relit le mot entier, plus vite. Commencez par un tableau de syllabes (la le li lo lu), passez aux pyramides de mots (cho, choco, chocolat), puis, quand les repères ne servent plus, imprimez le même texte avec des tirets, et enfin sans rien.</p><p>Beaucoup d’enseignantes et d’enseignants de CP et de 1re année, d’orthophonistes et de parents en immersion française utilisent ce genre de fiches. La police Andika a été dessinée pour les lecteurs débutants : des lettres simples et faciles à distinguer.</p>",
+"help2": "<h3>Les règles de découpage</h3><p>Ce sont celles de la lecture syllabique au CP. Une consonne entre deux voyelles va avec la voyelle suivante (a-mi). Deux consonnes se séparent (por-te), sauf les groupes inséparables bl, br, ch, cl, cr, dr, fl, fr, gl, gr, gn, ph, pl, pr, th, tr, vr (ta-ble, li-vre). Les sons ou, ai, ei, au, eau, oi, eu, œu et les voyelles nasales an, en, in, on, un restent ensemble. Le e muet final et les terminaisons -es et -ent des verbes sont grisés (por-te, ils chan-tent).</p><h3>Les couleurs et les arcs</h3><p>Deux syllabes voisines n’ont jamais la même couleur : l’œil voit tout de suite où couper. Les arcs font le même travail en noir et blanc.</p><h3>Imprimer</h3><p>Imprimez à 100 %, sans « ajuster à la page ». Avec une imprimante noir et blanc, prenez bleu et orange ou noir et gris : le rouge et le bleu deviennent presque le même gris. Au Canada, le format Letter est choisi par défaut ; ailleurs, A4.</p><h3>Questions</h3><details><summary>Pourquoi « fi-lle » et pas « fil-le » ?</summary><p>Dans fille, ill fait un seul son, et beaucoup de méthodes le gardent entier. Si votre méthode coupe autrement, cliquez sur le mot et corrigez.</p></details><details><summary>Comment la fiche sait-elle que -ent est muet ?</summary><p>Elle le grise dans les verbes (ils jouent) et le garde dans souvent, le vent ou un moment. En cas d’erreur, cliquez sur le mot et touchez la lettre.</p></details><details><summary>Peut-on faire une fiche dans une autre langue ?</summary><p>Oui. Choisissez l’anglais, le russe ou l’ukrainien comme langue du texte : le découpage suit les règles de cette langue.</p></details><details><summary>Où mon texte est-il gardé ?</summary><p>Seulement dans votre navigateur et dans le lien. Rien n’est envoyé à un serveur, aucun compte n’est nécessaire.</p></details><details><summary>Est-ce utile pour un enfant dyslexique ?</summary><p>La lecture syllabique est une pratique scolaire courante, et beaucoup d’enfants lisent plus facilement en gros caractères avec des repères. Nous ne donnons pas de conseils médicaux : en cas de difficulté, parlez-en à une orthophoniste.</p></details>"
 }
 }</script>
 <script>
@@ -1053,7 +1060,7 @@ const EX={
       words:'ма́ма та́то ба́ба\nкі́шка соба́ка ри́ба\nя́блуко кали́на їжа́к\nсім’я́ подві́р’я здоро́в’я',
       phrases:'У Окса́ни є кі́шка.\nКі́шка спить на сті́льці.\nТара́с ло́вить м’яч.\nМи йде́мо гуля́ти.',
       pyr:'коро́ва\nкали́на\nбараба́н\nчерепа́ха\nУкраї́на',sample:'кали́на'},
-  en:{poem:"The sun is up, the sky is blue,\nA yellow bird sings just for you.\nThe kitten jumps, the puppy runs,\nLet’s play outside and have some fun!",
+  en:{poem:"The sun is up,\nthe sky is blue.\nA yellow bird\nsings just for you.\n\nThe kitten jumps,\nthe puppy runs.\nLet’s go outside\nand have some fun!",
       words:'cat dog sun\nrabbit kitten puppy\nbanana apple garden\nyellow purple window',
       phrases:'I can see a red hen.\nThe dog is in the garden.\nWe like to play outside.\nMy sister has a little kitten.',
       pyr:'banana\nbutterfly\ndinosaur\nrabbit\npumpkin',sample:'banana'},
@@ -1075,7 +1082,7 @@ const TAB={
       cp:['l m r s','p t d','ch j v f','br cr tr pr','bl cl fl pl'],vp:['a e i o u é','ou on an in','oi au eu ai'],dc:sp('l m r s t p'),dv:sp('a e i o u é'),up:0,k:'cv',
       sm:{cv:'ma',vc:'am',cvc:'mal'},ex:'quu'},
   en:{c:sp('b c d f g h j k l m n p r s t v w y z sh ch th wh bl cl fl gl pl sl br cr dr fr gr pr tr st sp sn sm sw'),v:sp('a e i o u ee ea oa ai oo ay'),
-      cp:['c b h m p r s','d f g l n t','sh ch th wh','bl cl fl pl','br cr dr tr'],vp:['a e i o u','ee ea oa ai'],dc:sp('c b h m p r s'),dv:sp('a e i o u'),up:0,k:'cvc',
+      cp:['b c h m p r s','d f g l n t','sh ch th wh','bl cl fl pl','br cr dr tr'],vp:['a e i o u','ee ea oa ai'],dc:sp('b c h m p r s'),dv:sp('a e i o u'),up:0,k:'cvc',
       fin:sp('t n p g d b m x ck ll ss sh'),sm:{cv:'ma',vc:'am',cvc:'mat'},ex:'ce, ci'}
 };
 const SKIP={
@@ -1294,9 +1301,9 @@ function layoutText(){
   }
   return{W:P.w,H:P.h,pages,empty:!lines.some(l=>l&&l.length),hit:1};
 }
-function cutPart(p,e){
+function cutPart(p,e,nost){
   const keep=s=>new Set([...s].filter(i=>i<e));
-  return{...p,letters:p.letters.slice(0,e),low:p.low.slice(0,e),cuts:p.cuts.filter(c=>c<e),muteSet:keep(p.muteSet),stress:keep(p.stress),orig:p};
+  return{...p,letters:p.letters.slice(0,e),low:p.low.slice(0,e),cuts:p.cuts.filter(c=>c<e),muteSet:keep(p.muteSet),stress:nost?new Set():keep(p.stress),orig:p};
 }
 function layoutPyr(){
   const P=PAPER[S.pp],st=S.st,avail=P.w-MARG.l-MARG.r,lim=P.h-MARG.b;
@@ -1307,7 +1314,8 @@ function layoutPyr(){
       const a=tok.seq.findIndex(i=>i.t==='p'),b=tok.seq.length-[...tok.seq].reverse().findIndex(i=>i.t==='p');
       const seq=tok.seq.slice(a,b),steps=[];
       seq.forEach((it,si)=>{if(it.t!=='p')return;const p=it.p,n=p.letters.length;(p.hasV?[...p.cuts.filter(c=>c>0&&c<n),n]:[n]).forEach(e=>steps.push([si,e]))});
-      const rows=steps.map(([si,e])=>layToken({seq:seq.slice(0,si+1).map((it,j)=>j===si?{t:'p',p:cutPart(it.p,e)}:it)},o));
+      // partial lines (ко, коро) carry no stress mark: it belongs to the whole word (коро́ва)
+      const rows=steps.map(([si,e],k)=>layToken({seq:seq.slice(0,si+1).map((it,j)=>j===si&&k<steps.length-1?{t:'p',p:cutPart(it.p,e,1)}:it)},o));
       return{rows,w:Math.max(...rows.map(r=>r.w)),o};
     });
   };
@@ -1423,7 +1431,6 @@ const setRadio=(name,v)=>{const r=document.querySelector(`input[name="${name}"][
 let chipSig='';
 function syncUI(){
   const m=S.m,tl=S.tl,T=TAB[tl];
-  document.body.dataset.sym=m;
   $$('[data-modes]').forEach(el=>{el.hidden=!el.dataset.modes.split(' ').includes(m)});
   setRadio('m',m);['st','pal','f','pp','pa','tst'].forEach(k=>setRadio(k,S[k]));setRadio('tk',tkOf());
   setRadio('fs',m==='table'?S.tfs:S.fs);setRadio('ls',S.ls);setRadio('lh',S.lh);
@@ -1501,11 +1508,12 @@ window.addEventListener('hashchange',()=>{const h=location.hash;if(h&&h!=='#s='+
 function setStatus(msg,ok){const st=$('#syStatus');st.textContent=msg||'';st.classList.toggle('ok',!!ok)}
 function tip(){
   const el=$('#syTipT'),p=$('#syTip');
-  if(S.m==='table'){p.hidden=!LAST.empty;el.textContent=LAST.empty?L.eTableEmpty:'';return}
+  const put=h=>{if(el.innerHTML!==h)el.innerHTML=h};
+  if(S.m==='table'){p.hidden=!LAST.empty;put(LAST.empty?esc(L.eTableEmpty):'');return}
   p.hidden=false;
-  if(LAST.empty){el.textContent=S.m==='pyr'?L.ePyrEmpty:L.eEmpty;return}
+  if(LAST.empty){put(esc(S.m==='pyr'?L.ePyrEmpty:L.eEmpty));return}
   const n=Object.keys(S.fx).length;
-  el.innerHTML=esc(cyrl(S.tl)?L.tipStress:S.tl==='fr'?L.tipFr:L.tipCut)+(n?` ${esc(fmt(L.tipFixed,{n}))} <button type="button" class="link-btn" id="syFixReset">${esc(L.fixReset)}</button>`:'');
+  put(esc(cyrl(S.tl)?L.tipStress:S.tl==='fr'?L.tipFr:L.tipCut)+(n?` ${esc(fmt(L.tipFixed,{n}))} <button type="button" class="link-btn" id="syFixReset">${esc(L.fixReset)}</button>`:''));
 }
 $('#syTip').addEventListener('click',e=>{if(e.target.id==='syFixReset'){S.fx={};closeEd();update()}});
 
@@ -1563,7 +1571,7 @@ function renderEd(p){
   const gap=(j,on)=>`<button type="button" class="sy-gp${on?' on':''}" data-g="${j}" aria-pressed="${on}" aria-label="${esc(fmt(on?L.edJoin:L.edSplit,{a:Ls[j-1],b:Ls[j]}))}"><span></span></button>`;
   const let1=j=>{
     const ch=esc(Ls[j]),st=p.stress.has(j),mu=p.muteSet.has(j);
-    if(canS&&V.includes(p.low[j]))return`<button type="button" class="sy-lt${st?' st':''}" data-l="${j}" aria-pressed="${st}" aria-label="${esc(fmt(L.edStress,{a:Ls[j]}))}">${ch}${st?'́':''}</button>`;
+    if(canS&&V.includes(p.low[j]))return`<button type="button" class="sy-lt${st?' st':''}" data-l="${j}" aria-pressed="${st}" aria-label="${esc(fmt(L.edStress,{a:Ls[j]}))}">${ch}</button>`;
     if(canM)return`<button type="button" class="sy-lt${mu?' mu':''}" data-l="${j}" aria-pressed="${mu}" aria-label="${esc(fmt(L.edMute,{a:Ls[j]}))}">${ch}</button>`;
     return`<span class="sy-lt">${ch}</span>`;
   };
