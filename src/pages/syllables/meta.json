@@ -1,0 +1,31 @@
+{
+  "kind": "tool",
+  "order": 3,
+  "slug": { "ru": "po-slogam", "uk": "po-skladakh", "en": "syllables", "fr": "syllabes" },
+  "nav": { "ru": "По слогам", "uk": "По складах", "en": "Syllables", "fr": "Syllabes" },
+  "title": {
+    "ru": "Читаем по слогам: слоговые таблицы и тексты распечатать",
+    "uk": "Читаємо по складах: таблиці складів і тексти для друку",
+    "en": "Syllable worksheets: free printable reading sheets",
+    "fr": "Lecture syllabique : syllabes colorées, fiches CP à imprimer"
+  },
+  "description": {
+    "ru": "Бесплатно: вставьте текст и распечатайте лист для чтения по слогам с дугами, цветами и ударениями. Слоговые таблицы МА-МО-МУ и пирамидки, PDF.",
+    "uk": "Безкоштовно: вставте текст і надрукуйте аркуш для читання по складах із дугами, кольорами й наголосами. Таблиці складів МА-МО-МУ, пірамідки, PDF.",
+    "en": "Make syllable worksheets for beginning readers: paste words or a poem, show syllables with scoops or colours, add syllable tables. Print or PDF, free.",
+    "fr": "Fiches de lecture CP gratuites : texte en syllabes colorées ou avec arcs, lettres muettes en gris, tableaux de syllabes BA BE BI. PDF à imprimer."
+  },
+  "card": {
+    "ru": "Тексты по слогам с дугами или цветами и ударениями, слоговые таблицы и пирамидки.",
+    "uk": "Тексти по складах із дугами чи кольорами й наголосами, таблиці складів і пірамідки.",
+    "en": "Reading sheets split into syllables with scoops or colours, syllable tables and word pyramids.",
+    "fr": "Textes en syllabes colorées ou avec arcs, lettres muettes en gris, tableaux de syllabes et pyramides."
+  },
+  "fonts": ["Andika:wght@400;700", "Nunito:wght@400;700"],
+  "credits": {
+    "ru": "Шрифты Andika (SIL International) и Nunito распространяются по лицензии SIL Open Font License.",
+    "uk": "Шрифти Andika (SIL International) і Nunito поширюються за ліцензією SIL Open Font License.",
+    "en": "Fonts: Andika (SIL International) and Nunito, under the SIL Open Font License.",
+    "fr": "Polices : Andika (SIL International) et Nunito, sous licence SIL Open Font License."
+  }
+}

@@ -1,4 +1,712 @@
+<style>
+/* Reading by syllables: text sheets, syllable tables, word pyramids.
+   Layout: mode switch over the stage; desktop = settings panel left, sticky action bar and sheets right;
+   phone = tip, sheets, settings, sticky action bar. Sheets are drawn in millimetres as SVG and redrawn
+   on a canvas for the PDF, so the preview, the print and the PDF match. */
+body.tool-syllables .sy-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+body.tool-syllables .sy-modes{border:0;margin:0 0 20px;padding:0;position:relative;z-index:1;min-width:0}
+body.tool-syllables .sy-modes .seg{max-width:640px;box-shadow:0 10px 24px -16px rgba(0,0,0,.5);border-color:var(--line)}
+body.tool-syllables .sy-modes .seg span{font-size:16px;padding:10px 12px;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;white-space:normal;line-height:1.2}
+body.tool-syllables .sy-modes .seg svg{width:22px;height:22px;flex:none}
+body.tool-syllables .sy-grid{display:flex;flex-direction:column;gap:18px}
+body.tool-syllables .sy-view{display:contents}
+body.tool-syllables .sy-tip{order:1}
+body.tool-syllables .sy-pages{order:2}
+body.tool-syllables .sy-panel{order:3}
+body.tool-syllables .sy-bar{order:4}
+@media(min-width:900px){
+  body.tool-syllables .sy-grid{display:grid;grid-template-columns:minmax(320px,370px) minmax(0,1fr);gap:28px;align-items:start}
+  body.tool-syllables .sy-view{display:block;position:relative;min-width:0}
+  body.tool-syllables .sy-panel{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+  body.tool-syllables .sy-bar{position:sticky;top:0;z-index:4;background:var(--paper);padding:10px 0 12px}
+}
+/* panel */
+body.tool-syllables .sy-panel{padding:20px 20px 14px}
+body.tool-syllables .sy-sec{border-top:1px solid var(--line);padding-top:16px;margin-top:4px}
+body.tool-syllables .sy-sec:first-child{border-top:0;padding-top:0;margin-top:0}
+body.tool-syllables .sy-h{display:block;margin:0 0 10px;padding:0;font-size:14px;font-weight:650;color:var(--green);letter-spacing:.01em}
+body.tool-syllables fieldset.field{min-width:0}
+body.tool-syllables .sy-panel textarea{font:18px/1.45 "Andika",var(--font);min-height:150px}
+body.tool-syllables .sy-panel .chips{margin-top:10px}
+body.tool-syllables .sy-panel .seg span{padding:8px 6px}
+body.tool-syllables .sy-seg-sm span{font-size:14px}
+body.tool-syllables .sy-cards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+body.tool-syllables .sy-card{position:relative;cursor:pointer;display:block}
+body.tool-syllables .sy-card input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+body.tool-syllables .sy-card>span{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;height:100%;padding:10px 8px 8px;border:1px solid var(--line-2);border-radius:9px;background:#fff}
+body.tool-syllables .sy-card .sy-art{display:flex;align-items:center;justify-content:center;height:40px;width:100%}
+body.tool-syllables .sy-card .sy-art svg{height:40px;width:auto;max-width:100%}
+body.tool-syllables .sy-card b{font-weight:550;font-size:15px}
+body.tool-syllables .sy-card:hover>span{border-color:var(--ink)}
+body.tool-syllables .sy-card input:checked+span{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:var(--cream)}
+body.tool-syllables .sy-card input:focus-visible+span{outline:2px solid var(--red);outline-offset:2px}
+body.tool-syllables .sy-abc .chip{font:500 18px/1 "Andika",var(--font);min-width:44px;min-height:42px;padding:6px 10px}
+body.tool-syllables .sy-pre{margin-bottom:8px}
+body.tool-syllables .sy-pre .chip{font-size:14px;min-height:36px}
+body.tool-syllables .sy-pre .chip.sy-lt-pre{font-family:"Andika",var(--font);font-size:16px}
+body.tool-syllables .sy-tks{font-weight:400;opacity:.75;font-size:14px}
+body.tool-syllables .sy-row2{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}
+body.tool-syllables #syReset{margin-top:2px}
+/* bar */
+body.tool-syllables .sy-short{display:none}
+@media(max-width:560px){body.tool-syllables .sy-full{display:none}body.tool-syllables .sy-short{display:inline}body.tool-syllables .sy-bar .count{display:none}body.tool-syllables .sy-bar .btn{padding:11px 14px;flex:1 1 auto}}
+/* tip line over the sheets */
+body.tool-syllables .sy-tip{display:flex;gap:10px;align-items:flex-start;margin:0;font-size:15px;color:var(--muted);line-height:1.45}
+body.tool-syllables .sy-tip svg{flex:none;width:20px;height:20px;margin-top:1px;color:var(--green)}
+body.tool-syllables .sy-tip .link-btn{padding:0;font-size:15px}
+@media(min-width:900px){body.tool-syllables .sy-tip{margin:0 0 14px}}
+/* sheets */
+body.tool-syllables .sy-pages{display:grid;gap:26px;justify-items:center;padding-bottom:6px}
+body.tool-syllables .sy-pages .sheet{width:100%;max-width:820px;height:auto}
+body.tool-syllables .sheet text{font-variant-ligatures:none}
+body.tool-syllables .sy-hit{fill:transparent;cursor:pointer;outline:none}
+body.tool-syllables .sy-hit:hover{fill:rgba(207,58,47,.07)}
+body.tool-syllables .sy-hit:focus-visible,body.tool-syllables .sy-hit.on{fill:rgba(207,58,47,.09);stroke:var(--red);stroke-width:.45}
+@media(max-width:899px){
+  body.tool-syllables .sy-pages{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;padding:2px 2px 18px;margin:0 -2px;justify-content:flex-start}
+  body.tool-syllables .sy-pages .sheet{flex:0 0 88%;scroll-snap-align:center}
+  body.tool-syllables .sy-pages .sheet:only-child{flex-basis:100%}
+}
+/* word editor */
+body.tool-syllables .sy-wed{position:absolute;z-index:6;width:min(560px,100%);background:#fff;border:1px solid var(--line-2);border-radius:12px;box-shadow:0 22px 44px -20px rgba(0,0,0,.5);padding:14px 16px 12px}
+body.tool-syllables .sy-wed-t{margin:0 0 4px;font-weight:650;font-size:15px;color:var(--muted)}
+body.tool-syllables .sy-wed-w{display:flex;flex-wrap:wrap;align-items:flex-start;row-gap:8px;padding:4px 0 2px}
+body.tool-syllables .sy-s{display:inline-flex;position:relative;padding-bottom:12px}
+body.tool-syllables .sy-s::after{content:"";position:absolute;left:5px;right:5px;bottom:2px;height:11px;border:3px solid var(--green);border-top:0;border-radius:0 0 50% 50%/0 0 100% 100%;pointer-events:none}
+body.tool-syllables .sy-lt{display:inline-flex;align-items:center;justify-content:center;font:400 36px/1 "Andika",var(--font);min-width:36px;height:58px;padding:0 3px;margin:0;border:0;background:none;color:var(--ink);border-radius:8px}
+body.tool-syllables button.sy-lt{cursor:pointer}
+body.tool-syllables button.sy-lt:hover{background:var(--cream)}
+body.tool-syllables .sy-lt.mu{color:#a9afac}
+body.tool-syllables .sy-lt.st{color:var(--red-2)}
+body.tool-syllables .sy-gp{position:relative;width:24px;height:58px;margin:0 -3px;padding:0;border:0;background:none;cursor:pointer;border-radius:6px}
+body.tool-syllables .sy-gp span{position:absolute;left:50%;top:12px;bottom:12px;width:2px;margin-left:-1px;border-radius:2px;background:transparent}
+body.tool-syllables .sy-gp:hover span{background:var(--line-2)}
+body.tool-syllables .sy-gp.on{margin:0 1px}
+body.tool-syllables .sy-gp.on span{background:var(--red);width:3px;margin-left:-1.5px;top:6px;bottom:6px}
+body.tool-syllables .sy-wed .hint{margin:4px 0 8px}
+body.tool-syllables .sy-wed-a{display:flex;justify-content:space-between;align-items:center;gap:12px}
+body.tool-syllables .sy-wed-a .link-btn:disabled{color:var(--muted);text-decoration:none;cursor:default}
+@media(max-width:899px){body.tool-syllables .sy-wed{position:fixed;left:8px;right:8px;top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:auto;max-height:62vh;overflow:auto}}
+@media print{
+  body.tool-syllables .stage{padding:0!important;margin:0!important}
+  body.tool-syllables .stage .wrap{padding:0!important;max-width:none!important}
+  body.tool-syllables .sy-modes,body.tool-syllables .sy-panel,body.tool-syllables .sy-bar,body.tool-syllables .sy-tip,body.tool-syllables .sy-wed{display:none!important}
+  body.tool-syllables .sy-grid,body.tool-syllables .sy-view,body.tool-syllables .sy-pages{display:block!important;overflow:visible!important;padding:0!important;margin:0!important}
+  body.tool-syllables .sy-pages .sheet{box-shadow:none;border-radius:0;margin:0;break-after:page;max-width:none}
+  body.tool-syllables .sy-pages .sheet:last-child{break-after:auto}
+  body.tool-syllables .sy-hit{fill:transparent!important;stroke:none!important}
+}
+</style>
+<style id="syPageCss"></style>
+
+<section class="hero"><div class="wrap">
+  <h1 data-i="h1">Читаем по слогам</h1>
+  <p class="lede" data-i="lede">Вставьте стишок или слова, и получится лист для чтения по слогам.</p>
+</div></section>
+
+<div class="stage"><div class="wrap">
+  <fieldset class="sy-modes no-print">
+    <legend class="sy-sr" data-i="modeLegend">Что сделать</legend>
+    <div class="seg">
+      <label><input type="radio" name="m" value="text" checked><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9q3.5 4 7 0M13 9q4 4 8 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3 15h18M3 19h12" stroke="currentColor" stroke-width="2" stroke-linecap="round" opacity=".55"/></svg><span data-i="mText">Текст по слогам</span></span></label>
+      <label><input type="radio" name="m" value="table"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 4v16M15 4v16M3 12h18" stroke="currentColor" stroke-width="2"/></svg><span data-i="mTable">Таблица слогов</span></span></label>
+      <label><input type="radio" name="m" value="pyr"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h6M6 12h12M3 18h18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg><span data-i="mPyr">Пирамидка</span></span></label>
+    </div>
+  </fieldset>
+
+  <div class="sy-grid">
+    <form class="panel sy-panel no-print" id="syForm" autocomplete="off">
+      <div class="sy-sec">
+        <div class="field">
+          <label for="syTl" data-i="tlLabel">Язык текста и правила деления</label>
+          <select id="syTl"></select>
+        </div>
+        <div class="field" data-modes="text">
+          <label for="syText" data-i="txtLabel">Текст для чтения</label>
+          <textarea id="syText" rows="6" spellcheck="false"></textarea>
+          <p class="hint" id="syTextHint"></p>
+          <div class="chips" id="syPresets" role="group" data-i-attr="aria-label:preLabel"></div>
+        </div>
+        <div class="field" data-modes="pyr">
+          <label for="syPw" data-i="pwLabel">Слова для пирамидок</label>
+          <textarea id="syPw" rows="6" spellcheck="false"></textarea>
+          <p class="hint" data-i="pwHint">По одному слову на строку.</p>
+          <div class="chips" id="syPwP" role="group" data-i-attr="aria-label:preLabel"></div>
+        </div>
+        <div data-modes="table">
+          <p class="sy-h" id="syTcH" data-i="tcLegend">Согласные</p>
+          <div class="chips sy-pre" id="syTcP"></div>
+          <div class="chips sy-abc" id="syTc" role="group" aria-labelledby="syTcH"></div>
+          <p class="sy-h" id="syTvH" style="margin-top:16px" data-i="tvLegend">Гласные</p>
+          <div class="chips sy-pre" id="syTvP"></div>
+          <div class="chips sy-abc" id="syTv" role="group" aria-labelledby="syTvH"></div>
+        </div>
+      </div>
+
+      <div class="sy-sec" data-modes="text pyr">
+        <fieldset class="field">
+          <legend class="sy-h" data-i="secStyle">Как показать слоги</legend>
+          <div class="sy-cards">
+            <label class="sy-card"><input type="radio" name="st" value="arc"><span><span class="sy-art" data-art="arc"></span><b data-i="stArc">Дуги</b></span></label>
+            <label class="sy-card"><input type="radio" name="st" value="col"><span><span class="sy-art" data-art="col"></span><b data-i="stCol">Цвета</b></span></label>
+            <label class="sy-card"><input type="radio" name="st" value="hyph"><span><span class="sy-art" data-art="hyph"></span><b data-i="stHyph">Дефисы</b></span></label>
+            <label class="sy-card"><input type="radio" name="st" value="space"><span><span class="sy-art" data-art="space"></span><b data-i="stSpace">Пробелы</b></span></label>
+          </div>
+        </fieldset>
+        <fieldset class="field" id="syPalF">
+          <legend data-i="palLegend">Цвета слогов</legend>
+          <div class="seg sy-seg-sm">
+            <label><input type="radio" name="pal" value="rb"><span data-i="palRb">Красный и синий</span></label>
+            <label><input type="radio" name="pal" value="bo"><span data-i="palBo">Синий и оранжевый</span></label>
+            <label><input type="radio" name="pal" value="bw"><span data-i="palBw">Чёрный и серый</span></label>
+          </div>
+          <p class="hint" data-i="palHint">Для чёрно-белого принтера.</p>
+        </fieldset>
+        <label class="check" id="sySilL"><input type="checkbox" id="sySil"><span data-i="silent">Немые буквы светло-серым</span></label>
+        <fieldset class="field" data-modes="pyr">
+          <legend data-i="alignLegend">Выравнивание</legend>
+          <div class="seg">
+            <label><input type="radio" name="pa" value="c"><span data-i="alignC">По центру</span></label>
+            <label><input type="radio" name="pa" value="l"><span data-i="alignL">Лесенкой</span></label>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="sy-sec" data-modes="table">
+        <fieldset class="field">
+          <legend class="sy-h" data-i="tkLegend">Какие слоги</legend>
+          <div class="seg sy-seg-sm">
+            <label><input type="radio" name="tk" value="cv"><span><span data-i="tkCV">Прямые</span> <span class="sy-tks" data-k="cv"></span></span></label>
+            <label><input type="radio" name="tk" value="vc"><span><span data-i="tkVC">Обратные</span> <span class="sy-tks" data-k="vc"></span></span></label>
+            <label id="syTkCvc"><input type="radio" name="tk" value="cvc"><span><span data-i="tkCVC">Закрытые</span> <span class="sy-tks" data-k="cvc"></span></span></label>
+          </div>
+        </fieldset>
+        <div class="field" id="syTfF">
+          <label for="syTf" data-i="tFinal">Последняя буква</label>
+          <select id="syTf"></select>
+        </div>
+        <label class="check" id="sySkipL"><input type="checkbox" id="sySkip"><span id="sySkipT"></span></label>
+        <fieldset class="field">
+          <legend data-i="tstLegend">Пометки</legend>
+          <div class="seg sy-seg-sm">
+            <label><input type="radio" name="tst" value="arc"><span data-i="tstArc">Дуги</span></label>
+            <label><input type="radio" name="tst" value="col"><span data-i="tstCol">Цвета по столбцам</span></label>
+            <label><input type="radio" name="tst" value="none"><span data-i="tstNone">Без пометок</span></label>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="sy-sec">
+        <p class="sy-h" data-i="secLetters">Буквы</p>
+        <fieldset class="field">
+          <legend data-i="sizeLegend">Размер, пт</legend>
+          <div class="seg">
+            <label><input type="radio" name="fs" value="0"><span>24</span></label>
+            <label><input type="radio" name="fs" value="1"><span>32</span></label>
+            <label><input type="radio" name="fs" value="2"><span>40</span></label>
+            <label><input type="radio" name="fs" value="3"><span>52</span></label>
+            <label><input type="radio" name="fs" value="4"><span>72</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="field">
+          <legend data-i="fontLegend">Шрифт</legend>
+          <div class="seg">
+            <label><input type="radio" name="f" value="a"><span style="font-family:Andika,var(--font);font-size:17px">Andika</span></label>
+            <label><input type="radio" name="f" value="n"><span style="font-family:Nunito,var(--font);font-size:17px">Nunito</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="field">
+          <legend data-i="lsLegend">Между буквами</legend>
+          <div class="seg sy-seg-sm">
+            <label><input type="radio" name="ls" value="0"><span data-i="lsN">Обычно</span></label>
+            <label><input type="radio" name="ls" value="1"><span data-i="lsW">Шире</span></label>
+            <label><input type="radio" name="ls" value="2"><span data-i="lsX">Широко</span></label>
+          </div>
+        </fieldset>
+        <fieldset class="field">
+          <legend data-i="lhLegend">Между строками</legend>
+          <div class="seg sy-seg-sm">
+            <label><input type="radio" name="lh" value="0"><span data-i="lhN">Обычно</span></label>
+            <label><input type="radio" name="lh" value="1"><span data-i="lhW">Больше</span></label>
+            <label><input type="radio" name="lh" value="2"><span data-i="lhX">Просторно</span></label>
+          </div>
+        </fieldset>
+        <label class="check"><input type="checkbox" id="syUp"><span data-i="upper">Все буквы заглавные</span></label>
+        <label class="check"><input type="checkbox" id="syBold"><span data-i="bold">Жирные буквы</span></label>
+      </div>
+
+      <div class="sy-sec">
+        <fieldset class="field">
+          <legend class="sy-h" data-i="paperLegend">Бумага</legend>
+          <div class="seg">
+            <label><input type="radio" name="pp" value="letter"><span>Letter</span></label>
+            <label><input type="radio" name="pp" value="a4"><span>A4</span></label>
+          </div>
+        </fieldset>
+        <button type="button" class="link-btn" id="syReset" data-i="reset">Сбросить все настройки</button>
+      </div>
+    </form>
+
+    <div class="sy-view" id="syView">
+      <div class="bar sticky sy-bar no-print" id="syBar">
+        <span class="count" id="syCount"></span>
+        <button type="button" class="btn btn-ghost" id="syCopy"><span class="sy-full" data-i="copy">Копировать ссылку</span><span class="sy-short" data-i="copyShort">Ссылка</span></button>
+        <button type="button" class="btn btn-ghost" id="syPrint" data-i="print">Печать</button>
+        <button type="button" class="btn btn-primary" id="syPdf" data-i="pdf">Скачать PDF</button>
+        <p class="status" id="syStatus" role="status" aria-live="polite"></p>
+      </div>
+      <p class="sy-tip no-print" id="syTip" aria-live="polite"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11m0-1.5a1.5 1.5 0 0 1 3 0V11m0-.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-.6a6 6 0 0 1-4.7-2.3L4.5 15.6a1.6 1.6 0 0 1 2.4-2.1L9 15.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="syTipT"></span></p>
+      <div class="sy-pages" id="syPages" role="region" data-i-attr="aria-label:preview"></div>
+      <div class="sy-wed no-print" id="syWed" role="dialog" aria-labelledby="syWedT" hidden></div>
+    </div>
+  </div>
+</div></div>
+
+<section class="help"><div class="wrap"><div class="cols"><div data-i-html="help1"></div><div data-i-html="help2"></div></div></div></section>
+
+<script type="application/json" id="i18n">{
+"ru": {
+"h1": "Читаем по слогам",
+"lede": "Вставьте стишок или слова — получится лист для чтения по слогам: с дугами или цветными слогами, с ударениями. Ещё здесь есть слоговые таблицы и пирамидки. Бесплатно, без регистрации.",
+"modeLegend": "Что сделать",
+"mText": "Текст по слогам",
+"mTable": "Таблица слогов",
+"mPyr": "Пирамидка",
+"tlLabel": "Язык текста и правила деления",
+"tl_ru": "Русский",
+"tl_uk": "Украинский",
+"tl_en": "Английский",
+"tl_fr": "Французский",
+"txtLabel": "Текст для чтения",
+"hintStress": "Ударение: апостроф после гласной (ма'ма) или нажмите на слово на листе.",
+"hintEn": "Деление английских слов приблизительное: нажмите на слово на листе, чтобы поправить.",
+"hintFr": "Нажмите на слово на листе, чтобы поправить деление или немые буквы.",
+"preLabel": "Готовые тексты",
+"prePoem": "Стишок",
+"preWords": "Слова",
+"prePhrases": "Фразы",
+"preSample": "Пример",
+"preClear": "Очистить",
+"pwLabel": "Слова для пирамидок",
+"pwHint": "По одному слову на строку. Слово собирается по слогам: ко, коро, корова.",
+"secStyle": "Как показать слоги",
+"stArc": "Дуги",
+"stCol": "Цвета",
+"stHyph": "Дефисы",
+"stSpace": "Пробелы",
+"palLegend": "Цвета слогов",
+"palRb": "Красный и синий",
+"palBo": "Синий и оранжевый",
+"palBw": "Чёрный и серый",
+"palHint": "Для чёрно-белого принтера берите «синий и оранжевый» или «чёрный и серый»: красный и синий при такой печати почти сливаются.",
+"silent": "Немые буквы светло-серым",
+"alignLegend": "Выравнивание",
+"alignC": "По центру",
+"alignL": "Лесенкой",
+"tcLegend": "Согласные",
+"tvLegend": "Гласные",
+"tAll": "Все",
+"tClear": "Убрать все",
+"tkLegend": "Какие слоги",
+"tkCV": "Прямые",
+"tkVC": "Обратные",
+"tkCVC": "Закрытые",
+"tFinal": "Последняя буква",
+"tSkip": "Пропускать сочетания, которых нет в языке",
+"tstLegend": "Пометки",
+"tstArc": "Дуги",
+"tstCol": "Цвета",
+"tstNone": "Без пометок",
+"secLetters": "Буквы",
+"sizeLegend": "Размер, пт",
+"fontLegend": "Шрифт",
+"lsLegend": "Между буквами",
+"lsN": "Обычно",
+"lsW": "Шире",
+"lsX": "Широко",
+"lhLegend": "Между строками",
+"lhN": "Обычно",
+"lhW": "Больше",
+"lhX": "Просторно",
+"upper": "Все буквы заглавные",
+"bold": "Жирные буквы",
+"paperLegend": "Бумага",
+"reset": "Сбросить все настройки",
+"copy": "Копировать ссылку",
+"copyShort": "Ссылка",
+"print": "Печать",
+"pdf": "Скачать PDF",
+"copied": "Ссылка скопирована. В ней сохранены текст, настройки и исправления.",
+"copyFail": "Не удалось скопировать. Скопируйте адрес страницы из строки браузера.",
+"tipStress": "Нажмите на слово на листе, чтобы поправить деление на слоги или поставить ударение.",
+"tipFr": "Нажмите на слово на листе, чтобы поправить деление на слоги или немые буквы.",
+"tipCut": "Нажмите на слово на листе, чтобы поправить деление на слоги.",
+"tipFixed": "Исправлено слов: {n}.",
+"fixReset": "Вернуть автоматическое деление",
+"edTitle": "Слово «{w}»",
+"edSplit": "Разделить между «{a}» и «{b}»",
+"edJoin": "Соединить «{a}» и «{b}»",
+"edStress": "Ударение на «{a}»",
+"edMute": "Немая буква «{a}»",
+"edHintCut": "Нажимайте между буквами, чтобы разделить или соединить слоги. Исправление действует для всех таких слов в тексте.",
+"edHintStress": "Нажмите на гласную, чтобы поставить или убрать ударение.",
+"edHintMute": "Нажмите на букву, чтобы сделать её немой (серой) или обычной.",
+"edAuto": "Как было",
+"edDone": "Готово",
+"editWord": "Поправить слово «{w}»",
+"preview": "Предпросмотр листа",
+"sheet": "Лист {i} из {n}",
+"sheets_one": "{n} лист",
+"sheets_few": "{n} листа",
+"sheets_many": "{n} листов",
+"sheets_other": "{n} листа",
+"prep": "Готовлю {i} из {n}…",
+"eFont": "Шрифт не загрузился, лист показан запасным шрифтом. Проверьте интернет и обновите страницу.",
+"eLib": "Не удалось загрузить модуль PDF. Проверьте интернет и попробуйте ещё раз.",
+"eGen": "Не получилось сохранить PDF. Попробуйте ещё раз.",
+"eEmpty": "Впишите текст — лист появится здесь.",
+"eTableEmpty": "Выберите хотя бы одну согласную и одну гласную.",
+"ePyrEmpty": "Впишите слова для пирамидок.",
+"fileText": "По слогам",
+"fileTable": "Таблица слогов",
+"filePyr": "Пирамидка",
+"help1": "<h2>Как устроено чтение по слогам</h2><p>Слог — кусочек слова, который произносят на одном выдохе. В каждом слоге одна гласная: ма-ши-на, ко-шка, дом. Ребёнку, который уже знает буквы, трудно сразу охватить длинное слово, а два-три коротких кусочка ему по силам. Дуги под словом показывают эти кусочки и подсказывают: читай слитно, а не по буквам.</p><h3>Как сделать лист</h3><ol><li>Вставьте стишок, слова или несколько фраз. Пример можно стереть.</li><li>Выберите, как показать слоги: дуги, как в школьных тетрадях, цветные слоги, дефисы или пробелы.</li><li>Поставьте ударения: нажмите на слово на листе, потом на гласную. Или прямо в тексте: апостроф после гласной, ма'ма.</li><li>Если слово разделено не так, как привыкли вы или учитель, нажмите на него и коснитесь промежутка между буквами. Исправление действует для всех таких слов и сохраняется в ссылке.</li><li>Скачайте PDF или распечатайте. Ссылкой можно поделиться в мессенджере: она откроет тот же лист.</li></ol><h3>Как заниматься</h3><p>Пять минут каждый день полезнее одного долгого занятия. Ребёнок ведёт пальцем по дуге и тянет слог целиком: «ма-а», «ши-и», а потом читает слово ещё раз, быстрее. Начните с таблицы слогов (МА МО МУ), затем возьмите пирамидку, где слово растёт по кусочку: ко, коро, корова. Когда дуги станут не нужны, распечатайте тот же текст с дефисами, а потом без пометок.</p><p>Многие учителя и логопеды используют такие листы на занятиях, в том числе в субботних русских школах. Шрифт Andika сделан для начинающих читателей: у него простые, хорошо различимые буквы.</p>",
+"help2": "<h3>По каким правилам делятся слова</h3><p>Школьный принцип для чтения: в каждом слоге одна гласная, слог по возможности открытый (ма-ма, ко-шка, се-стра). Й, Ь и Ъ остаются с предыдущими буквами (чай-ка, паль-то, подъ-езд), двойные согласные разделяются (ван-на, кас-са). Сонорные Л, М, Н, Р перед согласной остаются в первом слоге (пар-та, лам-па): так делают многие школьные пособия. Приставки программа не различает, поэтому «по-дход» поправьте на «под-ход» вручную.</p><h3>Дуги и цвета</h3><p>Дуга — один слог, который читают на одном дыхании. Цвета делают то же самое без дуг: соседние слоги разного цвета, и граница видна сразу. Ударение отмечено чёрточкой над гласной.</p><h3>Печать</h3><p>Печатайте в масштабе 100 %, без «подогнать по размеру». Для чёрно-белого принтера выберите «синий и оранжевый» или «чёрный и серый»: красный и синий в серых тонах почти не различаются. В Канаде и США обычно бумага Letter, в Европе — A4.</p><h3>Вопросы</h3><details><summary>Почему слово разделено не так, как в учебнике?</summary><p>Правила деления в пособиях разные: «ко-шка» или «кош-ка», «семь-я» или «се-мья». Нажмите на слово и разделите так, как принято у вашего учителя.</p></details><details><summary>Как убрать ударение?</summary><p>Нажмите на слово, затем ещё раз на ударную гласную. Знак ударения можно стереть и прямо в тексте.</p></details><details><summary>Можно сделать лист на другом языке?</summary><p>Да. Выберите язык текста: украинский, английский или французский. Деление пойдёт по правилам этого языка, а надписи останутся по-русски.</p></details><details><summary>Где хранится мой текст?</summary><p>Только в вашем браузере и в ссылке. На сервер ничего не отправляется, регистрация не нужна.</p></details><details><summary>Подойдёт ли это ребёнку с трудностями чтения?</summary><p>Чтение по слогам — обычный школьный приём, и крупный шрифт с дугами многим удобен. Мы не даём медицинских советов: если чтение даётся тяжело, посоветуйтесь с логопедом.</p></details>"
+},
+"uk": {
+"h1": "Читаємо по складах",
+"lede": "Вставте віршик або слова — вийде аркуш для читання по складах: з дугами чи кольоровими складами, з наголосами. Тут також є таблиці складів і пірамідки. Безкоштовно, без реєстрації.",
+"modeLegend": "Що зробити",
+"mText": "Текст по складах",
+"mTable": "Таблиця складів",
+"mPyr": "Пірамідка",
+"tlLabel": "Мова тексту й правила поділу",
+"tl_ru": "Російська",
+"tl_uk": "Українська",
+"tl_en": "Англійська",
+"tl_fr": "Французька",
+"txtLabel": "Текст для читання",
+"hintStress": "Наголос: апостроф після голосної (ма'ма) або натисніть на слово на аркуші. Апостроф після приголосної — це літера (сім'я).",
+"hintEn": "Поділ англійських слів приблизний: натисніть на слово на аркуші, щоб виправити.",
+"hintFr": "Натисніть на слово на аркуші, щоб виправити поділ або німі літери.",
+"preLabel": "Готові тексти",
+"prePoem": "Віршик",
+"preWords": "Слова",
+"prePhrases": "Речення",
+"preSample": "Приклад",
+"preClear": "Очистити",
+"pwLabel": "Слова для пірамідок",
+"pwHint": "По одному слову в рядку. Слово складається по складах: ко, коро, корова.",
+"secStyle": "Як показати склади",
+"stArc": "Дуги",
+"stCol": "Кольори",
+"stHyph": "Дефіси",
+"stSpace": "Пробіли",
+"palLegend": "Кольори складів",
+"palRb": "Червоний і синій",
+"palBo": "Синій і помаранчевий",
+"palBw": "Чорний і сірий",
+"palHint": "Для чорно-білого принтера беріть «синій і помаранчевий» або «чорний і сірий»: червоний і синій у такому друці майже зливаються.",
+"silent": "Німі літери світло-сірим",
+"alignLegend": "Вирівнювання",
+"alignC": "По центру",
+"alignL": "Драбинкою",
+"tcLegend": "Приголосні",
+"tvLegend": "Голосні",
+"tAll": "Усі",
+"tClear": "Прибрати всі",
+"tkLegend": "Які склади",
+"tkCV": "Прямі",
+"tkVC": "Обернені",
+"tkCVC": "Закриті",
+"tFinal": "Остання літера",
+"tSkip": "Пропускати сполучення, яких немає в мові",
+"tstLegend": "Позначки",
+"tstArc": "Дуги",
+"tstCol": "Кольори",
+"tstNone": "Без позначок",
+"secLetters": "Літери",
+"sizeLegend": "Розмір, пт",
+"fontLegend": "Шрифт",
+"lsLegend": "Між літерами",
+"lsN": "Звичайно",
+"lsW": "Ширше",
+"lsX": "Широко",
+"lhLegend": "Між рядками",
+"lhN": "Звичайно",
+"lhW": "Більше",
+"lhX": "Просторо",
+"upper": "Усі літери великі",
+"bold": "Жирні літери",
+"paperLegend": "Папір",
+"reset": "Скинути всі налаштування",
+"copy": "Копіювати посилання",
+"copyShort": "Посилання",
+"print": "Друк",
+"pdf": "Завантажити PDF",
+"copied": "Посилання скопійовано. У ньому збережено текст, налаштування й виправлення.",
+"copyFail": "Не вдалося скопіювати. Скопіюйте адресу сторінки з рядка браузера.",
+"tipStress": "Натисніть на слово на аркуші, щоб виправити поділ на склади або поставити наголос.",
+"tipFr": "Натисніть на слово на аркуші, щоб виправити поділ на склади або німі літери.",
+"tipCut": "Натисніть на слово на аркуші, щоб виправити поділ на склади.",
+"tipFixed": "Виправлено слів: {n}.",
+"fixReset": "Повернути автоматичний поділ",
+"edTitle": "Слово «{w}»",
+"edSplit": "Розділити між «{a}» і «{b}»",
+"edJoin": "З’єднати «{a}» і «{b}»",
+"edStress": "Наголос на «{a}»",
+"edMute": "Німа літера «{a}»",
+"edHintCut": "Натискайте між літерами, щоб розділити або з’єднати склади. Виправлення діє для всіх таких слів у тексті.",
+"edHintStress": "Натисніть на голосну, щоб поставити або прибрати наголос.",
+"edHintMute": "Натисніть на літеру, щоб зробити її німою (сірою) або звичайною.",
+"edAuto": "Як було",
+"edDone": "Готово",
+"editWord": "Виправити слово «{w}»",
+"preview": "Попередній перегляд аркуша",
+"sheet": "Аркуш {i} з {n}",
+"sheets_one": "{n} аркуш",
+"sheets_few": "{n} аркуші",
+"sheets_many": "{n} аркушів",
+"sheets_other": "{n} аркуша",
+"prep": "Готую {i} з {n}…",
+"eFont": "Шрифт не завантажився, аркуш показано запасним шрифтом. Перевірте інтернет і оновіть сторінку.",
+"eLib": "Не вдалося завантажити модуль PDF. Перевірте інтернет і спробуйте ще раз.",
+"eGen": "Не вдалося зберегти PDF. Спробуйте ще раз.",
+"eEmpty": "Впишіть текст — аркуш з’явиться тут.",
+"eTableEmpty": "Оберіть хоча б одну приголосну й одну голосну.",
+"ePyrEmpty": "Впишіть слова для пірамідок.",
+"fileText": "По складах",
+"fileTable": "Таблиця складів",
+"filePyr": "Пірамідка",
+"help1": "<h2>Як читати по складах</h2><p>Склад — частинка слова, яку вимовляють на одному видиху. У кожному складі одна голосна: ма-ши-на, кі-шка, дім. Дитині, яка вже знає літери, важко одразу охопити довге слово, а дві-три короткі частинки їй під силу. Дуги під словом показують ці частинки й підказують: читай злито, а не по літерах.</p><h3>Як зробити аркуш</h3><ol><li>Вставте віршик, слова чи кілька речень. Приклад можна стерти.</li><li>Оберіть, як показати склади: дуги, як у шкільних зошитах, кольорові склади, дефіси або пробіли.</li><li>Поставте наголоси: натисніть на слово на аркуші, потім на голосну. Або просто в тексті: апостроф після голосної, ма'ма. Апостроф після приголосної програма вважає літерою, як у слові сім’я.</li><li>Якщо слово поділено не так, як звикли ви чи вчителька, натисніть на нього й торкніться проміжку між літерами. Виправлення діє для всіх таких слів і зберігається в посиланні.</li><li>Завантажте PDF або надрукуйте. Посиланням можна поділитися в месенджері: воно відкриє той самий аркуш.</li></ol><h3>Як займатися</h3><p>П’ять хвилин щодня корисніші за одне довге заняття. Дитина веде пальцем по дузі й тягне склад цілком: «ма-а», «ши-и», а потім читає слово ще раз, швидше. Почніть із таблиці складів (МА МО МУ МИ МІ), далі візьміть пірамідку, де слово росте частинками: ко, коро, корова. Коли дуги стануть зайві, надрукуйте той самий текст із дефісами, а згодом без позначок.</p><p>Багато вчителів і логопедів використовують такі аркуші на заняттях, зокрема в суботніх українських школах. Шрифт Andika створено для тих, хто вчиться читати: прості, добре розрізнювані літери.</p>",
+"help2": "<h3>За якими правилами діляться слова</h3><p>Шкільний принцип для читання: у кожному складі одна голосна, склад по можливості відкритий (ма-ма, кі-шка, се-стра). Й і Ь залишаються з попередніми літерами (чай-ка, паль-то), подвоєні приголосні розділяються (жит-тя, знан-ня). Сонорні В, Л, М, Н, Р перед приголосною залишаються в першому складі (сон-це, лав-ка): так роблять багато шкільних посібників. Апостроф не відривається від свого складу (сі-м’я, здо-ро-в’я), а ДЖ і ДЗ, коли це один звук, не розділяються (хо-джу, ґу-дзик). Після префіксів від-, під-, над- це два звуки: під-зем-ний. Інші префікси програма не розрізняє, тож такі слова виправте вручну.</p><h3>Дуги й кольори</h3><p>Дуга — один склад, який читають на одному подиху. Кольори роблять те саме без дуг: сусідні склади різного кольору, і межу видно одразу. Наголос позначено рискою над голосною.</p><h3>Друк</h3><p>Друкуйте в масштабі 100 %, без «припасувати до сторінки». Для чорно-білого принтера оберіть «синій і помаранчевий» або «чорний і сірий». У Канаді та США зазвичай папір Letter, у Європі — A4.</p><h3>Запитання</h3><details><summary>Чому слово поділено не так, як у підручнику?</summary><p>Правила поділу в посібниках різні: «кі-шка» чи «кіш-ка», «ла-стів-ка» чи «лас-тів-ка». Натисніть на слово й поділіть так, як заведено у вашого вчителя.</p></details><details><summary>Як прибрати наголос?</summary><p>Натисніть на слово, потім ще раз на наголошену голосну. Знак наголосу можна стерти й просто в тексті.</p></details><details><summary>Чи можна зробити аркуш іншою мовою?</summary><p>Так. Оберіть мову тексту: російську, англійську чи французьку. Поділ піде за правилами цієї мови, а написи залишаться українською.</p></details><details><summary>Де зберігається мій текст?</summary><p>Лише у вашому браузері та в посиланні. На сервер нічого не надсилається, реєстрація не потрібна.</p></details><details><summary>Чи підійде це дитині, якій важко читати?</summary><p>Читання по складах — звичайний шкільний прийом, і великий шрифт із дугами багатьом зручний. Ми не даємо медичних порад: якщо читання дається важко, порадьтеся з логопедом.</p></details>"
+},
+"en": {
+"h1": "Syllable worksheets",
+"lede": "Paste a short poem or a list of words and get a large-print reading sheet split into syllables, with scoops or colours. Syllable tables and word pyramids too. Free, no sign-up.",
+"modeLegend": "What to make",
+"mText": "Text in syllables",
+"mTable": "Syllable table",
+"mPyr": "Word pyramid",
+"tlLabel": "Text language and splitting rules",
+"tl_ru": "Russian",
+"tl_uk": "Ukrainian",
+"tl_en": "English",
+"tl_fr": "French",
+"txtLabel": "Text to read",
+"hintStress": "Stress: type an apostrophe after the vowel (ма'ма) or click the word on the sheet.",
+"hintEn": "English splits are approximate: click a word on the sheet to fix it.",
+"hintFr": "Click a word on the sheet to fix its syllables or its silent letters.",
+"preLabel": "Ready-made texts",
+"prePoem": "Poem",
+"preWords": "Words",
+"prePhrases": "Sentences",
+"preSample": "Example",
+"preClear": "Clear",
+"pwLabel": "Words for pyramids",
+"pwHint": "One word per line. Each word builds up a syllable at a time: ba, bana, banana.",
+"secStyle": "How to show syllables",
+"stArc": "Scoops",
+"stCol": "Colours",
+"stHyph": "Hyphens",
+"stSpace": "Spaces",
+"palLegend": "Syllable colours",
+"palRb": "Red and blue",
+"palBo": "Blue and orange",
+"palBw": "Black and grey",
+"palHint": "On a black-and-white printer, choose blue and orange or black and grey: red and blue turn into almost the same grey.",
+"silent": "Silent letters in light grey",
+"alignLegend": "Alignment",
+"alignC": "Centred",
+"alignL": "Steps",
+"tcLegend": "Consonants",
+"tvLegend": "Vowels",
+"tAll": "All",
+"tClear": "None",
+"tkLegend": "Syllable type",
+"tkCV": "Open",
+"tkVC": "Vowel first",
+"tkCVC": "Closed",
+"tFinal": "Final letters",
+"tSkip": "Skip combinations the language doesn’t use",
+"tstLegend": "Marks",
+"tstArc": "Scoops",
+"tstCol": "Colours",
+"tstNone": "No marks",
+"secLetters": "Letters",
+"sizeLegend": "Size, pt",
+"fontLegend": "Font",
+"lsLegend": "Letter spacing",
+"lsN": "Normal",
+"lsW": "Wider",
+"lsX": "Wide",
+"lhLegend": "Line spacing",
+"lhN": "Normal",
+"lhW": "More",
+"lhX": "Roomy",
+"upper": "All capital letters",
+"bold": "Bold letters",
+"paperLegend": "Paper",
+"reset": "Reset all settings",
+"copy": "Copy link",
+"copyShort": "Link",
+"print": "Print",
+"pdf": "Download PDF",
+"copied": "Link copied. It keeps the text, settings and corrections.",
+"copyFail": "Couldn’t copy. Copy the page address from the browser’s address bar.",
+"tipStress": "Click or tap a word on the sheet to fix its syllables or mark the stress.",
+"tipFr": "Click or tap a word on the sheet to fix its syllables or silent letters.",
+"tipCut": "Click or tap a word on the sheet to fix its syllables.",
+"tipFixed": "Words corrected: {n}.",
+"fixReset": "Go back to automatic splits",
+"edTitle": "“{w}”",
+"edSplit": "Split between “{a}” and “{b}”",
+"edJoin": "Join “{a}” and “{b}”",
+"edStress": "Stress on “{a}”",
+"edMute": "Silent letter “{a}”",
+"edHintCut": "Tap between letters to split or join syllables. The fix applies to every copy of this word.",
+"edHintStress": "Tap a vowel to add or remove the stress mark.",
+"edHintMute": "Tap a letter to make it silent (grey) or normal.",
+"edAuto": "Reset word",
+"edDone": "Done",
+"editWord": "Fix the word “{w}”",
+"preview": "Sheet preview",
+"sheet": "Sheet {i} of {n}",
+"sheets_one": "{n} sheet",
+"sheets_few": "{n} sheets",
+"sheets_many": "{n} sheets",
+"sheets_other": "{n} sheets",
+"prep": "Preparing {i} of {n}…",
+"eFont": "The font didn’t load, so the sheet uses a fallback. Check your connection and reload the page.",
+"eLib": "The PDF module didn’t load. Check your connection and try again.",
+"eGen": "Couldn’t save the PDF. Please try again.",
+"eEmpty": "Type some text and the sheet appears here.",
+"eTableEmpty": "Choose at least one consonant and one vowel.",
+"ePyrEmpty": "Type some words for the pyramids.",
+"fileText": "Syllables",
+"fileTable": "Syllable table",
+"filePyr": "Word pyramid",
+"help1": "<h2>How reading by syllables works</h2><p>A syllable is a chunk of a word you say in one beat, built around one vowel sound: ba-na-na, rab-bit, cat. A child who knows the letter sounds can find a long word overwhelming, but two or three short chunks are within reach. The scoops under each word show those chunks and say: read this part in one go, not letter by letter.</p><h3>Making a sheet</h3><ol><li>Paste a poem, a word list or a few sentences. The example is there to be replaced.</li><li>Choose how to show syllables: scoops, colours, hyphens or spaces.</li><li>If a word is split differently from the way you or your child’s teacher do it, click it and tap between the letters to split or join. The fix applies to every copy of the word and is saved in the link.</li><li>Download the PDF or print. Share the link and it opens the same sheet.</li></ol><h3>Using it</h3><p>Five minutes a day does more than one long session. The child slides a finger along each scoop while saying the syllable, then reads the whole word again, faster. Start with a syllable table (ma me mi mo mu, or a word family like cat, hat, mat), move on to word pyramids that grow a chunk at a time (ba, bana, banana), and when the scoops are no longer needed, print the same text with hyphens and then plain.</p><p>Many teachers and speech-language pathologists use sheets like these. The default font, Andika, was designed for beginning readers, with simple letter shapes that are easy to tell apart.</p><p>The page also makes sheets in Russian, Ukrainian and French: switch the text language and that language’s school rules are used, which helps families raising bilingual readers.</p>",
+"help2": "<h3>How words are split</h3><p>English spelling is irregular, so English splits are approximate. The page follows common phonics patterns: vowel teams stay together (rain-bow), one consonant between vowels usually goes with the next vowel (ti-ger), two consonants split (nap-kin), a consonant plus -le makes the last syllable (ta-ble), and endings like -ing and -ful stand on their own (jump-ing). Words like lem-on or el-e-phant need a click to fix.</p><h3>Scoops and colours</h3><p>Each scoop marks one syllable. Colours do the same job without lines: neighbouring syllables get different colours, so the boundary stands out.</p><h3>Printing</h3><p>Print at 100% scale, not “fit to page”. On a black-and-white printer choose blue and orange or black and grey; red and blue turn into almost the same grey. Letter is the default in Canada and the US, A4 elsewhere.</p><h3>Questions</h3><details><summary>Why is a word split differently from my child’s workbook?</summary><p>Programs differ, and dictionaries split by meaning as well as sound. Click the word and split it the way your class does.</p></details><details><summary>Can I make a sheet in another language?</summary><p>Yes. Choose Russian, Ukrainian or French as the text language; the page itself stays in English.</p></details><details><summary>Where is my text stored?</summary><p>Only in your browser and in the link. Nothing is sent to a server and there is no account.</p></details><details><summary>Will this help a child with dyslexia?</summary><p>Reading by syllables is an ordinary classroom technique, and many children find large print with scoops easier to follow. We don’t give medical advice; if reading is a struggle, talk to a speech-language pathologist or a reading specialist.</p></details>"
+},
+"fr": {
+"h1": "Lecture syllabique",
+"lede": "Collez une comptine ou des mots : vous obtenez une fiche en gros caractères, découpée en syllabes colorées ou soulignées d’arcs, avec les lettres muettes en gris. Aussi des tableaux de syllabes et des pyramides de mots. Gratuit, sans inscription.",
+"modeLegend": "Que faire",
+"mText": "Texte en syllabes",
+"mTable": "Tableau de syllabes",
+"mPyr": "Pyramide",
+"tlLabel": "Langue du texte et règles de découpage",
+"tl_ru": "Russe",
+"tl_uk": "Ukrainien",
+"tl_en": "Anglais",
+"tl_fr": "Français",
+"txtLabel": "Texte à lire",
+"hintStress": "Accent tonique : apostrophe après la voyelle (ма'ма) ou cliquez sur le mot dans la fiche.",
+"hintEn": "Le découpage de l’anglais est approximatif : cliquez sur un mot de la fiche pour le corriger.",
+"hintFr": "Cliquez sur un mot de la fiche pour corriger ses syllabes ou ses lettres muettes.",
+"preLabel": "Textes prêts",
+"prePoem": "Comptine",
+"preWords": "Mots",
+"prePhrases": "Phrases",
+"preSample": "Exemple",
+"preClear": "Effacer",
+"pwLabel": "Mots pour les pyramides",
+"pwHint": "Un mot par ligne. Chaque mot se construit syllabe par syllabe : cho, choco, chocolat.",
+"secStyle": "Comment montrer les syllabes",
+"stArc": "Arcs",
+"stCol": "Couleurs",
+"stHyph": "Tirets",
+"stSpace": "Espaces",
+"palLegend": "Couleurs des syllabes",
+"palRb": "Rouge et bleu",
+"palBo": "Bleu et orange",
+"palBw": "Noir et gris",
+"palHint": "Avec une imprimante noir et blanc, choisissez bleu et orange ou noir et gris : le rouge et le bleu y deviennent presque le même gris.",
+"silent": "Lettres muettes en gris clair",
+"alignLegend": "Alignement",
+"alignC": "Centré",
+"alignL": "En escalier",
+"tcLegend": "Consonnes",
+"tvLegend": "Voyelles",
+"tAll": "Toutes",
+"tClear": "Aucune",
+"tkLegend": "Type de syllabes",
+"tkCV": "Directes",
+"tkVC": "Inverses",
+"tkCVC": "Fermées",
+"tFinal": "Dernière lettre",
+"tSkip": "Ignorer les combinaisons qui n’existent pas",
+"tstLegend": "Repères",
+"tstArc": "Arcs",
+"tstCol": "Couleurs",
+"tstNone": "Sans repères",
+"secLetters": "Lettres",
+"sizeLegend": "Taille, pt",
+"fontLegend": "Police",
+"lsLegend": "Espace entre les lettres",
+"lsN": "Normal",
+"lsW": "Plus large",
+"lsX": "Large",
+"lhLegend": "Interligne",
+"lhN": "Normal",
+"lhW": "Plus grand",
+"lhX": "Aéré",
+"upper": "Tout en majuscules",
+"bold": "Lettres en gras",
+"paperLegend": "Papier",
+"reset": "Réinitialiser les réglages",
+"copy": "Copier le lien",
+"copyShort": "Lien",
+"print": "Imprimer",
+"pdf": "Télécharger le PDF",
+"copied": "Lien copié. Il garde le texte, les réglages et les corrections.",
+"copyFail": "Copie impossible. Copiez l’adresse de la page dans la barre du navigateur.",
+"tipStress": "Cliquez ou touchez un mot de la fiche pour corriger ses syllabes ou placer l’accent tonique.",
+"tipFr": "Cliquez ou touchez un mot de la fiche pour corriger ses syllabes ou ses lettres muettes.",
+"tipCut": "Cliquez ou touchez un mot de la fiche pour corriger ses syllabes.",
+"tipFixed": "Mots corrigés : {n}.",
+"fixReset": "Revenir au découpage automatique",
+"edTitle": "« {w} »",
+"edSplit": "Couper entre « {a} » et « {b} »",
+"edJoin": "Réunir « {a} » et « {b} »",
+"edStress": "Accent sur « {a} »",
+"edMute": "Lettre muette « {a} »",
+"edHintCut": "Touchez entre deux lettres pour couper ou réunir des syllabes. La correction vaut pour ce mot partout dans le texte.",
+"edHintStress": "Touchez une voyelle pour placer ou enlever l’accent tonique.",
+"edHintMute": "Touchez une lettre pour la rendre muette (grise) ou normale.",
+"edAuto": "Comme avant",
+"edDone": "Terminé",
+"editWord": "Corriger le mot « {w} »",
+"preview": "Aperçu de la fiche",
+"sheet": "Fiche {i} sur {n}",
+"sheets_one": "{n} fiche",
+"sheets_few": "{n} fiches",
+"sheets_many": "{n} fiches",
+"sheets_other": "{n} fiches",
+"prep": "Préparation {i} sur {n}…",
+"eFont": "La police ne s’est pas chargée : la fiche utilise une police de secours. Vérifiez la connexion et rechargez la page.",
+"eLib": "Le module PDF ne s’est pas chargé. Vérifiez la connexion et réessayez.",
+"eGen": "Impossible d’enregistrer le PDF. Réessayez.",
+"eEmpty": "Écrivez un texte : la fiche apparaît ici.",
+"eTableEmpty": "Choisissez au moins une consonne et une voyelle.",
+"ePyrEmpty": "Écrivez des mots pour les pyramides.",
+"fileText": "Syllabes",
+"fileTable": "Tableau de syllabes",
+"filePyr": "Pyramide",
+"help1": "<h2>La lecture syllabique, comment ça marche</h2><p>Une syllabe est un morceau de mot qu’on prononce d’une seule émission de voix, autour d’une voyelle : cho-co-lat, pa-pa, chat. Un enfant qui connaît ses lettres peut buter sur un long mot, mais deux ou trois petits morceaux sont à sa portée. Les couleurs ou les arcs montrent ces morceaux et disent : lis ce morceau d’un coup, pas lettre par lettre.</p><h3>Faire une fiche</h3><ol><li>Collez une comptine, une liste de mots ou quelques phrases. L’exemple est là pour être remplacé.</li><li>Choisissez comment montrer les syllabes : couleurs alternées, arcs, tirets ou espaces. Les lettres muettes peuvent s’afficher en gris clair.</li><li>Si un mot est découpé autrement que dans la méthode de la classe, cliquez dessus et touchez l’espace entre deux lettres pour couper ou réunir. La correction vaut pour ce mot partout et reste dans le lien.</li><li>Téléchargez le PDF ou imprimez. Le lien partagé rouvre la même fiche.</li></ol><h3>Au quotidien</h3><p>Cinq minutes par jour valent mieux qu’une longue séance. L’enfant glisse le doigt sous chaque syllabe en la disant, puis relit le mot entier, plus vite. Commencez par un tableau de syllabes (la le li lo lu), passez aux pyramides de mots (cho, choco, chocolat), puis, quand les repères ne servent plus, imprimez le même texte avec des tirets, et enfin sans rien.</p><p>Beaucoup d’enseignantes et d’enseignants de CP et de 1re année, d’orthophonistes et de parents en immersion française utilisent ce genre de fiches. La police Andika a été dessinée pour les lecteurs débutants : des lettres simples et faciles à distinguer.</p>",
+"help2": "<h3>Les règles de découpage</h3><p>Ce sont celles de la lecture syllabique au CP. Une consonne entre deux voyelles va avec la voyelle suivante (a-mi). Deux consonnes se séparent (por-te), sauf les groupes inséparables bl, br, ch, cl, cr, dr, fl, fr, gl, gr, gn, ph, pl, pr, th, tr, vr (ta-ble, li-vre). Les sons ou, ai, ei, au, eau, oi, eu, œu et les voyelles nasales an, en, in, on, un restent ensemble. Le e muet final et les terminaisons -es et -ent des verbes sont grisés (por-te, ils chan-tent).</p><h3>Les couleurs et les arcs</h3><p>Deux syllabes voisines n’ont jamais la même couleur : l’œil voit tout de suite où couper. Les arcs font le même travail en noir et blanc. Les lettres muettes en gris rappellent qu’on les écrit sans les dire.</p><h3>Imprimer</h3><p>Imprimez à 100 %, sans « ajuster à la page ». Avec une imprimante noir et blanc, prenez bleu et orange ou noir et gris : le rouge et le bleu deviennent presque le même gris. Au Canada, le format Letter est choisi par défaut ; ailleurs, A4.</p><h3>Questions</h3><details><summary>Pourquoi « fi-lle » et pas « fil-le » ?</summary><p>Dans fille, ill fait un seul son, et beaucoup de méthodes le gardent entier. Si votre méthode coupe autrement, cliquez sur le mot et corrigez.</p></details><details><summary>Comment la fiche sait-elle que -ent est muet ?</summary><p>Elle le grise dans les verbes (ils jouent) et le garde dans souvent, le vent ou un moment. En cas d’erreur, cliquez sur le mot et touchez la lettre.</p></details><details><summary>Peut-on faire une fiche dans une autre langue ?</summary><p>Oui. Choisissez l’anglais, le russe ou l’ukrainien comme langue du texte : le découpage suit les règles de cette langue.</p></details><details><summary>Où mon texte est-il gardé ?</summary><p>Seulement dans votre navigateur et dans le lien. Rien n’est envoyé à un serveur, aucun compte n’est nécessaire.</p></details><details><summary>Est-ce utile pour un enfant dyslexique ?</summary><p>La lecture syllabique est une pratique scolaire courante, et beaucoup d’enfants lisent plus facilement en gros caractères avec des repères. Nous ne donnons pas de conseils médicaux : en cas de difficulté, parlez-en à une orthophoniste.</p></details>"
+}
+}</script>
 <script>
+{
+const L=JSON.parse(document.getElementById('i18n').textContent);
+const LANG=document.documentElement.lang;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const fmt=(s,o)=>String(s).replace(/\{(\w+)\}/g,(_,k)=>o[k]==null?'':o[k]);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const f2=v=>String(Math.round(v*100)/100);
+
 /*SYL-BEGIN*/
 const SYL=(()=>{
 /* Syllable splitting for reading sheets.
@@ -86,7 +794,8 @@ function cyrCut(w,a,b,lang,L,pre){
    - final e, es (porte, petites) when the word has another vowel (not le, je, que, les);
    - final ent of verbs (ils chantent, elles disent). It is pronounced in souvent, parent, moment,
      le vent, il vient: a word list and "ils/elles" in the sentence decide;
-   - final d p s t x (grand, loup, gros, chat, deux), with a list of exceptions (bus, ours, six…);
+   - final d p s t x after a vowel or n m r l (grand, loup, gros, chat, deux, ils), with a list of
+     exceptions (bus, ours, six…);
    - h on its own (homme, cahier), never in ch ph th. */
 const FV='aeiouyéèêëàâîïôûùüÿœæ';
 const isFV=c=>!!c&&FV.includes(c);
@@ -117,7 +826,7 @@ function frMute(w,ctx){
   if(/ent$/.test(b)&&entMute(b,ctx))add(n-3,n-2,n-1);
   else if(/es$/.test(b)&&hasFV(b.slice(0,-2)))add(n-2,n-1);
   else if(/e$/.test(b)&&hasFV(b.slice(0,-1)))add(n-1);
-  else{const m=/[dpstx]+$/.exec(b);if(m&&m.index>0&&(isFV(b[m.index-1])||'nmr'.includes(b[m.index-1])))for(let i=m.index;i<n;i++)add(i)}
+  else{const m=/[dpstx]+$/.exec(b);if(m&&m.index>0&&(isFV(b[m.index-1])||'nmrl'.includes(b[m.index-1])))for(let i=m.index;i<n;i++)add(i)}
   return [...new Set(out)].sort((x,y)=>x-y);
 }
 function entMute(b,ctx){
@@ -146,7 +855,7 @@ function frUnits(w,muteE){
     // i before ll / final l after a vowel joins it: a-bei-lle, feui-lle, fau-teuil, œil
     if(c==='i'&&last&&last.t==='V'&&last.e===i&&!last.mute&&((w[i+1]==='l'&&w[i+2]==='l'&&!FLL.test(w))||(w[i+1]==='l'&&i+2===n))){last.e=i+1;i++;continue}
     let g='';
-    if(c==='u'&&'cg'.includes(w[i-1]||'')&&/^ueill?/.test(r))g='uei';             // ac-cueil
+    if(c==='u'&&i>0&&'cg'.includes(w[i-1])&&/^ueill?/.test(r))g='uei';             // ac-cueil
     else for(const x of FG)if(r.startsWith(x)){g=x;break}
     if(g.endsWith('y')&&isFV(w[i+g.length]))g='';
     if(!g)g=c;
@@ -203,7 +912,7 @@ function fr(w,ctx){
      digraphs ch sh th ph wh ck stay together.
    - Three or more: before a final blend (hun-dred, mon-ster, chil-dren), otherwise before the
      last consonant (pump-kin, sand-wich). */
-const EV='aeiou';
+const EV='aeiou',ev=c=>!!c&&EV.includes(c);
 const ESUF=['ing','ful','less','ness','ment','ly'];
 const EDG=['tch','ch','sh','th','ph','wh','ck','gh','qu'];
 const EBL=/^(bl|cl|fl|gl|pl|sl|br|cr|dr|fr|gr|pr|tr|wr|thr|shr|chr|phr)$/;
@@ -239,17 +948,18 @@ function enCore(w){
   const V=[],force=[];
   for(let i=0;i<n;i++){
     const c=w[i];
-    V[i]=EV.includes(c)||(c==='y'&&i>0&&!(!EV.includes(w[i-1])&&EV.includes(w[i+1]||'')));
+    V[i]=EV.includes(c)||(c==='y'&&i>0&&!(!EV.includes(w[i-1])&&ev(w[i+1])));
     if(c==='u'&&w[i-1]==='q')V[i]=false;
   }
   // w and y after a, e, o belong to the vowel team; a vowel after them starts a new syllable (flow-er, play-er)
   for(let i=1;i<n-1;i++)if((w[i]==='w'||w[i]==='y')&&'aeo'.includes(w[i-1])&&V[i+1]&&!(w[i]==='w'&&i===1&&w[0]==='a')){V[i]=true;force.push(i+1)}
   // final e
-  const le=(k)=>n>=k+2&&!V[n-k-2]&&'lr'.includes(w[n-k-1])&&w[n-k-2]!==w[n-k-1];
+  // consonant + le / re at the end (or + les) is a syllable: ta-ble, ap-ple, pick-le, cen-tre
+  const le=k=>n>=k+4&&'lr'.includes(w[n-k-2])&&!V[n-k-3]&&w[n-k-3]!==w[n-k-2]&&V.slice(0,n-k-3).some(Boolean);
   if(w[n-1]==='e'&&!V[n-2]&&V.slice(0,n-2).some(Boolean)){
-    if(le(0)&&V.slice(0,n-3).some(Boolean))force.push(w.slice(n-4,n-2)==='ck'?n-2:n-3);
+    if(le(0))force.push(w.slice(n-4,n-2)==='ck'?n-2:n-3);
     else V[n-1]=false;
-  }else if(w.endsWith('les')&&le(1)&&V.slice(0,n-4).some(Boolean))force.push(w.slice(n-5,n-3)==='ck'?n-3:n-4);
+  }else if(w.endsWith('les')&&le(1))force.push(w.slice(n-5,n-3)==='ck'?n-3:n-4);
   // nuclei: runs of vowels, split at hiatus pairs
   const nu=[];
   for(let i=0;i<n;){
@@ -288,7 +998,660 @@ function split(w,lang,ctx){
   return en(w);
 }
 const VOW={ru:CY.ru.v,uk:CY.uk.v,fr:FV,en:'aeiouy'};
-return{split,VOW,AP};
+
+/* ---------- reading text into words ----------
+   tokens(line, lang): whitespace-separated chunks, each {pre, core, post, s} where core runs from the
+   first to the last letter (pre/post hold punctuation and quotes; s is the offset in the line).
+   In Russian and Ukrainian an apostrophe right after a vowel is a stress mark (ма'ма), so a trailing
+   one belongs to the word.
+   parse(part, lang): one hyphen-free part of a word -> {letters, src, stress, marks}
+   letters: the letters with ’ normalised; src: offset of each letter in the part;
+   stress: letter indices with a stress mark (typed as U+0301 or ´ after the vowel, or, in ru/uk,
+   an apostrophe after the vowel; in Ukrainian an apostrophe after a consonant is the letter ’);
+   marks: offsets of the characters that were stress marks. */
+const APS="'\u2019\u02bc`\u2018";
+const isL=c=>/\p{L}/u.test(c),isM=c=>/\p{M}/u.test(c);
+const cyrl=lang=>lang==='ru'||lang==='uk';
+function tokens(line,lang){
+  const out=[],re=/\S+/g;let m;
+  while((m=re.exec(line))){
+    const t=m[0];let a=-1,b=-1;
+    for(let i=0;i<t.length;i++)if(isL(t[i])||/[0-9]/.test(t[i])){if(a<0)a=i;b=i}
+    if(a<0){out.push({pre:t,core:'',post:'',s:m.index});continue}
+    while(b+1<t.length&&(isM(t[b+1])||t[b+1]==='\u00b4'||(cyrl(lang)&&APS.includes(t[b+1])&&VOW[lang].includes(t[b].toLowerCase()))))b++;
+    out.push({pre:t.slice(0,a),core:t.slice(a,b+1),post:t.slice(b+1),s:m.index});
+  }
+  return out;
+}
+function parse(part,lang){
+  const L=[],src=[],st=new Set(),marks=[],V=VOW[lang]||'';
+  for(let i=0;i<part.length;i++){
+    const ch=part[i],prev=L[L.length-1];
+    const onV=prev!==undefined&&V.includes(prev.toLowerCase());
+    if(ch==='\u0301'||ch==='\u00b4'){if(onV&&cyrl(lang))st.add(L.length-1);marks.push(i);continue}
+    if(APS.includes(ch)){
+      if(cyrl(lang)&&onV){st.add(L.length-1);marks.push(i);continue}
+      L.push(AP);src.push(i);continue;
+    }
+    if(isM(ch))continue;
+    L.push(ch);src.push(i);
+  }
+  return{letters:L.join(''),src,stress:[...st],marks};
+}
+return{split,VOW,AP,tokens,parse};
 })();
 /*SYL-END*/
+
+/* ---------- content that depends on the TEXT language (not the page language) ---------- */
+const EX={
+  ru:{poem:'Бе́лый снег лети́т, лети́т,\nНа доро́жку ля́жет.\nНаш котёнок у окна́\nЛа́пкой сне́гу ма́шет.',
+      words:'ма́ма па́па ко́шка\nсоба́ка молоко́ маши́на\nя́блоко ры́ба лиса́\nкоро́ва ёжик парохо́д',
+      phrases:'У Ма́ши ко́шка.\nКо́шка спит на сту́ле.\nМи́ша ло́вит мяч.\nМы идём гуля́ть.',
+      pyr:'коро́ва\nмали́на\nсоба́ка\nбараба́н\nчерепа́ха',sample:'мали́на'},
+  uk:{poem:'Бі́лий сніг на подві́р’ї,\nЇжачо́к у норі́ спить.\nА сини́чка бі́ля ха́ти\nПі́сеньку свою́ дзвени́ть.',
+      words:'ма́ма та́то ба́ба\nкі́шка соба́ка ри́ба\nя́блуко кали́на їжа́к\nсім’я́ подві́р’я здоро́в’я',
+      phrases:'У Окса́ни є кі́шка.\nКі́шка спить на сті́льці.\nТара́с ло́вить м’яч.\nМи йде́мо гуля́ти.',
+      pyr:'коро́ва\nкали́на\nбараба́н\nчерепа́ха\nУкраї́на',sample:'кали́на'},
+  en:{poem:"The sun is up, the sky is blue,\nA yellow bird sings just for you.\nThe kitten jumps, the puppy runs,\nLet’s play outside and have some fun!",
+      words:'cat dog sun\nrabbit kitten puppy\nbanana apple garden\nyellow purple window',
+      phrases:'I can see a red hen.\nThe dog is in the garden.\nWe like to play outside.\nMy sister has a little kitten.',
+      pyr:'banana\nbutterfly\ndinosaur\nrabbit\npumpkin',sample:'banana'},
+  fr:{poem:'Le chat de la maison\nRegarde la lune ronde.\nIl lui chante une chanson,\nLa plus jolie du monde.\n\nLes petites étoiles\nÉcoutent sans un bruit,\nPuis elles tirent leur voile\nEt disent : « Bonne nuit ! »',
+      words:'papa maman bébé\nchat lapin cheval\nmaison école jardin\nlune soleil étoile',
+      phrases:'Léo a un vélo.\nLa souris mange du fromage.\nIls jouent dans le jardin.\nLe soleil brille.',
+      pyr:'domino\ntomate\nchocolat\npapillon\néléphant',sample:'tomate'}
+};
+/* syllable tables: alphabet, preset groups, defaults, combinations the language does not use */
+const sp=s=>s.split(' ');
+const TAB={
+  ru:{c:sp('б в г д ж з к л м н п р с т ф х ц ч ш щ'),v:sp('а о у ы э я ё ю и е'),
+      cp:['м н л р','с т к п','б д г в','ж ш ч щ'],vp:['а о у ы э','я ё ю и е'],dc:sp('м н л р с т'),dv:sp('а о у ы э'),up:1,k:'cv',
+      sm:{cv:'ма',vc:'ам',cvc:'мак'},ex:'ЖЫ, ШЫ, ЧЯ, ЩЮ, КЫ'},
+  uk:{c:sp('б в г ґ д дж дз ж з к л м н п р с т ф х ц ч ш щ'),v:sp('а о у и і е я ю є ї'),
+      cp:['м н л р','с т к п','б д г в','ж ш ч щ'],vp:['а о у и і е','я ю є ї'],dc:sp('м н л р с т'),dv:sp('а о у и і е'),up:1,k:'cv',
+      sm:{cv:'ма',vc:'ам',cvc:'мак'},ex:'ЖЯ, ЧЮ, МЯ, БЇ, ВЄ'},
+  fr:{c:sp('b c d f g h j k l m n p r s t v w x z ch gn ph qu bl br cl cr dr fl fr gl gr pl pr tr vr'),v:sp('a e i o u y é è ou on an in oi eu au ai'),
+      cp:['l m r s','p t d','ch j v f','br cr tr pr','bl cl fl pl'],vp:['a e i o u é','ou on an in','oi au eu ai'],dc:sp('l m r s t p'),dv:sp('a e i o u é'),up:0,k:'cv',
+      sm:{cv:'ma',vc:'am',cvc:'mal'},ex:'quu'},
+  en:{c:sp('b c d f g h j k l m n p r s t v w y z sh ch th wh bl cl fl gl pl sl br cr dr fr gr pr tr st sp sn sm sw'),v:sp('a e i o u ee ea oa ai oo ay'),
+      cp:['c b h m p r s','d f g l n t','sh ch th wh','bl cl fl pl','br cr dr tr'],vp:['a e i o u','ee ea oa ai'],dc:sp('c b h m p r s'),dv:sp('a e i o u'),up:0,k:'cvc',
+      fin:sp('t n p g d b m x ck ll ss sh'),sm:{cv:'ma',vc:'am',cvc:'mat'},ex:'ce, ci'}
+};
+const SKIP={
+  ru:(c,v)=>('жшчщ'.includes(c)&&'ыяюэ'.includes(v))||(c==='ц'&&'яюё'.includes(v))||('кгх'.includes(c)&&'ыяюё'.includes(v)),
+  uk:(c,v)=>'їє'.includes(v)||((c==='дж'||'жчшщбпвмф'.includes(c))&&'яю'.includes(v)),
+  en:(c,v)=>c==='c'&&/^[eiy]/.test(v),
+  fr:(c,v)=>c==='qu'&&v[0]==='u'
+};
+
+/* ---------- sheet constants (millimetres) ---------- */
+const LANGS=['ru','uk','en','fr'];
+const PT=[24,32,40,52,72],MM=25.4/72;
+const PAPER={letter:{w:215.9,h:279.4,n:'Letter'},a4:{w:210,h:297,n:'A4'}};
+const FONTS={a:'Andika',n:'Nunito'};
+const COL={ink:'#1d2522',arc:'#2b6a54',mute:'#a9afac',muteBW:'#c6cac8',hy:'#8d9490',rule:'#e4ddcc',foot:'#9aa29d'};
+/* colour pairs: red/blue (classic), dark blue/orange (still two different greys in black-and-white print), black/grey */
+const PAL={rb:['#c8322b','#1f57b5'],bo:['#1c3f94','#e06c00'],bw:['#1d2522','#7c8380']};
+const PR=new Intl.PluralRules(LANG);
+const cyrl=l=>l==='ru'||l==='uk';
+const lowc=s=>s.split('').map(c=>{const l=c.toLowerCase();return l.length===1?l:c}).join('');
+const upc=s=>s.split('').map(c=>{const u=c.toUpperCase();return u.length===1?u:c}).join('');
+
+/* ---------- state: URL hash first, then localStorage (per page language), then defaults ---------- */
+let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+const defaults=()=>({m:'text',tl:LANG,tx:null,pw:null,st:LANG==='fr'?'col':'arc',pal:'rb',sil:1,fs:2,tfs:3,ls:0,lh:1,up:0,tup:null,b:0,f:'a',
+  pp:/^America\//.test(tz)?'letter':'a4',fx:{},tc:null,tv:null,tk:null,tf:'t',ts:1,tst:'arc',pa:'c'});
+const ALLOW={m:['text','table','pyr'],tl:LANGS,st:['arc','col','hyph','space'],pal:['rb','bo','bw'],f:['a','n'],pp:['letter','a4'],tk:[null,'cv','vc','cvc'],tst:['arc','col','none'],pa:['c','l']};
+const isInt=(v,a,b)=>Number.isInteger(v)&&v>=a&&v<=b;
+function clean(o){
+  const r=defaults();
+  if(!o||typeof o!=='object')return r;
+  for(const k in r){
+    if(!(k in o))continue;const v=o[k];
+    if(ALLOW[k]){if(ALLOW[k].includes(v))r[k]=v}
+    else if(k==='fs'||k==='tfs'){if(isInt(v,0,PT.length-1))r[k]=v}
+    else if(k==='ls'||k==='lh'){if(isInt(v,0,2))r[k]=v}
+    else if(k==='tup'){r[k]=v===null?null:v?1:0}
+    else if(['sil','up','b','ts'].includes(k))r[k]=v?1:0;
+    else if(k==='tx'||k==='pw'){if(v===null||typeof v==='string')r[k]=v===null?null:v.slice(0,8000)}
+    else if(k==='tf'){if(typeof v==='string'&&v.length<4)r[k]=v}
+    else if(k==='tc'||k==='tv'){if(v===null||(Array.isArray(v)&&v.every(x=>typeof x==='string'&&x.length<5)))r[k]=v}
+    else if(k==='fx'&&v&&typeof v==='object'&&!Array.isArray(v)){
+      const ok=a=>a===null||(Array.isArray(a)&&a.length<60&&a.every(n=>isInt(n,0,99)));
+      for(const[kk,vv]of Object.entries(v).slice(0,600))if(kk.length<80&&Array.isArray(vv)&&vv.length===2&&ok(vv[0])&&ok(vv[1]))r.fx[kk]=vv;
+    }
+  }
+  const T=TAB[r.tl];
+  if(r.tc)r.tc=T.c.filter(c=>r.tc.includes(c));
+  if(r.tv)r.tv=T.v.filter(c=>r.tv.includes(c));
+  if(r.tk==='cvc'&&!T.fin)r.tk=null;
+  if(T.fin&&!T.fin.includes(r.tf))r.tf=T.fin[0];
+  return r;
+}
+const enc=o=>{const b=new TextEncoder().encode(JSON.stringify(o));let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')};
+const dec=s=>{const bin=atob(s.replace(/-/g,'+').replace(/_/g,'/'));return JSON.parse(new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0))))};
+const LSK='almerico:syllables';
+function load(){
+  let o=null;
+  const h=location.hash.match(/^#s=([\w-]+)/);
+  if(h){try{o=dec(h[1])}catch(e){o=null}}
+  if(!o){try{const all=JSON.parse(localStorage.getItem(LSK)||'null');if(all&&all[LANG])o=all[LANG]}catch(e){}}
+  return clean(o);
+}
+let S=load();
+function diff(){const d=defaults(),o={};for(const k in S)if(JSON.stringify(S[k])!==JSON.stringify(d[k]))o[k]=S[k];return o}
+function persist(){
+  const o=diff(),h=Object.keys(o).length?'#s='+enc(o):'';
+  if(location.hash!==h){try{history.replaceState(null,'',location.pathname+location.search+h)}catch(e){}}
+  try{const all=JSON.parse(localStorage.getItem(LSK)||'{}')||{};all[LANG]=o;localStorage.setItem(LSK,JSON.stringify(all))}catch(e){}
+}
+const textOf=()=>S.tx===null?EX[S.tl].poem:S.tx;
+const pyrOf=()=>S.pw===null?EX[S.tl].pyr:S.pw;
+const tcOf=()=>S.tc||TAB[S.tl].dc;
+const tvOf=()=>S.tv||TAB[S.tl].dv;
+const tkOf=()=>S.tk||TAB[S.tl].k;
+const tupOf=()=>S.tup===null?TAB[S.tl].up:S.tup;
+
+/* ---------- measuring with the sheet font (em units) ---------- */
+const mc=document.createElement('canvas').getContext('2d');
+let FAM='Andika',WT=400,M={xh:.5,cap:.7,desc:.22};
+const WC=new Map(),MET={};
+function wid(s){const k=FAM+WT+'|'+s;let v=WC.get(k);if(v===undefined){mc.font=`${WT} 100px "${FAM}"`;v=mc.measureText(s).width/100;WC.set(k,v)}return v}
+function met(){
+  const k=FAM+WT;if(MET[k])return MET[k];
+  mc.font=`${WT} 100px "${FAM}"`;const m=s=>mc.measureText(s);
+  const xh=m('x').actualBoundingBoxAscent/100,cap=m('H').actualBoundingBoxAscent/100,desc=m('p').actualBoundingBoxDescent/100;
+  return MET[k]=xh>0&&cap>0?{xh,cap,desc:desc||.22}:{xh:.5,cap:.7,desc:.22};
+}
+
+/* ---------- words ---------- */
+function langFor(raw,tl){
+  const cy=/[Ѐ-ӿ]/.test(raw),la=/[a-zà-ÿœæ]/i.test(raw);
+  if(cyrl(tl)&&la&&!cy)return 'en';
+  if(!cyrl(tl)&&cy&&!la)return 'ru';
+  return tl;
+}
+function buildPart(raw,lang,ctx,field,off){
+  const q=SYL.parse(raw,lang);if(!q.letters)return null;
+  const low=lowc(q.letters),n=low.length,key=lang+':'+low;
+  const auto=SYL.split(low,lang,ctx),fx=S.fx[key];
+  const cuts=fx&&fx[0]?fx[0].filter(c=>c>0&&c<n):auto.cuts;
+  const mute=fx&&fx[1]?fx[1].filter(c=>c<n):auto.mute;
+  const V=SYL.VOW[lang];
+  return{raw,letters:q.letters,low,lang,key,auto,cuts,muteSet:new Set(mute),stress:new Set(q.stress),hasV:[...low].some(c=>V.includes(c)),field,off,src:q.src,marks:q.marks};
+}
+/* text -> lines (null = blank line) -> tokens {seq:[{t:'x',s} | {t:'p',p}]} */
+function readText(text,field){
+  const out=[];let off=0,plural=false;
+  for(const line of text.split('\n')){
+    if(!line.trim()){out.push(null);off+=line.length+1;plural=false;continue}
+    const toks=[];
+    for(const t of SYL.tokens(line,S.tl)){
+      const seq=[];
+      if(t.pre)seq.push({t:'x',s:t.pre});
+      if(t.core){
+        let pos=0;
+        for(const pc of t.core.split(/([-‐‑])/)){
+          if(/^[-‐‑]$/.test(pc))seq.push({t:'x',s:pc});
+          else if(pc){const p=buildPart(pc,langFor(pc,S.tl),{plural},field,off+t.s+t.pre.length+pos);if(p)seq.push({t:'p',p})}
+          pos+=pc.length;
+        }
+        const w=seq.filter(i=>i.t==='p').map(i=>i.p.low).join('-');
+        if(/^(ils|elles|qu’ils|qu’elles)$/.test(w))plural=true;
+      }
+      if(t.post)seq.push({t:'x',s:t.post});
+      if(/[.!?;…]/.test(t.post+(t.core?'':t.pre)))plural=false;
+      toks.push({seq});
+    }
+    out.push(toks);off+=line.length+1;
+  }
+  return out;
+}
+
+/* ---------- layout: one token -> glyphs with x positions ---------- */
+function opts(fs,style,up){
+  const ls=[0,.07,.14][S.ls]*fs;
+  return{fs,ls,style,up,sg:style==='space'?.42*fs:style==='hyph'?(wid('-')+.2)*fs:0,wg:(style==='space'?1.15:.62)*fs+ls};
+}
+function layToken(tok,o){
+  const{fs,ls,sg,style,up}=o;let x=0;const G=[],P=[];
+  const run=(str,mk)=>{for(let j=0;j<str.length;j++)mk(j,x+wid(str.slice(0,j))*fs+j*ls,wid(str[j])*fs);x+=wid(str)*fs+str.length*ls};
+  for(const it of tok.seq){
+    if(it.t==='x'){const s=up?upc(it.s):it.s;run(s,(j,gx,adv)=>G.push({ch:s[j],x:gx,adv}));continue}
+    const p=it.p,Ls=up?upc(p.letters):p.letters,n=Ls.length;
+    const bd=p.hasV?[0,...p.cuts.filter(c=>c>0&&c<n),n]:[0,n];
+    const syl=[];
+    for(let k=0;k+1<bd.length;k++){
+      if(k>0&&sg>0){const gs=x-ls;if(style==='hyph'){const hw=wid('-')*fs;G.push({ch:'-',x:gs+(sg-hw)/2,adv:hw,hy:1})}x=gs+sg}
+      const a=bd[k],s=Ls.slice(a,bd[k+1]),sx=x;
+      run(s,(j,gx,adv)=>G.push({ch:s[j],x:gx,adv,pi:P.length,li:a+j,k}));
+      syl.push({x0:sx,x1:x-ls});
+    }
+    P.push({p,syl,x0:syl[0].x0,x1:syl[syl.length-1].x1});
+  }
+  return{w:Math.max(0,x-ls),G,P};
+}
+/* token -> drawing ops at (ox, baseline y); ci = colour counter (alternation runs along the line) */
+function emit(ops,hits,T,ox,y,o,ci){
+  const fs=o.fs,pal=PAL[S.pal],base=[];let c=ci;
+  T.P.forEach((pp,i)=>{base[i]=c;if(pp.p.hasV)c+=pp.syl.length});
+  const gl=[];
+  for(const g of T.G){
+    let col=COL.ink;
+    if(g.hy)col=COL.hy;
+    else if(g.pi!==undefined){
+      const p=T.P[g.pi].p;
+      if(p.hasV&&o.style==='col')col=pal[(base[g.pi]+g.k)%2];
+      if(S.sil&&p.lang==='fr'&&p.muteSet.has(g.li))col=S.pal==='bw'&&o.style==='col'?COL.muteBW:COL.mute;
+    }
+    gl.push({ch:g.ch,x:ox+g.x,c:col});
+  }
+  ops.push({k:'g',y,fs,gl});
+  if(o.style==='arc')for(const pp of T.P){if(!pp.p.hasV)continue;for(const s of pp.syl){
+    const ins=Math.min(fs*.05,(s.x1-s.x0)*.12),x0=ox+s.x0+ins,x1=ox+s.x1-ins;
+    ops.push({k:'arc',x0,x1,y:y+fs*.14,d:Math.max(fs*.07,Math.min(fs*.17,(x1-x0)*.2)),w:fs*.05});
+  }}
+  for(const g of T.G){
+    if(g.pi===undefined||!T.P[g.pi].p.stress.has(g.li))continue;
+    ops.push({k:'acc',x:ox+g.x+g.adv/2,y:y-(g.ch!==g.ch.toLowerCase()?M.cap:M.xh)*fs,s:fs});
+  }
+  if(hits)for(const pp of T.P)hits.push({x:ox+pp.x0-fs*.1,y:y-fs*(M.cap+.34),w:pp.x1-pp.x0+fs*.2,h:fs*(M.cap+.34+.5),p:pp.p});
+  return c;
+}
+const MARG={l:16,r:16,t:15,b:17};
+const leadOf=(fs,st,k)=>fs*k[S.lh]*(st==='arc'?1.08:1);
+
+function layoutText(){
+  const P=PAPER[S.pp],fs=PT[S.fs]*MM,st=S.st,o=opts(fs,st,S.up),avail=P.w-MARG.l-MARG.r;
+  const lead=leadOf(fs,st,[1.6,1.95,2.35]),top=MARG.t+fs*(M.cap+.32),lim=P.h-MARG.b-fs*.42;
+  const lines=readText(textOf().normalize('NFC'),'tx'),pages=[];
+  let pg,y,fresh;
+  const newPage=()=>{pg={ops:[],hits:[]};pages.push(pg);y=top;fresh=true};
+  newPage();
+  const flush=row=>{
+    if(!fresh&&y>lim)newPage();
+    let ci=0;for(const r of row)ci=emit(pg.ops,pg.hits,r.T,MARG.l+r.x,y,r.o,ci);
+    y+=lead;fresh=false;
+  };
+  for(const line of lines){
+    if(line===null){if(!fresh)y+=lead*.45;continue}
+    let row=[],x=0;
+    for(const tok of line){
+      let oo=o,T=layToken(tok,o);
+      if(T.w>avail){oo=opts(fs*avail/T.w,st,S.up);T=layToken(tok,oo)}
+      if(row.length&&x+o.wg+T.w>avail){flush(row);row=[];x=0}
+      const g=row.length?o.wg:0;row.push({T,x:x+g,o:oo});x+=g+T.w;
+    }
+    if(row.length)flush(row);
+  }
+  return{W:P.w,H:P.h,pages,empty:!lines.some(l=>l&&l.length),hit:1};
+}
+function cutPart(p,e){
+  const keep=s=>new Set([...s].filter(i=>i<e));
+  return{...p,letters:p.letters.slice(0,e),low:p.low.slice(0,e),cuts:p.cuts.filter(c=>c<e),muteSet:keep(p.muteSet),stress:keep(p.stress),orig:p};
+}
+function layoutPyr(){
+  const P=PAPER[S.pp],st=S.st,avail=P.w-MARG.l-MARG.r,lim=P.h-MARG.b;
+  const toks=readText(pyrOf().normalize('NFC'),'pw').flat().filter(t=>t&&t.seq.some(i=>i.t==='p'));
+  const build=fs=>{
+    const o=opts(fs,st,S.up);
+    return toks.map(tok=>{
+      const a=tok.seq.findIndex(i=>i.t==='p'),b=tok.seq.length-[...tok.seq].reverse().findIndex(i=>i.t==='p');
+      const seq=tok.seq.slice(a,b),steps=[];
+      seq.forEach((it,si)=>{if(it.t!=='p')return;const p=it.p,n=p.letters.length;(p.hasV?[...p.cuts.filter(c=>c>0&&c<n),n]:[n]).forEach(e=>steps.push([si,e]))});
+      const rows=steps.map(([si,e])=>layToken({seq:seq.slice(0,si+1).map((it,j)=>j===si?{t:'p',p:cutPart(it.p,e)}:it)},o));
+      return{rows,w:Math.max(...rows.map(r=>r.w)),o};
+    });
+  };
+  let fs=PT[S.fs]*MM,blocks=build(fs);
+  const mw=Math.max(0,...blocks.map(b=>b.w));
+  if(mw>avail){fs*=avail/mw;blocks=build(fs)}
+  const lead=leadOf(fs,st,[1.5,1.8,2.15]),gapX=fs*1.3,top=MARG.t+fs*(M.cap+.32);
+  const maxW=Math.max(1,...blocks.map(b=>b.w));
+  const cols=Math.max(1,Math.min(3,Math.floor((avail+gapX)/(maxW+gapX)))),colW=(avail-(cols-1)*gapX)/cols;
+  const pages=[];let pg=null,y=top;
+  const newPage=()=>{pg={ops:[],hits:[]};pages.push(pg);y=top};
+  newPage();
+  for(let i=0;i<blocks.length;i+=cols){
+    const row=blocks.slice(i,i+cols),h=Math.max(...row.map(b=>b.rows.length))*lead;
+    if(i>0&&y+h-lead+fs*.45>lim)newPage();
+    row.forEach((b,j)=>{
+      const cx=MARG.l+j*(colW+gapX);
+      b.rows.forEach((r,k)=>{const x=S.pa==='c'?cx+(colW-r.w)/2:cx+(colW-b.w)/2;emit(pg.ops,pg.hits,r,x,y+k*lead,b.o,0)});
+    });
+    y+=h+lead*.55;
+  }
+  return{W:P.w,H:P.h,pages,empty:!blocks.length,hit:1};
+}
+function layoutTable(){
+  const P=PAPER[S.pp],tl=S.tl,C=tcOf(),V=tvOf(),kind=tkOf(),up=tupOf(),avail=P.w-MARG.l-MARG.r,lim=P.h-MARG.b-4;
+  const st=S.tst==='none'?'plain':S.tst;
+  const cells=C.map(c=>V.map(v=>(kind!=='vc'&&(S.ts||tl==='fr')&&SKIP[tl](c,v))?null:kind==='cv'?c+v:kind==='vc'?v+c:c+v+S.tf));
+  const fake=s=>({seq:[{t:'p',p:{letters:s,low:s,cuts:[],muteSet:new Set(),stress:new Set(),hasV:true,lang:tl}}]});
+  let fs=PT[S.tfs]*MM,o=opts(fs,st,up);
+  const flat=cells.flat().filter(Boolean);
+  const cellW=()=>Math.max(fs*1.6,...flat.map(s=>layToken(fake(s),o).w))+fs*.9;
+  let cw=flat.length?cellW():fs;
+  if(cw>avail){fs*=avail/cw;o=opts(fs,st,up);cw=cellW()}
+  const per=Math.max(1,Math.floor(avail/cw)),nb=Math.max(1,Math.ceil(V.length/per)),chunk=Math.ceil(V.length/nb);
+  const lead=leadOf(fs,st,[1.75,2.05,2.4]),top=MARG.t+4+fs*(M.cap+.3);
+  const pages=[];let pg,y,fresh;
+  const newPage=()=>{pg={ops:[],hits:[]};pages.push(pg);y=top;fresh=true};
+  newPage();
+  if(flat.length)for(let b=0;b<nb;b++){
+    const v0=b*chunk,v1=Math.min(V.length,v0+chunk),gx=MARG.l+(avail-(v1-v0)*cw)/2;
+    if(b>0&&!fresh)y+=lead*.5;
+    cells.forEach((row,ri)=>{
+      if(!fresh&&y>lim-fs*.4)newPage();
+      for(let j=v0;j<v1;j++){
+        const s=row[j];if(!s)continue;
+        const t=layToken(fake(s),o);
+        emit(pg.ops,null,t,gx+(j-v0)*cw+(cw-t.w)/2,y,o,st==='col'?(j-v0)%2:0);
+      }
+      if(ri<cells.length-1){const ys=y+(fs*.36+lead-fs*M.cap)/2;pg.ops.push({k:'line',x0:gx+fs*.15,x1:gx+(v1-v0)*cw-fs*.15,y:ys,c:COL.rule,w:.25})}
+      y+=lead;fresh=false;
+    });
+  }
+  return{W:P.w,H:P.h,pages,empty:!flat.length,hit:0};
+}
+function footers(R){
+  const n=R.pages.length;
+  R.pages.forEach((pg,i)=>{
+    pg.ops.push({k:'t',x:R.W-MARG.r,y:R.H-8,s:'almerico.org',fs:2.8,c:COL.foot,end:1});
+    if(n>1)pg.ops.push({k:'t',x:MARG.l,y:R.H-8,s:`${i+1} / ${n}`,fs:2.8,c:COL.foot});
+  });
+}
+
+/* ---------- renderers: SVG for the preview, canvas for the PDF ---------- */
+const accPts=o=>{const s=o.s,x=o.x,y=o.y-s*.08;return[x-s*.045,y,x+s*.075,y-s*.2]};
+function opsSvg(ops,hideText){
+  let s='';const ah=hideText?' aria-hidden="true"':'';
+  for(const o of ops){
+    if(o.k==='g'){
+      s+=`<text y="${f2(o.y)}" font-family="${FAM}, sans-serif" font-size="${f2(o.fs)}" font-weight="${WT}"${ah}>`;
+      let cur=null,xs=[],chs='';
+      const fl=()=>{if(chs)s+=`<tspan x="${xs.join(' ')}" fill="${cur}">${esc(chs)}</tspan>`;xs=[];chs=''};
+      for(const g of o.gl){if(g.c!==cur){fl();cur=g.c}xs.push(f2(g.x));chs+=g.ch}
+      fl();s+='</text>';
+    }else if(o.k==='arc')s+=`<path d="M${f2(o.x0)} ${f2(o.y)}Q${f2((o.x0+o.x1)/2)} ${f2(o.y+2*o.d)} ${f2(o.x1)} ${f2(o.y)}" fill="none" stroke="${COL.arc}" stroke-width="${f2(o.w)}" stroke-linecap="round"/>`;
+    else if(o.k==='acc'){const p=accPts(o).map(f2);s+=`<path d="M${p[0]} ${p[1]}L${p[2]} ${p[3]}" stroke="${COL.ink}" stroke-width="${f2(o.s*.065)}" stroke-linecap="round"/>`}
+    else if(o.k==='line')s+=`<line x1="${f2(o.x0)}" y1="${f2(o.y)}" x2="${f2(o.x1)}" y2="${f2(o.y)}" stroke="${o.c}" stroke-width="${o.w}"/>`;
+    else if(o.k==='t')s+=`<text x="${f2(o.x)}" y="${f2(o.y)}" font-family="Golos Text, sans-serif" font-size="${o.fs}" fill="${o.c}"${o.end?' text-anchor="end"':''}>${esc(o.s)}</text>`;
+  }
+  return s;
+}
+function svgPage(pg,i,n,R){
+  let s=`<svg class="sheet" viewBox="0 0 ${R.W} ${R.H}" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="${esc(fmt(L.sheet,{i:i+1,n}))}"><rect width="${R.W}" height="${R.H}" fill="#fff"/>`;
+  s+=opsSvg(pg.ops,R.hit);
+  pg.hits.forEach((h,j)=>{const p=h.p.orig||h.p;s+=`<rect class="sy-hit" x="${f2(h.x)}" y="${f2(h.y)}" width="${f2(h.w)}" height="${f2(h.h)}" rx="1.5" tabindex="0" role="button" aria-label="${esc(fmt(L.editWord,{w:p.letters}))}" data-h="${i}:${j}" data-k="${esc(p.key)}"/>`});
+  return s+'</svg>';
+}
+function draw(ctx,pg,k,W,H){
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,W*k,H*k);ctx.textBaseline='alphabetic';ctx.lineCap='round';
+  for(const o of pg.ops){
+    if(o.k==='g'){ctx.font=`${WT} ${o.fs*k}px "${FAM}"`;ctx.textAlign='left';for(const g of o.gl){ctx.fillStyle=g.c;ctx.fillText(g.ch,g.x*k,o.y*k)}}
+    else if(o.k==='arc'){ctx.beginPath();ctx.moveTo(o.x0*k,o.y*k);ctx.quadraticCurveTo((o.x0+o.x1)/2*k,(o.y+2*o.d)*k,o.x1*k,o.y*k);ctx.strokeStyle=COL.arc;ctx.lineWidth=o.w*k;ctx.stroke()}
+    else if(o.k==='acc'){const p=accPts(o);ctx.beginPath();ctx.moveTo(p[0]*k,p[1]*k);ctx.lineTo(p[2]*k,p[3]*k);ctx.strokeStyle=COL.ink;ctx.lineWidth=o.s*.065*k;ctx.stroke()}
+    else if(o.k==='line'){ctx.beginPath();ctx.moveTo(o.x0*k,o.y*k);ctx.lineTo(o.x1*k,o.y*k);ctx.strokeStyle=o.c;ctx.lineWidth=o.w*k;ctx.stroke()}
+    else if(o.k==='t'){ctx.font=`400 ${o.fs*k}px "Golos Text"`;ctx.fillStyle=o.c;ctx.textAlign=o.end?'right':'left';ctx.fillText(o.s,o.x*k,o.y*k)}
+  }
+}
+/* small samples on the style cards, drawn with the same engine */
+function arts(){
+  const tok=readText(EX[S.tl].sample,'')[0][0],fs=10;
+  $$('[data-art]').forEach(el=>{
+    const o=opts(fs,el.dataset.art,S.up),T=layToken(tok,o),ops=[],y=fs*(M.cap+.34);
+    emit(ops,null,T,0,y,o,0);
+    const h=y+fs*.42;
+    el.innerHTML=`<svg viewBox="-1 0 ${f2(T.w+2)} ${f2(h)}" aria-hidden="true">${opsSvg(ops,1)}</svg>`;
+  });
+}
+
+/* ---------- controls ---------- */
+const form=$('#syForm'),txt=$('#syText'),pw=$('#syPw');
+$('#syTl').innerHTML=LANGS.map(l=>`<option value="${l}">${esc(L['tl_'+l])}</option>`).join('');
+const setVal=(el,v,force)=>{if(el.value!==v&&(force||document.activeElement!==el))el.value=v};
+const setRadio=(name,v)=>{const r=document.querySelector(`input[name="${name}"][value="${v}"]`);if(r)r.checked=true};
+let chipSig='';
+function syncUI(){
+  const m=S.m,tl=S.tl,T=TAB[tl];
+  document.body.dataset.sym=m;
+  $$('[data-modes]').forEach(el=>{el.hidden=!el.dataset.modes.split(' ').includes(m)});
+  setRadio('m',m);['st','pal','f','pp','pa','tst'].forEach(k=>setRadio(k,S[k]));setRadio('tk',tkOf());
+  setRadio('fs',m==='table'?S.tfs:S.fs);setRadio('ls',S.ls);setRadio('lh',S.lh);
+  $('#syUp').checked=!!(m==='table'?tupOf():S.up);$('#syBold').checked=!!S.b;$('#sySil').checked=!!S.sil;$('#sySkip').checked=!!S.ts;
+  $('#syTl').value=tl;
+  setVal(txt,textOf());setVal(pw,pyrOf());
+  $('#syPalF').hidden=S.st!=='col';
+  $('#sySilL').hidden=tl!=='fr';
+  $('#syTextHint').textContent=cyrl(tl)?L.hintStress:tl==='en'?L.hintEn:L.hintFr;
+  $('#syTkCvc').hidden=!T.fin;
+  $('#syTfF').hidden=tkOf()!=='cvc';
+  $('#sySkipL').hidden=tl==='fr';
+  $('#sySkipT').textContent=`${L.tSkip} (${T.ex})`;
+  const up=tupOf(),cs=s=>up?upc(s):s;
+  $$('.sy-tks').forEach(el=>{el.textContent=cs(T.sm[el.dataset.k])});
+  const sig=tl+up+(T.fin||'');
+  if(sig!==chipSig){
+    chipSig=sig;
+    $('#syTf').innerHTML=(T.fin||[]).map(c=>`<option value="${c}">${esc(cs(c))}</option>`).join('');
+    const pre=(list,id)=>list.map((g,i)=>`<button type="button" class="chip sy-lt-pre" data-${id}="${i}">${esc(cs(g))}</button>`).join('')+
+      `<button type="button" class="chip" data-${id}="all">${esc(L.tAll)}</button><button type="button" class="chip" data-${id}="none">${esc(L.tClear)}</button>`;
+    $('#syTcP').innerHTML=pre(T.cp,'cp');$('#syTvP').innerHTML=pre(T.vp,'vp');
+    $('#syTc').innerHTML=T.c.map(c=>`<button type="button" class="chip" data-c="${esc(c)}">${esc(cs(c))}</button>`).join('');
+    $('#syTv').innerHTML=T.v.map(c=>`<button type="button" class="chip" data-v="${esc(c)}">${esc(cs(c))}</button>`).join('');
+    const one=(id,keys)=>`<button type="button" class="chip" data-pre="${id}">${esc(L[keys])}</button>`;
+    $('#syPresets').innerHTML=one('poem','prePoem')+one('words','preWords')+one('phrases','prePhrases')+one('clear','preClear');
+    $('#syPwP').innerHTML=one('pyr','preSample')+one('clearp','preClear');
+  }
+  $('#syTf').value=S.tf;
+  const tc=tcOf(),tv=tvOf();
+  $$('#syTc .chip').forEach(b=>b.setAttribute('aria-pressed',tc.includes(b.dataset.c)));
+  $$('#syTv .chip').forEach(b=>b.setAttribute('aria-pressed',tv.includes(b.dataset.v)));
+}
+form.addEventListener('submit',e=>e.preventDefault());
+form.addEventListener('change',e=>{
+  const t=e.target,n=t.name;
+  if(t.type==='radio'){
+    if(n==='fs')S[S.m==='table'?'tfs':'fs']=+t.value;
+    else if(n==='ls'||n==='lh')S[n]=+t.value;
+    else if(n in S)S[n]=t.value;
+  }else if(t.id==='syUp'){if(S.m==='table')S.tup=t.checked?1:0;else S.up=t.checked?1:0}
+  else if(t.id==='syBold')S.b=t.checked?1:0;
+  else if(t.id==='sySil')S.sil=t.checked?1:0;
+  else if(t.id==='sySkip')S.ts=t.checked?1:0;
+  else if(t.id==='syTl'){S.tl=t.value;S.tc=S.tv=S.tk=S.tup=null;S.tf=(TAB[S.tl].fin||['t'])[0];closeEd()}
+  else if(t.id==='syTf')S.tf=t.value;
+  else return;
+  update();
+});
+$('.sy-modes').addEventListener('change',e=>{if(e.target.name==='m'){S.m=e.target.value;closeEd();update()}});
+let tmr;
+const typed=()=>{clearTimeout(tmr);tmr=setTimeout(update,160)};
+txt.addEventListener('input',()=>{const v=txt.value;S.tx=v===EX[S.tl].poem?null:v;typed()});
+pw.addEventListener('input',()=>{const v=pw.value;S.pw=v===EX[S.tl].pyr?null:v;typed()});
+form.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  const T=TAB[S.tl],d=b.dataset;
+  if(d.pre){
+    if(d.pre==='clear'){S.tx='';setVal(txt,'',1);txt.focus()}
+    else if(d.pre==='clearp'){S.pw='';setVal(pw,'',1);pw.focus()}
+    else if(d.pre==='pyr'){S.pw=null;setVal(pw,pyrOf(),1)}
+    else{S.tx=d.pre==='poem'?null:EX[S.tl][d.pre];setVal(txt,textOf(),1)}
+  }
+  else if(d.c!==undefined){const s=new Set(tcOf());s.has(d.c)?s.delete(d.c):s.add(d.c);S.tc=T.c.filter(c=>s.has(c))}
+  else if(d.v!==undefined){const s=new Set(tvOf());s.has(d.v)?s.delete(d.v):s.add(d.v);S.tv=T.v.filter(c=>s.has(c))}
+  else if(d.cp!==undefined)S.tc=d.cp==='all'?T.c.slice():d.cp==='none'?[]:sp(T.cp[+d.cp]);
+  else if(d.vp!==undefined)S.tv=d.vp==='all'?T.v.slice():d.vp==='none'?[]:sp(T.vp[+d.vp]);
+  else if(b.id==='syReset'){S=defaults();chipSig='';closeEd();setVal(txt,textOf(),1);setVal(pw,pyrOf(),1)}
+  else return;
+  update();
+});
+window.addEventListener('hashchange',()=>{const h=location.hash;if(h&&h!=='#s='+enc(diff())){S=load();chipSig='';closeEd();setVal(txt,textOf(),1);setVal(pw,pyrOf(),1);update()}});
+
+/* ---------- status, tip ---------- */
+function setStatus(msg,ok){const st=$('#syStatus');st.textContent=msg||'';st.classList.toggle('ok',!!ok)}
+function tip(){
+  const el=$('#syTipT'),p=$('#syTip');
+  if(S.m==='table'){p.hidden=!LAST.empty;el.textContent=LAST.empty?L.eTableEmpty:'';return}
+  p.hidden=false;
+  if(LAST.empty){el.textContent=S.m==='pyr'?L.ePyrEmpty:L.eEmpty;return}
+  const n=Object.keys(S.fx).length;
+  el.innerHTML=esc(cyrl(S.tl)?L.tipStress:S.tl==='fr'?L.tipFr:L.tipCut)+(n?` ${esc(fmt(L.tipFixed,{n}))} <button type="button" class="link-btn" id="syFixReset">${esc(L.fixReset)}</button>`:'');
+}
+$('#syTip').addEventListener('click',e=>{if(e.target.id==='syFixReset'){S.fx={};closeEd();update()}});
+
+/* ---------- update ---------- */
+let tok=0,LAST=null;
+async function fontsReady(){
+  if(!document.fonts||!document.fonts.load)return true;
+  const sample=[...new Set((textOf()+pyrOf()+EX[S.tl].sample+'AaHxp-').replace(/\s/g,''))].slice(0,300).join('');
+  for(let i=0;i<20;i++){
+    let a=[];try{a=await document.fonts.load(`${WT} 40px "${FAM}"`,sample)}catch(e){}
+    if(a.length){try{await document.fonts.load('400 12px "Golos Text"','almerico.org 0123456789 /')}catch(e){}return true}
+    await new Promise(r=>setTimeout(r,150));
+  }
+  return false;
+}
+async function update(){
+  const my=++tok;persist();syncUI();
+  FAM=FONTS[S.f];WT=S.b?700:400;
+  const ok=await fontsReady();if(my!==tok)return;
+  M=met();
+  LAST=S.m==='table'?layoutTable():S.m==='pyr'?layoutPyr():layoutText();
+  footers(LAST);
+  const n=LAST.pages.length;
+  $('#syPages').innerHTML=LAST.pages.map((pg,i)=>svgPage(pg,i,n,LAST)).join('');
+  $('#syCount').textContent=fmt(L['sheets_'+PR.select(n)]||L.sheets_other,{n})+' · '+PAPER[S.pp].n;
+  $('#syPageCss').textContent=`@page{size:${LAST.W}mm ${LAST.H}mm;margin:0}@media print{body.tool-syllables .sy-pages .sheet{width:${LAST.W}mm!important;height:${(LAST.H-.5).toFixed(1)}mm!important}}`;
+  arts();tip();markHits();
+  setStatus(ok?'':L.eFont);
+}
+document.fonts&&document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',()=>{WC.clear();for(const k in MET)delete MET[k];if(LAST){clearTimeout(tmr);tmr=setTimeout(update,60)}});
+
+/* ---------- word editor: click a word on the sheet ---------- */
+const wed=$('#syWed');let ED=null;
+const findPart=key=>{if(!LAST)return null;for(const pg of LAST.pages)for(const h of pg.hits){const p=h.p.orig||h.p;if(p.key===key)return p}return null};
+function markHits(){$$('.sy-hit').forEach(r=>r.classList.toggle('on',!!ED&&r.dataset.k===ED.key))}
+function openEd(el){
+  const[pi,hi]=el.dataset.h.split(':').map(Number),h=LAST&&LAST.pages[pi]&&LAST.pages[pi].hits[hi];if(!h)return;
+  const p=h.p.orig||h.p;ED={key:p.key,ret:el.dataset.h};
+  renderEd(p);wed.hidden=false;
+  if(innerWidth>=900){
+    const v=$('#syView').getBoundingClientRect(),r=el.getBoundingClientRect(),w=Math.min(560,v.width);
+    wed.style.left=Math.max(0,Math.min(v.width-w,r.left-v.left+r.width/2-w/2))+'px';
+    wed.style.top=(r.bottom-v.top+10)+'px';
+  }else{wed.style.left='';wed.style.top=''}
+  markHits();
+  const f=wed.querySelector('.sy-gp,.sy-lt[data-l]');f&&f.focus({preventScroll:true});
+}
+function closeEd(back){
+  if(!ED)return;const ret=ED.ret;ED=null;wed.hidden=true;markHits();
+  if(back){const el=document.querySelector(`.sy-hit[data-h="${ret}"]`);el&&el.focus({preventScroll:true})}
+}
+function renderEd(p){
+  const Ls=p.letters,n=Ls.length,canS=cyrl(p.lang),canM=p.lang==='fr',V=SYL.VOW[p.lang];
+  const bd=[0,...[...new Set(p.cuts)].filter(c=>c>0&&c<n).sort((a,b)=>a-b),n];
+  const gap=(j,on)=>`<button type="button" class="sy-gp${on?' on':''}" data-g="${j}" aria-pressed="${on}" aria-label="${esc(fmt(on?L.edJoin:L.edSplit,{a:Ls[j-1],b:Ls[j]}))}"><span></span></button>`;
+  const let1=j=>{
+    const ch=esc(Ls[j]),st=p.stress.has(j),mu=p.muteSet.has(j);
+    if(canS&&V.includes(p.low[j]))return`<button type="button" class="sy-lt${st?' st':''}" data-l="${j}" aria-pressed="${st}" aria-label="${esc(fmt(L.edStress,{a:Ls[j]}))}">${ch}${st?'́':''}</button>`;
+    if(canM)return`<button type="button" class="sy-lt${mu?' mu':''}" data-l="${j}" aria-pressed="${mu}" aria-label="${esc(fmt(L.edMute,{a:Ls[j]}))}">${ch}</button>`;
+    return`<span class="sy-lt">${ch}</span>`;
+  };
+  let h=`<p class="sy-wed-t" id="syWedT">${esc(fmt(L.edTitle,{w:Ls}))}</p><div class="sy-wed-w">`;
+  for(let k=0;k+1<bd.length;k++){
+    if(k>0)h+=gap(bd[k],true);
+    h+='<span class="sy-s">';
+    for(let j=bd[k];j<bd[k+1];j++){if(j>bd[k])h+=gap(j,false);h+=let1(j)}
+    h+='</span>';
+  }
+  h+=`</div><p class="hint">${esc(L.edHintCut)}${canS?' '+esc(L.edHintStress):''}${canM?' '+esc(L.edHintMute):''}</p>`;
+  h+=`<div class="sy-wed-a"><button type="button" class="link-btn" data-a="auto"${S.fx[p.key]?'':' disabled'}>${esc(L.edAuto)}</button><button type="button" class="btn btn-ghost" data-a="done">${esc(L.edDone)}</button></div>`;
+  wed.innerHTML=h;
+}
+const same=(a,b)=>a.length===b.length&&a.every((x,i)=>x===b[i]);
+function setFix(p,cuts,mute){
+  const cur=S.fx[p.key]||[null,null];
+  let c=cuts!==undefined?cuts:cur[0],m=mute!==undefined?mute:cur[1];
+  if(c&&same(c,p.auto.cuts))c=null;
+  if(m&&same(m,p.auto.mute))m=null;
+  const fx={...S.fx};if(!c&&!m)delete fx[p.key];else fx[p.key]=[c,m];S.fx=fx;
+}
+/* stress lives in the text itself (U+0301 after the vowel), so it travels with the text and the link */
+function setStress(p,j){
+  const field=p.field,el=field==='tx'?txt:pw;
+  let text=(field==='tx'?textOf():pyrOf()).normalize('NFC');
+  const occ=[];
+  for(const line of readText(text,field))if(line)for(const t of line)for(const it of t.seq)if(it.t==='p'&&it.p.key===p.key)occ.push(it.p);
+  const on=!p.stress.has(j);
+  occ.sort((a,b)=>b.off-a.off);
+  for(const q of occ){
+    const mk=new Set(q.marks);let r='';
+    for(let i=0;i<q.raw.length;i++){if(mk.has(i))continue;r+=q.raw[i];if(on&&i===q.src[j])r+='́'}
+    text=text.slice(0,q.off)+r+text.slice(q.off+q.raw.length);
+  }
+  if(field==='tx')S.tx=text===EX[S.tl].poem?null:text;else S.pw=text===EX[S.tl].pyr?null:text;
+  setVal(el,text,1);
+}
+wed.addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b||!ED)return;
+  const p=findPart(ED.key);if(!p){closeEd();return}
+  const d=b.dataset;let sel='[data-a="done"]';
+  if(d.a==='done'){closeEd(true);return}
+  if(d.a==='auto'){const fx={...S.fx};delete fx[p.key];S.fx=fx}
+  else if(d.g){const j=+d.g,c=new Set(p.cuts);c.has(j)?c.delete(j):c.add(j);setFix(p,[...c].sort((x,y)=>x-y));sel=`[data-g="${j}"]`}
+  else if(d.l){const j=+d.l;if(cyrl(p.lang))setStress(p,j);else{const m=new Set(p.muteSet);m.has(j)?m.delete(j):m.add(j);setFix(p,undefined,[...m].sort((x,y)=>x-y))}sel=`[data-l="${j}"]`}
+  await update();
+  if(!ED)return;
+  const q=findPart(ED.key);if(!q){closeEd();return}
+  renderEd(q);const f=wed.querySelector(sel);f&&f.focus({preventScroll:true});
+});
+const pages=$('#syPages');
+pages.addEventListener('click',e=>{const r=e.target.closest('.sy-hit');if(r)openEd(r)});
+pages.addEventListener('keydown',e=>{const r=e.target.closest('.sy-hit');if(r&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openEd(r)}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&ED)closeEd(true)});
+document.addEventListener('pointerdown',e=>{if(ED&&!wed.contains(e.target)&&!e.target.closest('.sy-hit'))closeEd()});
+
+/* ---------- print, PDF, link ---------- */
+$('#syPrint').addEventListener('click',()=>window.print());
+let jsp=null;
+const lib=()=>jsp||(jsp=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=()=>res(window.jspdf);s.onerror=()=>{jsp=null;s.remove();rej(new Error('lib'))};document.head.appendChild(s)}));
+function fname(){
+  let base;
+  if(S.m==='table')base=L.fileTable+' '+tcOf().join(' ');
+  else{const w=(S.m==='text'?textOf():pyrOf()).normalize('NFC').replace(/[́´]/g,'').match(/[\p{L}\p{N}]+/gu)||[];base=(S.m==='text'?L.fileText:L.filePyr)+(w.length?' - '+w.slice(0,3).join(' '):'')}
+  return(base.replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').trim().slice(0,60)||'almerico')+'.pdf';
+}
+const pdfBtn=$('#syPdf');
+pdfBtn.addEventListener('click',async()=>{
+  if(!LAST||pdfBtn.disabled)return;
+  pdfBtn.disabled=true;setStatus('');
+  try{
+    const{jsPDF}=await lib(),R=LAST,k=200/25.4;
+    const doc=new jsPDF({unit:'mm',format:[R.W,R.H],orientation:'portrait',compress:true});
+    const cv=document.createElement('canvas');cv.width=Math.round(R.W*k);cv.height=Math.round(R.H*k);const ctx=cv.getContext('2d');
+    for(let i=0;i<R.pages.length;i++){
+      pdfBtn.textContent=fmt(L.prep,{i:i+1,n:R.pages.length});await new Promise(r=>setTimeout(r,0));
+      draw(ctx,R.pages[i],k,R.W,R.H);if(i)doc.addPage([R.W,R.H],'portrait');
+      doc.addImage(cv.toDataURL('image/png'),'PNG',0,0,R.W,R.H,undefined,'FAST');
+    }
+    const a=document.createElement('a');a.href=URL.createObjectURL(doc.output('blob'));a.download=fname();
+    document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+  }catch(e){setStatus(e&&e.message==='lib'?L.eLib:L.eGen)}
+  finally{pdfBtn.disabled=false;pdfBtn.textContent=L.pdf}
+});
+$('#syCopy').addEventListener('click',async()=>{
+  persist();const url=location.href;let ok=false;
+  try{await navigator.clipboard.writeText(url);ok=true}catch(e){
+    try{const ta=document.createElement('textarea');ta.value=url;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(e2){}
+  }
+  setStatus(ok?L.copied:L.copyFail,ok);
+});
+
+/* first paint: an empty sheet of the right size while the font loads */
+{const P=PAPER[S.pp];$('#syPages').innerHTML=`<svg class="sheet" viewBox="0 0 ${P.w} ${P.h}" aria-hidden="true"><rect width="${P.w}" height="${P.h}" fill="#fff"/></svg>`}
+setVal(txt,textOf(),1);setVal(pw,pyrOf(),1);
+update();
+}
 </script>
