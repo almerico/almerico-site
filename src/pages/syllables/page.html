@@ -23,7 +23,7 @@ body.tool-syllables .sy-bar{order:4}
   body.tool-syllables .sy-grid{display:grid;grid-template-columns:minmax(320px,370px) minmax(0,1fr);gap:28px;align-items:start}
   body.tool-syllables .sy-view{display:block;position:relative;min-width:0}
   body.tool-syllables .sy-panel{order:0;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;scrollbar-width:thin}
-  body.tool-syllables .sy-bar{position:sticky;top:0;z-index:4;background:var(--paper);padding:10px 0 12px}
+  body.tool-syllables .sy-bar{position:sticky;top:0;z-index:4;background:var(--paper);padding:10px 0 12px;justify-content:flex-end}
 }
 /* panel */
 body.tool-syllables .sy-panel{padding:20px 20px 14px}
@@ -247,7 +247,7 @@ body.tool-syllables .sy-wed-a .link-btn:disabled{color:var(--muted);text-decorat
         <fieldset class="field">
           <legend class="sy-h" data-i="paperLegend">Бумага</legend>
           <div class="seg">
-            <label><input type="radio" name="pp" value="letter"><span>Letter</span></label>
+            <label><input type="radio" name="pp" value="letter"><span data-i="pLetter">Letter</span></label>
             <label><input type="radio" name="pp" value="a4"><span>A4</span></label>
           </div>
         </fieldset>
@@ -339,8 +339,9 @@ body.tool-syllables .sy-wed-a .link-btn:disabled{color:var(--muted);text-decorat
 "upper": "Все буквы заглавные",
 "bold": "Жирные буквы",
 "paperLegend": "Бумага",
+"pLetter": "Letter",
 "reset": "Сбросить все настройки",
-"copy": "Копировать ссылку",
+"copy": "Скопировать ссылку",
 "copyShort": "Ссылка",
 "print": "Печать",
 "pdf": "Скачать PDF",
@@ -394,7 +395,7 @@ body.tool-syllables .sy-wed-a .link-btn:disabled{color:var(--muted);text-decorat
 "tl_en": "Англійська",
 "tl_fr": "Французька",
 "txtLabel": "Текст для читання",
-"hintStress": "Наголос: апостроф після голосної (ма'ма) або натисніть на слово на аркуші. Апостроф після приголосної — це літера (сім'я).",
+"hintStress": "Наголос: апостроф після голосної (ма'ма) або натисніть на слово на аркуші. Апостроф після приголосної наголосом не вважається (сім'я).",
 "hintEn": "Поділ англійських слів приблизний: натисніть на слово на аркуші, щоб виправити.",
 "hintFr": "Натисніть на слово на аркуші, щоб виправити поділ або німі літери.",
 "preLabel": "Готові тексти",
@@ -447,8 +448,9 @@ body.tool-syllables .sy-wed-a .link-btn:disabled{color:var(--muted);text-decorat
 "upper": "Усі літери великі",
 "bold": "Жирні літери",
 "paperLegend": "Папір",
+"pLetter": "Letter",
 "reset": "Скинути всі налаштування",
-"copy": "Копіювати посилання",
+"copy": "Скопіювати посилання",
 "copyShort": "Посилання",
 "print": "Друк",
 "pdf": "Завантажити PDF",
@@ -486,7 +488,7 @@ body.tool-syllables .sy-wed-a .link-btn:disabled{color:var(--muted);text-decorat
 "fileText": "По складах",
 "fileTable": "Таблиця складів",
 "filePyr": "Пірамідка",
-"help1": "<h2>Як читати по складах</h2><p>Склад — частинка слова, яку вимовляють на одному видиху. У кожному складі одна голосна: ма-ши-на, кі-шка, дім. Дитині, яка вже знає літери, важко одразу охопити довге слово, а дві-три короткі частинки їй під силу. Дуги під словом показують ці частинки й підказують: читай злито, а не по літерах.</p><h3>Як зробити аркуш</h3><ol><li>Вставте віршик, слова чи кілька речень. Приклад можна стерти.</li><li>Оберіть, як показати склади: дуги, як у шкільних зошитах, кольорові склади, дефіси або пробіли.</li><li>Поставте наголоси: натисніть на слово на аркуші, потім на голосну. Або просто в тексті: апостроф після голосної, ма'ма. Апостроф після приголосної програма вважає літерою, як у слові сім’я.</li><li>Якщо слово поділено не так, як звикли ви чи вчителька, натисніть на нього й торкніться проміжку між літерами. Виправлення діє для всіх таких слів і зберігається в посиланні.</li><li>Завантажте PDF або надрукуйте. Посиланням можна поділитися в месенджері: воно відкриє той самий аркуш.</li></ol><h3>Як займатися</h3><p>П’ять хвилин щодня корисніші за одне довге заняття. Дитина веде пальцем по дузі й тягне склад цілком: «ма-а», «ши-и», а потім читає слово ще раз, швидше. Почніть із таблиці складів (МА МО МУ МИ МІ), далі візьміть пірамідку, де слово росте частинками: ко, коро, корова. Коли дуги стануть зайві, надрукуйте той самий текст із дефісами, а згодом без позначок.</p><p>Багато вчителів і логопедів використовують такі аркуші на заняттях, зокрема в суботніх українських школах. Шрифт Andika створено для тих, хто вчиться читати: прості, добре розрізнювані літери.</p>",
+"help1": "<h2>Як читати по складах</h2><p>Склад — частинка слова, яку вимовляють на одному видиху. У кожному складі одна голосна: ма-ши-на, кі-шка, дім. Дитині, яка вже знає літери, важко одразу охопити довге слово, а дві-три короткі частинки їй під силу. Дуги під словом показують ці частинки й підказують: читай злито, а не по літерах.</p><h3>Як зробити аркуш</h3><ol><li>Вставте віршик, слова чи кілька речень. Приклад можна стерти.</li><li>Оберіть, як показати склади: дуги, як у шкільних зошитах, кольорові склади, дефіси або пробіли.</li><li>Поставте наголоси: натисніть на слово на аркуші, потім на голосну. Або просто в тексті: апостроф після голосної, ма'ма. Апостроф після приголосної програма наголосом не вважає, як у слові сім’я.</li><li>Якщо слово поділено не так, як звикли ви чи вчителька, натисніть на нього й торкніться проміжку між літерами. Виправлення діє для всіх таких слів і зберігається в посиланні.</li><li>Завантажте PDF або надрукуйте. Посиланням можна поділитися в месенджері: воно відкриє той самий аркуш.</li></ol><h3>Як займатися</h3><p>П’ять хвилин щодня корисніші за одне довге заняття. Дитина веде пальцем по дузі й тягне склад цілком: «ма-а», «ши-и», а потім читає слово ще раз, швидше. Почніть із таблиці складів (МА МО МУ МИ МІ), далі візьміть пірамідку, де слово росте частинками: ко, коро, корова. Коли дуги стануть зайві, надрукуйте той самий текст із дефісами, а згодом без позначок.</p><p>Багато вчителів і логопедів використовують такі аркуші на заняттях, зокрема в суботніх українських школах. Шрифт Andika створено для тих, хто вчиться читати: прості, добре розрізнювані літери.</p>",
 "help2": "<h3>За якими правилами діляться слова</h3><p>Шкільний принцип для читання: у кожному складі одна голосна, склад по можливості відкритий (ма-ма, кі-шка, се-стра). Й і Ь залишаються з попередніми літерами (чай-ка, паль-то), подвоєні приголосні розділяються (жит-тя, знан-ня). Сонорні В, Л, М, Н, Р перед приголосною залишаються в першому складі (сон-це, лав-ка): так роблять багато шкільних посібників. Апостроф не відривається від свого складу (сі-м’я, здо-ро-в’я), а ДЖ і ДЗ, коли це один звук, не розділяються (хо-джу, ґу-дзик). Після префіксів від-, під-, над- це два звуки: під-зем-ний. Інші префікси програма не розрізняє, тож такі слова виправте вручну.</p><h3>Дуги й кольори</h3><p>Дуга — один склад, який читають на одному подиху. Кольори роблять те саме без дуг: сусідні склади різного кольору, і межу видно одразу. Наголос позначено рискою над голосною.</p><h3>Друк</h3><p>Друкуйте в масштабі 100 %, без «припасувати до сторінки». Для чорно-білого принтера оберіть «синій і помаранчевий» або «чорний і сірий». У Канаді та США зазвичай папір Letter, у Європі — A4.</p><h3>Запитання</h3><details><summary>Чому слово поділено не так, як у підручнику?</summary><p>Правила поділу в посібниках різні: «кі-шка» чи «кіш-ка», «ла-стів-ка» чи «лас-тів-ка». Натисніть на слово й поділіть так, як заведено у вашого вчителя.</p></details><details><summary>Як прибрати наголос?</summary><p>Натисніть на слово, потім ще раз на наголошену голосну. Знак наголосу можна стерти й просто в тексті.</p></details><details><summary>Чи можна зробити аркуш іншою мовою?</summary><p>Так. Оберіть мову тексту: російську, англійську чи французьку. Поділ піде за правилами цієї мови, а написи залишаться українською.</p></details><details><summary>Де зберігається мій текст?</summary><p>Лише у вашому браузері та в посиланні. На сервер нічого не надсилається, реєстрація не потрібна.</p></details><details><summary>Чи підійде це дитині, якій важко читати?</summary><p>Читання по складах — звичайний шкільний прийом, і великий шрифт із дугами багатьом зручний. Ми не даємо медичних порад: якщо читання дається важко, порадьтеся з логопедом.</p></details>"
 },
 "en": {
@@ -555,6 +557,7 @@ body.tool-syllables .sy-wed-a .link-btn:disabled{color:var(--muted);text-decorat
 "upper": "All capital letters",
 "bold": "Bold letters",
 "paperLegend": "Paper",
+"pLetter": "Letter",
 "reset": "Reset all settings",
 "copy": "Copy link",
 "copyShort": "Link",
@@ -600,7 +603,7 @@ body.tool-syllables .sy-wed-a .link-btn:disabled{color:var(--muted);text-decorat
 "fr": {
 "h1": "Lecture syllabique",
 "lede": "Collez une comptine ou des mots : vous obtenez une fiche en gros caractères, découpée en syllabes colorées ou soulignées d’arcs, avec les lettres muettes en gris. Aussi des tableaux de syllabes et des pyramides de mots. Gratuit, sans inscription.",
-"modeLegend": "Que faire",
+"modeLegend": "Que créer",
 "mText": "Texte en syllabes",
 "mTable": "Tableau de syllabes",
 "mPyr": "Pyramide",
@@ -663,6 +666,7 @@ body.tool-syllables .sy-wed-a .link-btn:disabled{color:var(--muted);text-decorat
 "upper": "Tout en majuscules",
 "bold": "Lettres en gras",
 "paperLegend": "Papier",
+"pLetter": "Lettre",
 "reset": "Réinitialiser les réglages",
 "copy": "Copier le lien",
 "copyShort": "Lien",
@@ -683,7 +687,7 @@ body.tool-syllables .sy-wed-a .link-btn:disabled{color:var(--muted);text-decorat
 "edHintCut": "Touchez entre deux lettres pour couper ou réunir des syllabes. La correction vaut pour ce mot partout dans le texte.",
 "edHintStress": "Touchez une voyelle pour placer ou enlever l’accent tonique.",
 "edHintMute": "Touchez une lettre pour la rendre muette (grise) ou normale.",
-"edAuto": "Comme avant",
+"edAuto": "Rétablir",
 "edDone": "Terminé",
 "editWord": "Corriger le mot « {w} »",
 "preview": "Aperçu de la fiche",
@@ -703,7 +707,7 @@ body.tool-syllables .sy-wed-a .link-btn:disabled{color:var(--muted);text-decorat
 "fileTable": "Tableau de syllabes",
 "filePyr": "Pyramide",
 "help1": "<h2>La lecture syllabique, comment ça marche</h2><p>Une syllabe est un morceau de mot qu’on prononce d’une seule émission de voix, autour d’une voyelle : cho-co-lat, pa-pa, chat. Un enfant qui connaît ses lettres peut buter sur un long mot, mais deux ou trois petits morceaux sont à sa portée. Les couleurs ou les arcs montrent ces morceaux et disent : lis ce morceau d’un coup, pas lettre par lettre.</p><h3>Faire une fiche</h3><ol><li>Collez une comptine, une liste de mots ou quelques phrases.</li><li>Choisissez comment montrer les syllabes : couleurs alternées, arcs, tirets ou espaces. Les lettres muettes peuvent s’afficher en gris clair.</li><li>Si un mot est découpé autrement que dans la méthode de la classe, cliquez dessus et touchez l’espace entre deux lettres pour couper ou réunir. La correction vaut pour ce mot partout et reste dans le lien.</li><li>Téléchargez le PDF ou imprimez. Le lien partagé rouvre la même fiche.</li></ol><h3>Au quotidien</h3><p>Cinq minutes par jour valent mieux qu’une longue séance. L’enfant glisse le doigt sous chaque syllabe en la disant, puis relit le mot entier, plus vite. Commencez par un tableau de syllabes (la le li lo lu), passez aux pyramides de mots (cho, choco, chocolat), puis, quand les repères ne servent plus, imprimez le même texte avec des tirets, et enfin sans rien.</p><p>Beaucoup d’enseignantes et d’enseignants de CP et de 1re année, d’orthophonistes et de parents en immersion française utilisent ce genre de fiches. La police Andika a été dessinée pour les lecteurs débutants : des lettres simples et faciles à distinguer.</p>",
-"help2": "<h3>Les règles de découpage</h3><p>Ce sont celles de la lecture syllabique au CP. Une consonne entre deux voyelles va avec la voyelle suivante (a-mi). Deux consonnes se séparent (por-te), sauf les groupes inséparables bl, br, ch, cl, cr, dr, fl, fr, gl, gr, gn, ph, pl, pr, th, tr, vr (ta-ble, li-vre). Les sons ou, ai, ei, au, eau, oi, eu, œu et les voyelles nasales an, en, in, on, un restent ensemble. Le e muet final et les terminaisons -es et -ent des verbes sont grisés (por-te, ils chan-tent).</p><h3>Les couleurs et les arcs</h3><p>Deux syllabes voisines n’ont jamais la même couleur : l’œil voit tout de suite où couper. Les arcs font le même travail en noir et blanc.</p><h3>Imprimer</h3><p>Imprimez à 100 %, sans « ajuster à la page ». Avec une imprimante noir et blanc, prenez bleu et orange ou noir et gris : le rouge et le bleu deviennent presque le même gris. Au Canada, le format Letter est choisi par défaut ; ailleurs, A4.</p><h3>Questions</h3><details><summary>Pourquoi « fi-lle » et pas « fil-le » ?</summary><p>Dans fille, ill fait un seul son, et beaucoup de méthodes le gardent entier. Si votre méthode coupe autrement, cliquez sur le mot et corrigez.</p></details><details><summary>Comment la fiche sait-elle que -ent est muet ?</summary><p>Elle le grise dans les verbes (ils jouent) et le garde dans souvent, le vent ou un moment. En cas d’erreur, cliquez sur le mot et touchez la lettre.</p></details><details><summary>Peut-on faire une fiche dans une autre langue ?</summary><p>Oui. Choisissez l’anglais, le russe ou l’ukrainien comme langue du texte : le découpage suit les règles de cette langue.</p></details><details><summary>Où mon texte est-il gardé ?</summary><p>Seulement dans votre navigateur et dans le lien. Rien n’est envoyé à un serveur, aucun compte n’est nécessaire.</p></details><details><summary>Est-ce utile pour un enfant dyslexique ?</summary><p>La lecture syllabique est une pratique scolaire courante, et beaucoup d’enfants lisent plus facilement en gros caractères avec des repères. Nous ne donnons pas de conseils médicaux : en cas de difficulté, parlez-en à une orthophoniste.</p></details>"
+"help2": "<h3>Les règles de découpage</h3><p>Ce sont celles de la lecture syllabique au CP. Une consonne entre deux voyelles va avec la voyelle suivante (a-mi). Deux consonnes se séparent (por-te), sauf les groupes inséparables bl, br, ch, cl, cr, dr, fl, fr, gl, gr, gn, ph, pl, pr, th, tr, vr (ta-ble, li-vre). Les sons ou, ai, ei, au, eau, oi, eu, œu et les voyelles nasales an, en, in, on, un restent ensemble. Le e muet final et les terminaisons -es et -ent des verbes sont grisés (por-te, ils chan-tent).</p><h3>Les couleurs et les arcs</h3><p>Deux syllabes voisines n’ont jamais la même couleur : l’œil voit tout de suite où couper. Les arcs font le même travail en noir et blanc.</p><h3>Imprimer</h3><p>Imprimez à 100 %, sans « ajuster à la page ». Avec une imprimante noir et blanc, prenez bleu et orange ou noir et gris : le rouge et le bleu deviennent presque le même gris. Au Canada, le format lettre (Letter) est choisi par défaut ; ailleurs, A4.</p><h3>Questions</h3><details><summary>Pourquoi « fi-lle » et pas « fil-le » ?</summary><p>Dans fille, ill fait un seul son, et beaucoup de méthodes le gardent entier. Si votre méthode coupe autrement, cliquez sur le mot et corrigez.</p></details><details><summary>Comment la fiche sait-elle que -ent est muet ?</summary><p>Elle le grise dans les verbes (ils jouent) et le garde dans souvent, le vent ou un moment. En cas d’erreur, cliquez sur le mot et touchez la lettre.</p></details><details><summary>Peut-on faire une fiche dans une autre langue ?</summary><p>Oui. Choisissez l’anglais, le russe ou l’ukrainien comme langue du texte : le découpage suit les règles de cette langue.</p></details><details><summary>Où mon texte est-il gardé ?</summary><p>Seulement dans votre navigateur et dans le lien. Rien n’est envoyé à un serveur, aucun compte n’est nécessaire.</p></details><details><summary>Est-ce utile pour un enfant dyslexique ?</summary><p>La lecture syllabique est une pratique scolaire courante, et beaucoup d’enfants lisent plus facilement en gros caractères avec des repères. Nous ne donnons pas de conseils médicaux : en cas de difficulté, parlez-en à une orthophoniste.</p></details>"
 }
 }</script>
 <script>
@@ -1095,7 +1099,7 @@ const SKIP={
 /* ---------- sheet constants (millimetres) ---------- */
 const LANGS=['ru','uk','en','fr'];
 const PT=[24,32,40,52,72],MM=25.4/72;
-const PAPER={letter:{w:215.9,h:279.4,n:'Letter'},a4:{w:210,h:297,n:'A4'}};
+const PAPER={letter:{w:215.9,h:279.4,n:L.pLetter||'Letter'},a4:{w:210,h:297,n:'A4'}};
 const FONTS={a:'Andika',n:'Nunito'};
 const COL={ink:'#1d2522',arc:'#2b6a54',mute:'#a9afac',muteBW:'#c6cac8',hy:'#8d9490',rule:'#e4ddcc',foot:'#9aa29d'};
 /* colour pairs: red/blue (classic), dark blue/orange (still two different greys in black-and-white print), black/grey */

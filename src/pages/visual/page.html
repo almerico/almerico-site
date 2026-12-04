@@ -313,7 +313,7 @@ body.tool-visual .vs-set hr{border:0;border-top:1px solid var(--line);margin:4px
       <div class="vs-two">
         <fieldset class="field">
           <legend data-i="paper">Бумага</legend>
-          <div class="seg"><label><input type="radio" name="paper" value="letter"><span>Letter</span></label><label><input type="radio" name="paper" value="a4"><span>A4</span></label></div>
+          <div class="seg"><label><input type="radio" name="paper" value="letter"><span data-i="pLetter">Letter</span></label><label><input type="radio" name="paper" value="a4"><span>A4</span></label></div>
         </fieldset>
         <fieldset class="field">
           <legend data-i="orient">Ориентация</legend>
@@ -378,7 +378,7 @@ body.tool-visual .vs-set hr{border:0;border-top:1px solid var(--line);margin:4px
 "letters":"Буквы в подписях","cs_low":"абв","cs_cap":"Абв","cs_up":"АБВ","csA_low":"строчные","csA_cap":"первая заглавная","csA_up":"все заглавные",
 "lsize":"Размер подписи","lsz_s":"Мельче","lsz_m":"Обычный","lsz_l":"Крупнее",
 "lang2":"Вторая строка на другом языке","lang2None":"Не нужна","lang2Hint":"Для двуязычных семей и больниц: «Пить / Drink».",
-"paper":"Бумага","orient":"Ориентация","o_p":"Книжная","o_l":"Альбомная",
+"paper":"Бумага","pLetter":"Letter","orient":"Ориентация","o_p":"Книжная","o_l":"Альбомная",
 "reset":"Сбросить все настройки",
 "sheetAria":"Лист {n} из {m}: {x}","pageNo":"Лист {n} из {m}",
 "loading":"Загружаем картинки…","libFail":"Не удалось загрузить подборку картинок. Проверьте интернет и обновите страницу.",
@@ -430,7 +430,7 @@ body.tool-visual .vs-set hr{border:0;border-top:1px solid var(--line);margin:4px
 "letters":"Літери в підписах","cs_low":"абв","cs_cap":"Абв","cs_up":"АБВ","csA_low":"малі","csA_cap":"перша велика","csA_up":"усі великі",
 "lsize":"Розмір підпису","lsz_s":"Дрібніше","lsz_m":"Звичайний","lsz_l":"Більше",
 "lang2":"Другий рядок іншою мовою","lang2None":"Не потрібен","lang2Hint":"Для двомовних родин і лікарень: «Пити / Drink».",
-"paper":"Папір","orient":"Орієнтація","o_p":"Книжкова","o_l":"Альбомна",
+"paper":"Папір","pLetter":"Letter","orient":"Орієнтація","o_p":"Книжкова","o_l":"Альбомна",
 "reset":"Скинути всі налаштування",
 "sheetAria":"Аркуш {n} з {m}: {x}","pageNo":"Аркуш {n} з {m}",
 "loading":"Завантажуємо картинки…","libFail":"Не вдалося завантажити добірку картинок. Перевірте інтернет і оновіть сторінку.",
@@ -482,7 +482,7 @@ body.tool-visual .vs-set hr{border:0;border-top:1px solid var(--line);margin:4px
 "letters":"Letters in labels","cs_low":"abc","cs_cap":"Abc","cs_up":"ABC","csA_low":"lowercase","csA_cap":"first letter capital","csA_up":"all capitals",
 "lsize":"Label size","lsz_s":"Smaller","lsz_m":"Normal","lsz_l":"Larger",
 "lang2":"Second line in another language","lang2None":"None","lang2Hint":"For bilingual families and hospitals: “Drink / Boire”.",
-"paper":"Paper","orient":"Orientation","o_p":"Portrait","o_l":"Landscape",
+"paper":"Paper","pLetter":"Letter","orient":"Orientation","o_p":"Portrait","o_l":"Landscape",
 "reset":"Reset all settings",
 "sheetAria":"Sheet {n} of {m}: {x}","pageNo":"Sheet {n} of {m}",
 "loading":"Loading pictures…","libFail":"The picture library didn’t load. Check your connection and reload the page.",
@@ -498,7 +498,7 @@ body.tool-visual .vs-set hr{border:0;border-top:1px solid var(--line);margin:4px
 "previewAria":"Aperçu de la feuille",
 "h1":"Horaires visuels, tableaux et cartes illustrées",
 "lede":"Horaire en images, tableau d’abord-ensuite, tableaux de choix et de communication, cartes pour velcro. Pour la maison, l’école et l’hôpital. Gratuit, sans inscription.",
-"modesLegend":"Que faire",
+"modesLegend":"Que créer",
 "m_s":"Horaire","m_f":"D’abord / Ensuite","m_c":"Choix","m_b":"Tableau de communication","m_k":"Cartes",
 "md_s":"les étapes dans l’ordre","md_f":"deux grandes cartes","md_c":"de 2 à 6 options","md_b":"une grille de mots","md_k":"à découper",
 "pdf":"Télécharger le PDF","print":"Imprimer","copy":"Copier le lien",
@@ -515,7 +515,7 @@ body.tool-visual .vs-set hr{border:0;border-top:1px solid var(--line);margin:4px
 "labelAria":"Texte, carte {n}","timeAria":"Heure, carte {n}","label2Aria":"Texte en {l}, carte {n}","typeAria":"Type de mot, carte {n}",
 "up":"Monter : {x}","down":"Descendre : {x}","remove":"Retirer : {x}","changePic":"Changer l’image : {x}","noLabel":"sans texte",
 "moved":"« {x} » est maintenant {n} sur {m}.","added":"Ajouté : « {x} ». {n} cartes en tout.","replaced":"Image changée : « {x} ».","removed":"Retiré : « {x} ».",
-"tplApplied":"Le modèle « {x} » est en place.","cleared":"Toutes les cartes ont été retirées.","resetDone":"Tous les réglages sont réinitialisés.","undo":"Annuler","undone":"C’est revenu comme avant.",
+"tplApplied":"Le modèle « {x} » est en place.","cleared":"Toutes les cartes ont été retirées.","resetDone":"Tous les réglages sont réinitialisés.","undo":"Annuler","undone":"Modification annulée.",
 "full":"On peut en mettre {n} au maximum. Retirez une carte, ou touchez une image dans la liste pour la remplacer.",
 "addH":"Ajouter une image","q":"Chercher une image","qPh":"par exemple, marcher","qHint":"Recherche dans notre sélection et dans toute la bibliothèque ARASAAC.",
 "catsLabel":"Sections de la bibliothèque","searching":"Recherche dans ARASAAC…","found":"Trouvé : {n}","fromArasaac":"Plus d’images ARASAAC",
@@ -534,7 +534,7 @@ body.tool-visual .vs-set hr{border:0;border-top:1px solid var(--line);margin:4px
 "letters":"Lettres","cs_low":"abc","cs_cap":"Abc","cs_up":"ABC","csA_low":"minuscules","csA_cap":"majuscule au début","csA_up":"tout en majuscules",
 "lsize":"Taille du texte","lsz_s":"Plus petit","lsz_m":"Normal","lsz_l":"Plus grand",
 "lang2":"Deuxième ligne dans une autre langue","lang2None":"Aucune","lang2Hint":"Pour les familles bilingues et les hôpitaux : « Boire / Drink ».",
-"paper":"Papier","orient":"Orientation","o_p":"Portrait","o_l":"Paysage",
+"paper":"Papier","pLetter":"Lettre","orient":"Orientation","o_p":"Portrait","o_l":"Paysage",
 "reset":"Réinitialiser tous les réglages",
 "sheetAria":"Feuille {n} sur {m} : {x}","pageNo":"Feuille {n} sur {m}",
 "loading":"Chargement des images…","libFail":"La bibliothèque d’images n’a pas pu être chargée. Vérifiez la connexion et rechargez la page.",
@@ -623,7 +623,7 @@ function tplItems(m,k){
 }
 
 /* ---------- state ---------- */
-const PAPER={letter:{w:215.9,h:279.4,n:'Letter'},a4:{w:210,h:297,n:'A4'}};
+const PAPER={letter:{w:215.9,h:279.4,n:L.pLetter||'Letter'},a4:{w:210,h:297,n:'A4'}};
 const LSZ={s:.82,m:1,l:1.2};
 const defPaper=()=>{try{return /^America\//.test(Intl.DateTimeFormat().resolvedOptions().timeZone)?'letter':'a4'}catch(e){return 'a4'}};
 function modeDefault(m){
