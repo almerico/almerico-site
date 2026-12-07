@@ -95,6 +95,12 @@ body.tool-syllables .sy-wed .hint{margin:4px 0 8px}
 body.tool-syllables .sy-wed-a{display:flex;justify-content:space-between;align-items:center;gap:12px}
 body.tool-syllables .sy-wed-a .link-btn:disabled{color:var(--muted);text-decoration:none;cursor:default}
 @media(max-width:899px){body.tool-syllables .sy-wed{position:fixed;left:8px;right:8px;top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom,0px));width:auto;max-height:62vh;overflow:auto}}
+@media(forced-colors:active){
+  body.tool-syllables .sy-card input:checked+span{outline:3px solid Highlight;outline-offset:-3px}
+  body.tool-syllables .sy-gp.on span{forced-color-adjust:none;background:Highlight}
+  body.tool-syllables .sy-lt.st::after{forced-color-adjust:none;background:CanvasText}
+  body.tool-syllables .sy-lt.mu{color:GrayText}
+}
 @media print{
   body.tool-syllables .stage{padding:0!important;margin:0!important}
   body.tool-syllables .stage .wrap{padding:0!important;max-width:none!important}
@@ -1388,7 +1394,7 @@ function opsSvg(ops,hideText){
   let s='';const ah=hideText?' aria-hidden="true"':'';
   for(const o of ops){
     if(o.k==='g'){
-      s+=`<text y="${f2(o.y)}" font-family="${FAM}, sans-serif" font-size="${f2(o.fs)}" font-weight="${WT}"${ah}>`;
+      s+=`<text y="${f2(o.y)}" font-family="${FAM}, sans-serif" font-size="${f2(o.fs)}" font-weight="${WT}" lang="${S.tl}"${ah}>`;
       let cur=null,xs=[],chs='';
       const fl=()=>{if(chs)s+=`<tspan x="${xs.join(' ')}" fill="${cur}">${esc(chs)}</tspan>`;xs=[];chs=''};
       for(const g of o.gl){if(g.c!==cur){fl();cur=g.c}xs.push(f2(g.x));chs+=g.ch}
@@ -1440,6 +1446,7 @@ function syncUI(){
   setRadio('fs',m==='table'?S.tfs:S.fs);setRadio('ls',S.ls);setRadio('lh',S.lh);
   $('#syUp').checked=!!(m==='table'?tupOf():S.up);$('#syBold').checked=!!S.b;$('#sySil').checked=!!S.sil;$('#sySkip').checked=!!S.ts;
   $('#syTl').value=tl;
+  txt.lang=pw.lang=tl;   /* the text may be in another language than the page */
   setVal(txt,textOf());setVal(pw,pyrOf());
   $('#syPalF').hidden=S.st!=='col';
   $('#sySilL').hidden=tl!=='fr';
@@ -1579,7 +1586,7 @@ function renderEd(p){
     if(canM)return`<button type="button" class="sy-lt${mu?' mu':''}" data-l="${j}" aria-pressed="${mu}" aria-label="${esc(fmt(L.edMute,{a:Ls[j]}))}">${ch}</button>`;
     return`<span class="sy-lt">${ch}</span>`;
   };
-  let h=`<p class="sy-wed-t" id="syWedT">${esc(fmt(L.edTitle,{w:Ls}))}</p><div class="sy-wed-w">`;
+  let h=`<p class="sy-wed-t" id="syWedT" lang="${p.lang}">${esc(fmt(L.edTitle,{w:Ls}))}</p><div class="sy-wed-w" lang="${p.lang}">`;
   for(let k=0;k+1<bd.length;k++){
     if(k>0)h+=gap(bd[k],true);
     h+='<span class="sy-s">';
@@ -1650,6 +1657,7 @@ pdfBtn.addEventListener('click',async()=>{
   try{
     const{jsPDF}=await lib(),R=LAST,k=200/25.4;
     const doc=new jsPDF({unit:'mm',format:[R.W,R.H],orientation:'portrait',compress:true});
+    try{doc.setProperties({title:fname().replace(/\.pdf$/,''),subject:document.title,author:'almerico.org',creator:'almerico.org'});doc.setLanguage(S.tl)}catch(e){}
     const cv=document.createElement('canvas');cv.width=Math.round(R.W*k);cv.height=Math.round(R.H*k);const ctx=cv.getContext('2d');
     for(let i=0;i<R.pages.length;i++){
       pdfBtn.textContent=fmt(L.prep,{i:i+1,n:R.pages.length});await new Promise(r=>setTimeout(r,0));

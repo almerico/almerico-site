@@ -8,7 +8,7 @@
   --ink:#1d2522;        /* text */
   --muted:#59645f;      /* secondary text, 4.5:1+ on paper */
   --line:#ddd5c2;       /* hairlines */
-  --line-2:#c7bea8;     /* control edges */
+  --line-2:#8a8170;     /* control edges: 3.8:1 on white, 3.6:1 on paper */
   --green:#2b6a54;      /* brand band */
   --green-2:#21533f;
   --green-ink:#f5f1e4;
@@ -28,6 +28,8 @@ a:hover{color:var(--red-2)}
 img{max-width:100%}
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--red);outline-offset:2px}
+/* on the green band red is too faint (1.3:1): a cream ring instead (5.6:1) */
+.site-head :focus-visible,.hero :focus-visible,.home-hero :focus-visible{outline:3px solid var(--green-ink);outline-offset:2px}
 .skip{position:absolute;left:-9999px;top:0}
 .skip:focus{left:var(--gut);top:8px;z-index:50;background:var(--panel);padding:8px 12px;border-radius:6px}
 
@@ -41,16 +43,17 @@ img{max-width:100%}
 .brand{display:inline-flex;align-items:center;gap:10px;color:var(--green-ink);text-decoration:none;font-weight:650;font-size:19px;letter-spacing:-.01em;margin-right:auto}
 .brand:hover{color:#fff}
 .brand svg{width:28px;height:28px;flex:none}
-.site-nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;order:3;flex:1 0 100%;margin:0 -8px}
+.site-nav{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;order:3;flex:1 0 100%;margin:-4px -8px;padding-block:4px}
 .site-nav::-webkit-scrollbar{display:none}
 .site-nav a{color:var(--green-mute);text-decoration:none;font-weight:550;font-size:15px;padding:9px 10px;border-radius:8px;white-space:nowrap}
 .site-nav a:hover{color:#fff;background:var(--green-2)}
 .site-nav a[aria-current=page]{color:#fff;background:var(--green-2)}
+.site-nav a:focus-visible{outline-offset:-1px}
 .langs{display:flex;gap:2px;background:var(--green-2);border-radius:99px;padding:3px}
 .langs a{color:var(--green-mute);text-decoration:none;font-weight:600;font-size:14px;line-height:1;padding:8px 11px;border-radius:99px}
 .langs a:hover{color:#fff}
 .langs a[aria-current=true]{background:var(--green-ink);color:var(--ink)}
-@media(min-width:900px){.site-nav{order:0;flex:0 1 auto;margin:0}.brand{margin-right:8px}.langs{margin-left:auto}}
+@media(min-width:900px){.site-nav{order:0;flex:0 1 auto;margin:-4px 0}.brand{margin-right:8px}.langs{margin-left:auto}}
 
 /* tool hero: title band under the header */
 .hero{background:var(--green);color:var(--green-ink);padding-bottom:28px}
@@ -101,6 +104,8 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px soli
 .status{width:100%;margin:0;font-size:14px;color:var(--red-2)}
 .status:empty{display:none}
 .status.ok{color:var(--green)}
+/* keep the focused control above the sticky bar when the page scrolls to it (WCAG 2.4.11) */
+@media(max-width:899px){html{scroll-padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}}
 @media(max-width:899px){.bar.sticky{position:sticky;bottom:0;z-index:5;background:var(--paper);margin:0 calc(-1*var(--gut));padding:10px var(--gut) calc(10px + env(safe-area-inset-bottom,0px));box-shadow:0 -8px 18px -14px rgba(0,0,0,.45)}}
 
 /* printable sheet preview */
@@ -124,6 +129,15 @@ input:focus-visible,textarea:focus-visible,select:focus-visible{outline:2px soli
 .site-foot b{color:var(--ink);font-weight:650}
 .site-foot a{color:var(--muted)}
 .site-foot .credits{flex:1 0 100%;max-width:90ch}
+
+/* Windows High Contrast and other forced-colour modes drop backgrounds and shadows,
+   so selected states get the system highlight colour instead */
+@media (forced-colors:active){
+  .seg input:checked+span,.chip[aria-pressed=true],.site-nav a[aria-current=page],.langs a[aria-current=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight}
+  :focus-visible{outline:3px solid Highlight!important}
+  .btn-primary{border:2px solid ButtonText}
+  .sheet{forced-color-adjust:none}
+}
 
 @media print{
   html,body{background:#fff}

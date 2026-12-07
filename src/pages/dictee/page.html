@@ -218,6 +218,10 @@ body.tool-dictee .dx-input[readonly]{background-color:#fcfbf8}
   .dx-pbar .btn{flex:1 1 auto}
 }
 
+@media(forced-colors:active){
+  .dx-tab[aria-selected=true]{outline:3px solid Highlight;outline-offset:-3px}
+  .dx-sopt:has(input:checked){outline:2px solid Highlight}
+}
 @media print{
   body.tool-dictee .stage,body.tool-dictee .stage>.wrap{padding:0!important;margin:0!important;max-width:none!important}
   body.tool-dictee #view-list,body.tool-dictee #view-practice,body.tool-dictee .dx-pctl,body.tool-dictee .dx-pbar,body.tool-dictee .dx-wait{display:none!important}
@@ -1506,7 +1510,7 @@ function svg(ops,W,H,i,n){
     if(o.k==='l')s+=`<line x1="${f2(o.x1)}" y1="${f2(o.y1)}" x2="${f2(o.x2)}" y2="${f2(o.y2)}" stroke="${o.c}" stroke-width="${o.lw}"${o.d?` stroke-dasharray="${o.d.join(' ')}"`:''}/>`;
     else if(o.k==='r')s+=`<rect x="${f2(o.x)}" y="${f2(o.y)}" width="${f2(o.rw)}" height="${f2(o.rh)}"${o.r?` rx="${o.r}"`:''} fill="${o.f||'none'}"${o.s?` stroke="${o.s}" stroke-width="${o.lw}"`:''}/>`;
     else if(o.k==='o')s+=`<circle cx="${f2(o.x)}" cy="${f2(o.y)}" r="${o.r}" fill="${o.f||'none'}"${o.s?` stroke="${o.s}" stroke-width="${o.lw}"`:''}/>`;
-    else s+=`<text x="${f2(o.x)}" y="${f2(o.y)}" font-family="'${o.f}'" font-size="${(+o.z).toFixed(3)}" font-weight="${o.wt}"${o.a==='c'?' text-anchor="middle"':o.a==='r'?' text-anchor="end"':''} fill="${o.c}">${esc(o.s)}</text>`;
+    else s+=`<text x="${f2(o.x)}" y="${f2(o.y)}" font-family="'${o.f}'" font-size="${(+o.z).toFixed(3)}" font-weight="${o.wt}"${o.a==='c'?' text-anchor="middle"':o.a==='r'?' text-anchor="end"':''} fill="${o.c}" lang="${S.lang}">${esc(o.s)}</text>`;
   }
   return s+'</svg>';
 }
@@ -1569,6 +1573,7 @@ $('#pdf').addEventListener('click',async()=>{
     await renderPrint();
     const {jsPDF}=await lib(),{W,H,pages}=LAST,k=200/25.4;
     const doc=new jsPDF({unit:'mm',format:[W,H],orientation:'portrait',compress:true});
+    try{doc.setProperties({title:fname().replace(/\.pdf$/,''),subject:document.title,author:'almerico.org',creator:'almerico.org'});doc.setLanguage(S.lang)}catch(e){}
     const cv=document.createElement('canvas');cv.width=Math.round(W*k);cv.height=Math.round(H*k);const ctx=cv.getContext('2d');
     for(let i=0;i<pages.length;i++){
       b.textContent=fmt(L.prep,{i:i+1,n:pages.length});await new Promise(r=>setTimeout(r,0));

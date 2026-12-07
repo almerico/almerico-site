@@ -129,6 +129,12 @@ body.tool-visual .vs-set hr{border:0;border-top:1px solid var(--line);margin:4px
   body.tool-visual .vs-bar .btn-ghost{flex:none;width:48px;padding:0}
   body.tool-visual .vs-bar .btn-ghost .t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
+@media(forced-colors:active){
+  body.tool-visual .vs-mode input:checked+span{forced-color-adjust:none;background:Highlight;color:HighlightText}
+  body.tool-visual .vs-mode input:checked+span small{color:HighlightText}
+  body.tool-visual .vs-thumb[aria-pressed=true]{outline:3px solid Highlight;outline-offset:1px}
+  body.tool-visual .vs-legend i{forced-color-adjust:none}
+}
 @media print{
   body.tool-visual .vs-modes,body.tool-visual .vs-ctrl,body.tool-visual .vs-bar,body.tool-visual .vs-pno{display:none!important}
   body.tool-visual main,body.tool-visual .stage,body.tool-visual .stage .wrap{padding:0!important;margin:0!important;max-width:none!important}
@@ -796,7 +802,7 @@ function labelOps(o,F,x,y,w,h,align){
   let cy=y+(h-F.h)/2;const tx=align==='start'?x:x+w/2;
   for(const s of F.a){o.push({k:'t',x:tx,y:cy+F.s*LH1/2+CAP*F.s/2,s,fs:F.s,wt:700,fill:C.ink,a:align});cy+=F.s*LH1}
   if(F.b.length)cy+=F.s*.06;
-  for(const s of F.b){o.push({k:'t',x:tx,y:cy+F.s2*LH2/2+CAP*F.s2/2,s,fs:F.s2,wt:400,fill:C.ink2,a:align});cy+=F.s2*LH2}
+  for(const s of F.b){o.push({k:'t',x:tx,y:cy+F.s2*LH2/2+CAP*F.s2/2,s,fs:F.s2,wt:400,fill:C.ink2,a:align,lang:L2()});cy+=F.s2*LH2}
 }
 
 /* ---------- sheet layout, in millimetres ---------- */
@@ -1047,7 +1053,7 @@ function svgOf(p,W,H,aria){
     else if(o.k==='path')s+=`<path d="${o.d}" ${paint(o)}/>`;
     else if(o.k==='l')s+=`<line x1="${f2(o.x1)}" y1="${f2(o.y1)}" x2="${f2(o.x2)}" y2="${f2(o.y2)}" ${paint({...o,fill:null})}/>`;
     else if(o.k==='i')s+=`<image href="${esc(srcURL(o.src,500))}" x="${f2(o.x)}" y="${f2(o.y)}" width="${f2(o.w)}" height="${f2(o.h)}" preserveAspectRatio="xMidYMid meet"/>`;
-    else if(o.k==='t')s+=`<text x="${f2(o.x)}" y="${f2(o.y)}" font-family="${o.f===UIF?"'Golos Text'":'Andika'},sans-serif" font-weight="${o.wt}" font-size="${+o.fs.toFixed(3)}" fill="${o.fill}"${o.a==='middle'?' text-anchor="middle"':o.a==='end'?' text-anchor="end"':''}>${esc(o.s)}</text>`;
+    else if(o.k==='t')s+=`<text x="${f2(o.x)}" y="${f2(o.y)}" font-family="${o.f===UIF?"'Golos Text'":'Andika'},sans-serif" font-weight="${o.wt}" font-size="${+o.fs.toFixed(3)}" fill="${o.fill}"${o.a==='middle'?' text-anchor="middle"':o.a==='end'?' text-anchor="end"':''}${o.lang?` lang="${o.lang}"`:''}>${esc(o.s)}</text>`;
     else if(o.k==='hit')s+=`<rect class="vs-hit" data-ix="${o.i}" x="${f2(o.x)}" y="${f2(o.y)}" width="${f2(o.w)}" height="${f2(o.h)}" rx="2" fill="transparent"/>`;
   }
   return s+'</svg>';
@@ -1442,7 +1448,8 @@ $('#pdf').onclick=async()=>{
       const photo=pages[i].ops.some(o=>o.k==='i'&&o.src.type==='p');
       doc.addImage(cv.toDataURL(photo?'image/jpeg':'image/png',.9),photo?'JPEG':'PNG',0,0,W,H,undefined,'FAST');
     }
-    doc.setProperties({title:fileName().replace(/\.pdf$/,''),creator:'almerico.org'});
+    doc.setProperties({title:fileName().replace(/\.pdf$/,''),subject:document.title,author:'almerico.org',creator:'almerico.org'});
+    try{doc.setLanguage(LANG)}catch(e){}
     const blob=doc.output('blob'),a=document.createElement('a');
     a.href=URL.createObjectURL(blob);a.download=fileName();document.body.appendChild(a);a.click();
     setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
