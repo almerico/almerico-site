@@ -46,6 +46,15 @@ python3 dev/og.py                                # link-preview images
 
 Firebase Hosting, Google Cloud project `almerico`; DNS in Cloud DNS zone `almerico-org-2`.
 
+Every push to `main` deploys automatically (`.github/workflows/deploy.yml`):
+the workflow runs the syllable tests, builds, signs in to Google Cloud through
+Workload Identity Federation (no stored keys) and runs `firebase deploy`.
+The Google side (service account `github-deploy`, pool `github`, provider
+`almerico-site`, limited to this repo's `main` branch) was created once with
+`dev/setup-deploy.sh` in Cloud Shell.
+
+Manual deploy, if ever needed:
+
 ```sh
 node build.mjs
 firebase deploy --only hosting --project almerico
