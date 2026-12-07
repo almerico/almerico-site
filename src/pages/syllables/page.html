@@ -22,7 +22,10 @@ body.tool-syllables .sy-bar{order:4}
 @media(min-width:900px){
   body.tool-syllables .sy-grid{display:grid;grid-template-columns:minmax(320px,370px) minmax(0,1fr);gap:28px;align-items:start}
   body.tool-syllables .sy-view{display:block;position:relative;min-width:0}
-  body.tool-syllables .sy-panel{order:0;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;scrollbar-width:thin}
+  body.tool-syllables .sy-panel{order:0}
+  /* settings scroll with the page; a single sheet stays in view with its bar, scaled to fit the window */
+  body.tool-syllables .sy-view.one{position:sticky;top:0}
+  body.tool-syllables .sy-view.one .sy-pages .sheet{max-width:min(820px,calc((100vh - var(--chrome,130px)) * var(--ar,.773)))}
   body.tool-syllables .sy-bar{position:sticky;top:0;z-index:4;background:var(--paper);padding:10px 0 12px;justify-content:flex-end}
 }
 /* panel */
@@ -105,8 +108,8 @@ body.tool-syllables .sy-wed-a .link-btn:disabled{color:var(--muted);text-decorat
   body.tool-syllables .stage{padding:0!important;margin:0!important}
   body.tool-syllables .stage .wrap{padding:0!important;max-width:none!important}
   body.tool-syllables .sy-modes,body.tool-syllables .sy-panel,body.tool-syllables .sy-bar,body.tool-syllables .sy-tip,body.tool-syllables .sy-wed{display:none!important}
-  body.tool-syllables .sy-grid,body.tool-syllables .sy-view,body.tool-syllables .sy-pages{display:block!important;overflow:visible!important;padding:0!important;margin:0!important}
-  body.tool-syllables .sy-pages .sheet{box-shadow:none;border-radius:0;margin:0;break-after:page;max-width:none}
+  body.tool-syllables .sy-grid,body.tool-syllables .sy-view,body.tool-syllables .sy-pages{display:block!important;overflow:visible!important;padding:0!important;margin:0!important;position:static!important}
+  body.tool-syllables .sy-pages .sheet{box-shadow:none;border-radius:0;margin:0;break-after:page;max-width:none!important}
   body.tool-syllables .sy-pages .sheet:last-child{break-after:auto}
   body.tool-syllables .sy-hit{fill:transparent!important;stroke:none!important}
 }
@@ -1576,6 +1579,7 @@ async function update(){
   footers(LAST);
   const n=LAST.pages.length;
   $('#syPages').innerHTML=LAST.pages.map((pg,i)=>svgPage(pg,i,n,LAST)).join('');
+  $('#syPages').style.setProperty('--ar',(LAST.W/LAST.H).toFixed(4));$('#syView').classList.toggle('one',n===1);
   $('#syCount').textContent=fmt(L['sheets_'+PR.select(n)]||L.sheets_other,{n})+' · '+PAPER[S.pp].n;
   $('#syPageCss').textContent=`@page{size:${LAST.W}mm ${LAST.H}mm;margin:0}@media print{body.tool-syllables .sy-pages .sheet{width:${LAST.W}mm!important;height:${(LAST.H-.5).toFixed(1)}mm!important}}`;
   arts();tip();markHits();
@@ -1704,6 +1708,10 @@ $('#syCopy').addEventListener('click',async()=>{
   }
   setStatus(ok?L.copied:L.copyFail,ok);
 });
+
+/* room taken by the bar and the tip above a sheet that has to fit the window */
+{const v=$('#syView'),fit=()=>{const t=$('#syTip');v.style.setProperty('--chrome',($('#syBar').offsetHeight+(t.hidden?0:t.offsetHeight+14)+26)+'px')};
+ if(window.ResizeObserver){const ro=new ResizeObserver(fit);ro.observe($('#syBar'));ro.observe($('#syTip'))}fit()}
 
 /* first paint: an empty sheet of the right size while the font loads */
 {const P=PAPER[S.pp];$('#syPages').innerHTML=`<svg class="sheet" viewBox="0 0 ${P.w} ${P.h}" aria-hidden="true"><rect width="${P.w}" height="${P.h}" fill="#fff"/></svg>`}
