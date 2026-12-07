@@ -51,6 +51,11 @@ body.tool-visual .vs-thumb{width:50px;height:50px;padding:3px;border:1px solid v
 body.tool-visual .vs-thumb img{width:42px;height:42px;object-fit:contain;display:block}
 body.tool-visual .vs-thumb svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7}
 body.tool-visual .vs-thumb:hover{border-color:var(--ink)}
+body.tool-visual .vs-thumb{position:relative}
+body.tool-visual .vs-pen{position:absolute;right:-5px;bottom:-5px;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 2px var(--panel)}
+body.tool-visual .vs-thumb .vs-pen svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+body.tool-visual .vs-lhint{margin:0 0 10px}
+body.tool-visual .vs-mdesc{display:none;margin:8px 6px 4px;font-size:15px;line-height:1.4;color:var(--ink)}
 body.tool-visual .vs-thumb[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
 body.tool-visual .vs-acts{display:flex;gap:0}
 body.tool-visual .vs-ib{width:38px;height:44px;padding:0;border:0;background:none;border-radius:8px;color:var(--ink);cursor:pointer;display:grid;place-items:center}
@@ -102,6 +107,7 @@ body.tool-visual .vs-set hr{border:0;border-top:1px solid var(--line);margin:4px
   body.tool-visual .vs-mode svg{grid-row:auto;width:30px;height:30px}
   body.tool-visual .vs-mode b{font-size:15px}
   body.tool-visual .vs-mode small{display:none}
+  body.tool-visual .vs-mdesc{display:block}
 }
 @media(max-width:899px){
   body.tool-visual .vs-app{display:flex;flex-direction:column;align-items:stretch;gap:16px}
@@ -130,6 +136,7 @@ body.tool-visual .vs-set hr{border:0;border-top:1px solid var(--line);margin:4px
   body.tool-visual .vs-bar .btn-ghost .t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
 @media(forced-colors:active){
+  body.tool-visual .vs-pen{forced-color-adjust:none;background:CanvasText;color:Canvas}
   body.tool-visual .vs-mode input:checked+span{forced-color-adjust:none;background:Highlight;color:HighlightText}
   body.tool-visual .vs-mode input:checked+span small{color:HighlightText}
   body.tool-visual .vs-thumb[aria-pressed=true]{outline:3px solid Highlight;outline-offset:1px}
@@ -165,6 +172,7 @@ body.tool-visual .vs-set hr{border:0;border-top:1px solid var(--line);margin:4px
       <label class="vs-mode"><input type="radio" name="mode" value="b"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="5" height="5" rx="1"/><rect x="9.5" y="3" width="5" height="5" rx="1"/><rect x="16" y="3" width="5" height="5" rx="1"/><rect x="3" y="9.5" width="5" height="5" rx="1"/><rect x="9.5" y="9.5" width="5" height="5" rx="1"/><rect x="16" y="9.5" width="5" height="5" rx="1"/><rect x="3" y="16" width="5" height="5" rx="1"/><rect x="9.5" y="16" width="5" height="5" rx="1"/><rect x="16" y="16" width="5" height="5" rx="1"/></svg><b data-i="m_b">Доска общения</b><small data-i="md_b">сетка слов</small></span></label>
       <label class="vs-mode"><input type="radio" name="mode" value="k"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="2" stroke-dasharray="2.6 2.2"/><rect x="7" y="7" width="10" height="10" rx="1.6"/></svg><b data-i="m_k">Карточки</b><small data-i="md_k">вырезать по линиям</small></span></label>
     </div>
+    <p class="vs-mdesc" id="mdesc" data-i="mInfo_s">.</p>
   </fieldset>
 
   <div class="vs-side">
@@ -219,6 +227,7 @@ body.tool-visual .vs-set hr{border:0;border-top:1px solid var(--line);margin:4px
           <button type="button" class="chip" data-tpl="medical" data-i="t_medical">.</button>
         </div>
       </div>
+      <p class="hint vs-lhint" id="lhint" data-i="listHint">.</p>
       <ul class="vs-list" id="list"></ul>
       <p class="vs-empty" id="empty" data-i="empty" hidden>.</p>
       <div class="vs-note" id="note" role="status" aria-live="polite"></div>
@@ -397,6 +406,20 @@ body.tool-visual .vs-set hr{border:0;border-top:1px solid var(--line);margin:4px
 "tipFitz":"Цветовой код, который часто используют на досках общения: люди — жёлтый, действия — зелёный, описания — синий, предметы — оранжевый, слова общения — розовый. Он помогает ребёнку находить слова по типу. Это необязательно: снимите галочку, и карточки будут без цветов.",
 "saved":"Сохранено: «{f}». При печати выберите «Фактический размер» (100%), а не «Подогнать по размеру страницы».",
 "printTip":"В окне печати выберите «Фактический размер» (100%), а не «Подогнать по размеру страницы», чтобы размеры не изменились.",
+"listH_s":"Шаги",
+"listH_f":"Сначала и потом",
+"listH_c":"Варианты выбора",
+"listH_b":"Слова на доске",
+"listH_k":"Карточки для вырезания",
+"nSteps":{"one": "{n} шаг", "few": "{n} шага", "many": "{n} шагов", "other": "{n} шага"},
+"nChoices":{"one": "{n} вариант", "few": "{n} варианта", "many": "{n} вариантов", "other": "{n} варианта"},
+"nWords":{"one": "{n} слово", "few": "{n} слова", "many": "{n} слов", "other": "{n} слова"},
+"listHint":"Нажмите на картинку, чтобы сменить её. Пишите в поле, чтобы изменить подпись.",
+"mInfo_s":"Расписание: шаги распорядка по порядку, сверху вниз или слева направо.",
+"mInfo_f":"Сначала – потом: две большие карточки, сначала задание, а потом то, чего ребёнок ждёт.",
+"mInfo_c":"Выбор: от 2 до 6 картинок, и ребёнок показывает ту, которую хочет.",
+"mInfo_b":"Доска общения: сетка слов, на которые можно показать, для ребёнка, который не говорит или не может говорить сейчас.",
+"mInfo_k":"Карточки: отдельные карточки с картинками, чтобы вырезать, заламинировать и крепить на липучку.",
 "helpTitle":"Как пользоваться визуальными подсказками",
 "helpA":"<h3>Зачем они нужны</h3><p>Многим детям проще понять картинку, чем слова на слух: детям с аутизмом, детям, которые только учат язык, и всем, кого ждёт что-то новое, например больница. Расписание из картинок показывает, что происходит сейчас и что будет дальше, и день становится предсказуемее. Доска «сначала – потом» связывает задание с тем, чего ребёнок ждёт. Доска выбора позволяет ответить, просто показав пальцем. Доска общения даёт ребёнку, который не говорит или не может говорить сейчас (после операции, от усталости или перегрузки), способ сказать «да», «нет», «ещё», «стоп» или «больно».</p><h3 id=\"help-how\">Как сделать лист</h3><ol><li>Выберите вид листа вверху и начните с шаблона или с готового примера.</li><li>Добавьте картинки из подборки или найдите их в библиотеке ARASAAC. Поменяйте подписи и порядок (стрелками или перетаскиванием за ручку слева), добавьте своё фото.</li><li>Выберите бумагу, размер подписей и, если нужно, вторую строку на другом языке.</li><li>Скачайте PDF или распечатайте. Ссылкой можно поделиться: по ней откроется такой же лист.</li></ol><h3>Как ввести расписание</h3><ul><li>Начните с малого: три-четыре шага, которые ребёнок уже знает.</li><li>Посмотрите расписание вместе в спокойную минуту, показывая на каждую картинку и называя её.</li><li>Когда шаг сделан, поставьте галочку, переверните карточку или уберите её в кармашек «готово».</li><li>Говорите одними и теми же словами. Держите расписание там, где оно нужно: в ванной, на холодильнике, на парте.</li><li>Все дети разные. Сколько картинок брать и как их вводить, лучше обсудить с логопедом, педагогом или другим специалистом, который знает ребёнка.</li></ul>",
 "helpB":"<h3 id=\"help-print\">Печать, ламинирование, липучки</h3><ul><li>Печатайте в масштабе 100% («Фактический размер»), а не «По размеру страницы», чтобы карточки совпали с указанными размерами.</li><li>Плотная бумага или ламинирование продлят жизнь карточкам. Вырезая заламинированный лист, оставляйте пару миллиметров плёнки вокруг карточки, чтобы края не расслаивались.</li><li>Мягкую часть липучки клейте на доску, а жёсткую на обратную сторону карточек: доска останется приятной на ощупь, а карточки будут держаться где угодно.</li><li>В больнице ламинированную доску можно протирать; какие средства можно использовать, уточните у персонала отделения.</li></ul><h3 id=\"help-faq\">Вопросы</h3><details><summary>Это бесплатно?</summary><p>Да, без регистрации и рекламы. Пиктограммы нарисовал Серхио Палао для ARASAAC, лицензия CC BY-NC-SA: их можно печатать и раздавать не для продажи, сохраняя строку об авторстве внизу листа.</p></details><details><summary>Мои фото куда-то загружаются?</summary><p>Нет. Фото остаётся в этом браузере на этом устройстве и никуда не отправляется. В ссылку оно тоже не попадает: тот, кому вы её пошлёте, увидит на этом месте только подпись.</p></details><details><summary>Это карточки ПЕКС?</summary><p>PECS (ПЕКС) — отдельная методика со своим обучением и правилами. Карточки отсюда подходят для разных способов работы с картинками, в том числе для досок на липучках. Как именно их использовать, спросите у специалиста, который занимается с ребёнком. Сайт не связан с авторами PECS.</p></details><details><summary>Что значат цвета на доске общения?</summary><p>Это необязательная разметка по типу слова, основанная на ключе Фицджеральда, который часто используют в альтернативной коммуникации: люди — жёлтый, действия — зелёный, описания — синий, предметы — оранжевый, слова общения — розовый. Тип любой карточки можно поменять, а цвета можно выключить.</p></details><details><summary>Не нахожу нужное слово</summary><p>Попробуйте слово попроще или более общее. Если подходящей картинки нет, добавьте своё фото или карточку только с текстом.</p></details>"
@@ -453,6 +476,20 @@ body.tool-visual .vs-set hr{border:0;border-top:1px solid var(--line);margin:4px
 "tipFitz":"Колірний код, який часто використовують на дошках спілкування: люди — жовтий, дії — зелений, описи — синій, предмети — помаранчевий, слова спілкування — рожевий. Він допомагає дитині знаходити слова за типом. Це необов’язково: зніміть позначку, і картки будуть без кольорів.",
 "saved":"Збережено «{f}». Під час друку оберіть «Фактичний розмір» (100%), а не «Припасувати до сторінки».",
 "printTip":"У вікні друку оберіть «Фактичний розмір» (100%), а не «Припасувати до сторінки», щоб розміри не змінилися.",
+"listH_s":"Кроки",
+"listH_f":"Спочатку й потім",
+"listH_c":"Варіанти вибору",
+"listH_b":"Слова на дошці",
+"listH_k":"Картки для вирізання",
+"nSteps":{"one": "{n} крок", "few": "{n} кроки", "many": "{n} кроків", "other": "{n} кроку"},
+"nChoices":{"one": "{n} варіант", "few": "{n} варіанти", "many": "{n} варіантів", "other": "{n} варіанту"},
+"nWords":{"one": "{n} слово", "few": "{n} слова", "many": "{n} слів", "other": "{n} слова"},
+"listHint":"Торкніться картинки, щоб змінити її. Пишіть у полі, щоб змінити підпис.",
+"mInfo_s":"Розклад: кроки розпорядку по черзі, згори донизу або зліва направо.",
+"mInfo_f":"Спочатку – потім: дві великі картки, спершу завдання, а потім те, на що дитина чекає.",
+"mInfo_c":"Вибір: від 2 до 6 картинок, і дитина показує ту, яку хоче.",
+"mInfo_b":"Дошка спілкування: сітка слів, на які можна показати, для дитини, яка не говорить або не може говорити зараз.",
+"mInfo_k":"Картки: окремі картки з картинками, щоб вирізати, заламінувати й чіпляти на липучку.",
 "helpTitle":"Як користуватися візуальними підказками",
 "helpA":"<h3>Навіщо вони потрібні</h3><p>Багатьом дітям легше зрозуміти картинку, ніж слова на слух: дітям з аутизмом, дітям, які лише вчать мову, і всім, на кого чекає щось нове, наприклад лікарня. Розклад з картинок показує, що відбувається зараз і що буде далі, тож день стає передбачуванішим. Дошка «спочатку – потім» пов’язує завдання з тим, на що дитина чекає. Дошка вибору дає змогу відповісти, просто показавши пальцем. Дошка спілкування дає дитині, яка не говорить або не може говорити зараз (після операції, від утоми чи перевантаження), спосіб сказати «так», «ні», «ще», «стоп» або «боляче».</p><h3 id=\"help-how\">Як зробити аркуш</h3><ol><li>Виберіть вигляд аркуша вгорі й почніть із шаблону або з готового прикладу.</li><li>Додайте картинки з добірки або знайдіть їх у бібліотеці ARASAAC. Змініть підписи й порядок (стрілками або перетягуванням за ручку ліворуч), додайте своє фото.</li><li>Виберіть папір, розмір підписів і, якщо треба, другий рядок іншою мовою.</li><li>Завантажте PDF або роздрукуйте. Посиланням можна поділитися: за ним відкриється такий самий аркуш.</li></ol><h3>Як запровадити розклад</h3><ul><li>Почніть з малого: три-чотири кроки, які дитина вже знає.</li><li>Перегляньте розклад разом у спокійну хвилину, показуючи на кожну картинку й називаючи її.</li><li>Коли крок зроблено, поставте позначку, переверніть картку або покладіть її в кишеньку «готово».</li><li>Кажіть одними й тими самими словами. Тримайте розклад там, де він потрібен: у ванній, на холодильнику, на парті.</li><li>Усі діти різні. Скільки картинок брати і як їх запроваджувати, краще обговорити з логопедом, педагогом чи іншим фахівцем, який знає дитину.</li></ul>",
 "helpB":"<h3 id=\"help-print\">Друк, ламінування, липучки</h3><ul><li>Друкуйте в масштабі 100% («Фактичний розмір»), а не «За розміром сторінки», щоб картки збіглися з указаними розмірами.</li><li>Щільний папір або ламінування подовжать життя карткам. Вирізаючи заламінований аркуш, залишайте кілька міліметрів плівки навколо картки, щоб краї не розшаровувалися.</li><li>М’яку частину липучки клейте на дошку, а жорстку на зворотний бік карток: дошка буде приємною на дотик, а картки триматимуться будь-де.</li><li>У лікарні ламіновану дошку можна протирати; які засоби можна використовувати, уточніть у персоналу відділення.</li></ul><h3 id=\"help-faq\">Запитання</h3><details><summary>Це безкоштовно?</summary><p>Так, без реєстрації і реклами. Піктограми намалював Серхіо Палао для ARASAAC, ліцензія CC BY-NC-SA: їх можна друкувати й поширювати не для продажу, зберігаючи рядок про авторство внизу аркуша.</p></details><details><summary>Мої фото кудись завантажуються?</summary><p>Ні. Фото залишається в цьому браузері на цьому пристрої і нікуди не надсилається. У посилання воно теж не потрапляє: той, кому ви його надішлете, побачить на цьому місці лише підпис.</p></details><details><summary>Це картки ПЕКС?</summary><p>PECS (ПЕКС) — окрема методика зі своїм навчанням і правилами. Картки звідси підходять для різних способів роботи з картинками, зокрема для дошок на липучках. Як саме їх використовувати, запитайте у фахівця, який займається з дитиною. Сайт не пов’язаний з авторами PECS.</p></details><details><summary>Що означають кольори на дошці спілкування?</summary><p>Це необов’язкова розмітка за типом слова, заснована на ключі Фіцджеральда, який часто використовують в альтернативній комунікації: люди — жовтий, дії — зелений, описи — синій, предмети — помаранчевий, слова спілкування — рожевий. Тип будь-якої картки можна змінити, а кольори можна вимкнути.</p></details><details><summary>Не знаходжу потрібного слова</summary><p>Спробуйте простіше або загальніше слово, або те саме слово російською чи англійською. Якщо відповідної картинки немає, додайте своє фото або картку лише з текстом.</p></details>"
@@ -509,6 +546,20 @@ body.tool-visual .vs-set hr{border:0;border-top:1px solid var(--line);margin:4px
 "tipFitz":"A colour code often used on communication boards: people yellow, actions green, describing words blue, things orange, social words pink. It helps a child find words by type. It’s optional: untick it for plain cards.",
 "saved":"Saved “{f}”. When you print it, choose Actual size (100%), not Fit to page.",
 "printTip":"In the print window, choose Actual size (100%), not Fit to page, so the sizes stay true.",
+"listH_s":"Steps",
+"listH_f":"First and Then",
+"listH_c":"Choices",
+"listH_b":"Words on the board",
+"listH_k":"Cards to cut out",
+"nSteps":{"one": "{n} step", "other": "{n} steps"},
+"nChoices":{"one": "{n} choice", "other": "{n} choices"},
+"nWords":{"one": "{n} word", "other": "{n} words"},
+"listHint":"Tap a picture to change it. Type in a box to change the words.",
+"mInfo_s":"Schedule: the steps of a routine in order, top to bottom or left to right.",
+"mInfo_f":"First / Then: two big cards, a task first and then something the child looks forward to.",
+"mInfo_c":"Choice: 2 to 6 pictures, and the child points to the one they want.",
+"mInfo_b":"Communication board: a grid of words to point to, for a child who doesn’t speak or can’t speak right now.",
+"mInfo_k":"Cards: loose picture cards to cut out, laminate and use on a Velcro strip.",
 "helpTitle":"How to use visual supports",
 "helpA":"<h3>What they are for</h3><p>Many children understand a picture more easily than spoken words: autistic children, children learning a new language, and anyone facing something new, like a hospital stay. A picture schedule shows what is happening now and what comes next, so the day is more predictable. A First / Then board links a task to something the child is looking forward to. A choice board lets a child answer by pointing. A communication board gives a child who doesn’t speak, or can’t speak right now (after surgery, when exhausted or overwhelmed), a way to say yes, no, more, stop or “it hurts”.</p><h3 id=\"help-how\">Making a sheet</h3><ol><li>Pick what to make at the top, then start from a template or from the example already there.</li><li>Add pictures from the library or search ARASAAC. Change labels, reorder with the arrows or by dragging the handle on the left, or add your own photo.</li><li>Choose the paper, label size and, if you like, a second line in another language.</li><li>Download the PDF or print. Copy the link to send the same sheet to a parent, teacher or colleague.</li></ol><h3>Introducing a schedule</h3><ul><li>Start small: three or four steps the child already knows.</li><li>Look at it together at a calm moment, pointing to each picture as you name it.</li><li>When a step is done, tick the box, turn the card over or move it to a “done” pocket.</li><li>Use the same words each time. Keep the schedule where it’s used: bathroom wall, fridge, school desk.</li><li>Every child is different. The child’s speech therapist, teacher or care team can help you decide how many pictures to use and how to introduce them.</li></ul>",
 "helpB":"<h3 id=\"help-print\">Printing, laminating, Velcro</h3><ul><li>Print at 100% or “Actual size”, not “Fit to page”, so the cards come out at the sizes shown.</li><li>Card stock or lamination makes cards last. When cutting a laminated sheet, leave a few millimetres of plastic around each card so the edges stay sealed.</li><li>Put the soft (loop) side of the Velcro on the board and the hook side on the back of the cards. The board stays gentle to touch and the cards stick anywhere.</li><li>In hospital a laminated board can be wiped clean; ask the unit staff which cleaning products are allowed.</li></ul><h3 id=\"help-faq\">Questions</h3><details><summary>Is it free?</summary><p>Yes, with no sign-up and no ads. The pictograms are by Sergio Palao for ARASAAC under a CC BY-NC-SA licence: you can print and share them for non-commercial use, keeping the credit line at the bottom of each page.</p></details><details><summary>Are my photos uploaded?</summary><p>No. A photo stays in this browser on this device and is not sent anywhere. It isn’t included in the link either: the person you send it to will see the label only.</p></details><details><summary>Are these PECS cards?</summary><p>PECS is a specific method with its own training and rules. The cards here suit many ways of using pictures, including Velcro boards; ask the child’s therapist how they want them used. This site is not affiliated with PECS.</p></details><details><summary>What do the colours on the communication board mean?</summary><p>They are an optional colour code by word type, based on the Fitzgerald key often used in AAC: people yellow, actions green, describing words blue, things orange, social words pink. You can change the type of any card or turn the colours off.</p></details><details><summary>I can’t find a word</summary><p>Try a simpler or more general word. If no picture fits, add your own photo or a text-only card.</p></details>"
@@ -565,6 +616,20 @@ body.tool-visual .vs-set hr{border:0;border-top:1px solid var(--line);margin:4px
 "tipFitz":"Un code de couleurs souvent utilisé sur les tableaux de communication : personnes en jaune, actions en vert, descriptions en bleu, objets en orange, mots sociaux en rose. Il aide l’enfant à trouver les mots par type. C’est facultatif : décochez la case pour des cartes sans couleurs.",
 "saved":"« {f} » est enregistré. À l’impression, choisissez Taille réelle (100 %), et non Ajuster à la page.",
 "printTip":"Dans la fenêtre d’impression, choisissez Taille réelle (100 %), et non Ajuster à la page, pour garder les bonnes tailles.",
+"listH_s":"Étapes",
+"listH_f":"D’abord et ensuite",
+"listH_c":"Choix",
+"listH_b":"Mots du tableau",
+"listH_k":"Cartes à découper",
+"nSteps":{"one": "{n} étape", "many": "{n} étapes", "other": "{n} étapes"},
+"nChoices":{"one": "{n} choix", "many": "{n} choix", "other": "{n} choix"},
+"nWords":{"one": "{n} mot", "many": "{n} mots", "other": "{n} mots"},
+"listHint":"Touchez une image pour la changer. Écrivez dans une case pour changer le texte.",
+"mInfo_s":"Horaire : les étapes d’une routine dans l’ordre, de haut en bas ou de gauche à droite.",
+"mInfo_f":"D’abord / Ensuite : deux grandes cartes, une tâche d’abord, puis ce que l’enfant attend avec plaisir.",
+"mInfo_c":"Choix : de 2 à 6 images, et l’enfant montre celle qu’il veut.",
+"mInfo_b":"Tableau de communication : une grille de mots à pointer, pour un enfant qui ne parle pas ou qui ne peut pas parler pour le moment.",
+"mInfo_k":"Cartes : des cartes illustrées à découper, à plastifier et à utiliser sur une bande velcro.",
 "helpTitle":"Comment utiliser les supports visuels",
 "helpA":"<h3>À quoi ils servent</h3><p>Beaucoup d’enfants comprennent mieux une image que des mots entendus : les enfants autistes, ceux qui apprennent une langue, et tous ceux qui vivent du nouveau, comme un séjour à l’hôpital. Un horaire en images montre ce qui se passe maintenant et ensuite : la journée devient plus prévisible. Le tableau d’abord-ensuite relie une tâche à ce que l’enfant attend avec plaisir. Le tableau de choix permet de répondre en pointant. Le tableau de communication donne à un enfant qui ne parle pas, ou qui ne peut pas parler pour le moment (après une opération, quand il est épuisé ou submergé), un moyen de dire oui, non, encore, arrête ou « j’ai mal ».</p><h3 id=\"help-how\">Créer une feuille</h3><ol><li>Choisissez en haut quoi créer, puis partez d’un modèle ou de l’exemple affiché.</li><li>Ajoutez des images de la bibliothèque ou cherchez dans ARASAAC. Modifiez les textes, changez l’ordre avec les flèches ou en glissant la poignée à gauche, ou ajoutez votre photo.</li><li>Choisissez le papier, la taille du texte et, si vous voulez, une deuxième ligne dans une autre langue.</li><li>Téléchargez le PDF ou imprimez. Copiez le lien pour envoyer la même feuille à un parent, une enseignante ou un collègue.</li></ol><h3>Introduire un horaire</h3><ul><li>Commencez petit : trois ou quatre étapes que l’enfant connaît déjà.</li><li>Regardez-le ensemble à un moment calme, en pointant chaque image et en la nommant.</li><li>Quand une étape est faite, cochez la case, retournez la carte ou rangez-la dans une pochette « fait ».</li><li>Utilisez toujours les mêmes mots. Placez l’horaire là où il sert : salle de bain, frigo, pupitre.</li><li>Chaque enfant est différent. L’orthophoniste, l’enseignante ou l’équipe soignante de l’enfant peut vous aider à choisir combien d’images utiliser et comment les présenter.</li></ul>",
 "helpB":"<h3 id=\"help-print\">Imprimer, plastifier, velcro</h3><ul><li>Imprimez à 100 % ou « Taille réelle », et non « Ajuster à la page », pour que les cartes aient les tailles indiquées.</li><li>Le papier cartonné ou la plastification font durer les cartes. En découpant une feuille plastifiée, laissez quelques millimètres autour de chaque carte pour que les bords restent scellés.</li><li>Collez le côté doux du velcro sur le tableau et le côté rugueux au dos des cartes : le tableau reste agréable au toucher et les cartes tiennent partout.</li><li>À l’hôpital, un tableau plastifié peut être essuyé ; demandez au personnel de l’unité quels produits de nettoyage sont permis.</li></ul><h3 id=\"help-faq\">Questions</h3><details><summary>Est-ce gratuit ?</summary><p>Oui, sans inscription et sans publicité. Les pictogrammes sont de Sergio Palao pour ARASAAC, sous licence CC BY-NC-SA : vous pouvez les imprimer et les partager à des fins non commerciales, en gardant la ligne de crédit au bas de chaque page.</p></details><details><summary>Mes photos sont-elles envoyées quelque part ?</summary><p>Non. Une photo reste dans ce navigateur, sur cet appareil. Elle ne fait pas partie du lien : la personne qui l’ouvre verra seulement le texte.</p></details><details><summary>Est-ce que ce sont des cartes PECS ?</summary><p>Le PECS est une méthode précise, avec sa propre formation et ses règles. Ces cartes conviennent à bien des usages, y compris les tableaux à velcro ; demandez à l’intervenante ou à l’orthophoniste de l’enfant comment les utiliser. Ce site n’est pas affilié au PECS.</p></details><details><summary>Que veulent dire les couleurs du tableau de communication ?</summary><p>C’est un code de couleurs facultatif selon le type de mot, inspiré de la clé Fitzgerald souvent utilisée en communication alternative : personnes en jaune, actions en vert, descriptions en bleu, objets en orange, mots sociaux en rose. Vous pouvez changer le type de chaque carte ou désactiver les couleurs.</p></details><details><summary>Je ne trouve pas un mot</summary><p>Essayez un mot plus simple ou plus général. Si aucune image ne convient, ajoutez votre propre photo ou une carte avec du texte seulement.</p></details>"
@@ -1155,7 +1220,8 @@ const ICON={
   up:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
   down:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
   del:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
-  photo:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg>'
+  photo:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg>',
+  pen:'<span class="vs-pen" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg></span>'
 };
 const nameOf=inf=>inf.label||inf.def||inf.label2||L.noLabel;
 function rowHTML(it,i,md,n){
@@ -1167,7 +1233,7 @@ function rowHTML(it,i,md,n){
   if(l2)ex.push(`<input type="text" data-f="u" lang="${l2}" value="${esc(inf.label2)}" placeholder="${esc(inf.def2||LNAME[l2])}" maxlength="80" autocomplete="off" aria-label="${esc(fmt(L.label2Aria,{l:LNAME[l2],n:i+1}))}">`);
   if((S.mode==='b'||S.mode==='k')&&md.fitz)ex.push(`<select data-f="w" aria-label="${esc(fmt(L.typeAria,{n:i+1}))}">${'padns'.split('').map(t=>`<option value="${t}"${inf.w===t?' selected':''}>${esc(L['ty_'+t])}</option>`).join('')}</select>`);
   return `<li class="vs-row" data-ix="${i}"><span class="vs-grip" title="">${ICON.grip}</span>`
-    +`<button type="button" class="vs-thumb" data-act="pic" aria-pressed="${TARGET===i}" aria-label="${esc(fmt(L.changePic,{x:nameOf(inf)}))}">${th}</button>`
+    +`<button type="button" class="vs-thumb" data-act="pic" aria-pressed="${TARGET===i}" aria-label="${esc(fmt(L.changePic,{x:nameOf(inf)}))}">${th}${ICON.pen}</button>`
     +`<div class="vs-lw">${tag}<input type="text" data-f="t" value="${esc(inf.label)}" placeholder="${esc(inf.def||L.textDef)}" maxlength="80" autocomplete="off" aria-label="${esc(fmt(L.labelAria,{n:i+1}))}"></div>`
     +`<span class="vs-acts"><button type="button" class="vs-ib" data-act="up" aria-label="${esc(fmt(L.up,{x:nameOf(inf)}))}"${i===0?' disabled':''}>${ICON.up}</button>`
     +`<button type="button" class="vs-ib" data-act="down" aria-label="${esc(fmt(L.down,{x:nameOf(inf)}))}"${i===n-1?' disabled':''}>${ICON.down}</button>`
@@ -1177,8 +1243,10 @@ function rowHTML(it,i,md,n){
 function renderList(){
   const md=cur(),n=md.items.length,list=$('#list');
   list.innerHTML=md.items.map((it,i)=>rowHTML(it,i,md,n)).join('');
-  $('#empty').hidden=n>0;$('#clear').hidden=n===0;
-  $('#ncards').textContent=pl(L.nCards,n);
+  $('#empty').hidden=n>0;$('#clear').hidden=n===0;$('#lhint').hidden=n===0;
+  /* the list is named after what it holds in this mode: steps, choices, words… */
+  $('#h-cards').textContent=L['listH_'+S.mode]||L.cardsH;
+  $('#ncards').textContent=pl(L[{s:'nSteps',c:'nChoices',b:'nWords'}[S.mode]]||L.nCards,n);
   syncTarget();fetchSecond();
 }
 function focusRow(i,act){
@@ -1393,7 +1461,7 @@ $('#reset').onclick=()=>{const snap=snapshot(true);S=cleanState(null);TARGET=S.m
 function setRadio(name,v){$$(`input[name="${name}"]`).forEach(r=>{r.checked=r.value===String(v)})}
 function syncForm(){
   const md=cur();
-  setRadio('mode',S.mode);setRadio('paper',S.paper);setRadio('cs',S.cs);setRadio('lsz',S.lsz);setRadio('o',md.o);
+  setRadio('mode',S.mode);$('#mdesc').textContent=L['mInfo_'+S.mode];setRadio('paper',S.paper);setRadio('cs',S.cs);setRadio('lsz',S.lsz);setRadio('o',md.o);
   $$('[data-for]').forEach(el=>{el.hidden=!el.dataset.for.split(' ').includes(S.mode)});
   if(S.mode==='s'){setRadio('lay',md.lay);$('#times').checked=md.times;$('#done').checked=md.done}
   if(S.mode==='f')setRadio('head',md.head);
