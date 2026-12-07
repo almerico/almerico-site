@@ -13,7 +13,7 @@ import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, readdirSync, ex
 import { createHash } from 'node:crypto';
 
 const SITE = 'https://almerico.org';
-const LANGS = ['ru', 'uk', 'en', 'fr'];
+const LANGS = ['en', 'fr', 'uk', 'ru'];
 const LANG_LABEL = { ru: 'Рус', uk: 'Укр', en: 'Eng', fr: 'Fra' };
 const LANG_NAME = { ru: 'Русский', uk: 'Українська', en: 'English', fr: 'Français' };
 // OUT=dir and ONLY=id1,id2 let several people preview their own pages at once without clashing
@@ -185,7 +185,7 @@ for (const page of pages) {
 // root: pick a language
 const rootLinks = LANGS.map(l => `<a href="/${l}/" hreflang="${l}" lang="${l}">${LANG_NAME[l]}</a>`).join('');
 writeFileSync(`${OUT}/index.html`, `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`
-  + `<title>Almerico</title><meta name="description" content="Free printable tools for parents, teachers and therapists: handwriting sheets, visual schedules and more, in Russian, Ukrainian, English and French.">`
+  + `<title>Almerico</title><meta name="description" content="Free printable tools for parents, teachers and therapists: handwriting sheets, visual schedules and more, in English, French, Ukrainian and Russian.">`
   + `<link rel="canonical" href="${SITE}/">` + LANGS.map(l => `<link rel="alternate" hreflang="${l}" href="${SITE}/${l}/">`).join('') + `<link rel="alternate" hreflang="x-default" href="${SITE}/">`
   + `<link rel="icon" href="/favicon.svg" type="image/svg+xml">`
   + `<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#2b6a54;color:#f5f1e4;font:18px/1.6 system-ui,sans-serif;text-align:center}a{color:#f5f1e4;margin:0 12px;font-weight:600}</style>`
@@ -197,7 +197,7 @@ writeFileSync(`${OUT}/index.html`, `<!doctype html><html lang="en"><head><meta c
 // 404
 writeFileSync(`${OUT}/404.html`, `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>404 · Almerico</title><meta name="robots" content="noindex">`
   + `<link rel="stylesheet" href="/assets/site.css?v=${cssHash}"></head><body><main class="wrap narrow" style="padding-block:15vh">`
-  + `<h1 style="font-size:40px;margin:0 0 8px">404</h1><p>Страница не найдена · Сторінку не знайдено · Page not found · Page introuvable</p><p>${rootLinks.replace(/<a /g, '<a style="margin-right:16px" ')}</p></main></body></html>`);
+  + `<h1 style="font-size:40px;margin:0 0 8px">404</h1><p>Page not found · Page introuvable · Сторінку не знайдено · Страница не найдена</p><p>${rootLinks.replace(/<a /g, '<a style="margin-right:16px" ')}</p></main></body></html>`);
 
 // sitemap with language alternates
 const today = new Date().toISOString().slice(0, 10);
