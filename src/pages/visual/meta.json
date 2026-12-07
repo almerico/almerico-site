@@ -4,15 +4,15 @@
   "slug": { "ru": "raspisanie", "uk": "rozklad", "en": "visual-schedule", "fr": "horaire-visuel" },
   "nav": { "ru": "Расписание", "uk": "Розклад", "en": "Schedules", "fr": "Horaires" },
   "title": {
-    "ru": "Визуальное расписание для ребёнка и карточки ПЕКС",
-    "uk": "Візуальний розклад для дитини і картки ПЕКС",
+    "ru": "Визуальное расписание для ребёнка и карточки-картинки",
+    "uk": "Візуальний розклад для дитини і картки з картинками",
     "en": "Visual Schedule Printable & First Then Board Maker",
     "fr": "Horaire visuel et pictogrammes à imprimer, gratuit"
   },
   "description": {
-    "ru": "Визуальное расписание из картинок, доска «сначала – потом», доски выбора и общения, карточки ПЕКС на липучки. Печать и PDF бесплатно, без регистрации.",
+    "ru": "Визуальное расписание из картинок, доска «сначала – потом», доски выбора и общения, карточки на липучки. Печать и PDF бесплатно, без регистрации.",
     "uk": "Візуальний розклад з картинок, дошка «спочатку – потім», дошки вибору і спілкування, картки на липучки. Друк і PDF безкоштовно, без реєстрації.",
-    "en": "Free visual schedule printable: picture schedules, first then board, choice and communication boards, PECS-style cards. ARASAAC pictograms, no sign-up.",
+    "en": "Free visual schedule printable: picture schedules, first then board, choice and communication boards, picture cards. ARASAAC pictograms, no sign-up.",
     "fr": "Créez un horaire visuel, un tableau d’abord-ensuite, de choix ou de communication et des pictogrammes à imprimer. Gratuit, sans inscription."
   },
   "card": {
