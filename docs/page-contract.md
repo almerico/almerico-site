@@ -87,6 +87,13 @@ desktop: what it is for, how to use it in 3–5 steps, printing tips (print at 1
 `<details><summary>`. Honest and specific, no filler, no claims you cannot back.
 No medical or clinical advice.
 
+Put `<!--HELP-LINKS-->` under the lede: the build turns it into "How to use · Printing tips ·
+Questions" and fails unless the help has `id="help-how"`, `id="help-print"` and `id="help-faq"`
+in every language. For a term that needs a one-line explanation next to a control, use
+`<button type="button" class="tip" aria-expanded="false" aria-controls="x">?</button>` and
+`<p class="tip-body" id="x" hidden>…</p>` (the frame's script toggles it; give the button an
+`aria-label`). After "Download PDF" and "Print", tell people to print at Actual size (100%).
+
 ### Behaviour
 
 - Works fully in the browser; no backend, no sign-up, no cookies, no analytics, no ads.
@@ -106,7 +113,7 @@ No medical or clinical advice.
 Use the shared tokens and components from `src/shared/site.css` (read it):
 `--paper --panel --cream --ink --muted --line --line-2 --green --green-2 --red --blue`,
 `.wrap .hero .stage .panel .field .label .hint .seg .chip .check .btn .btn-primary
-.btn-ghost .link-btn .bar .bar.sticky .count .status .sheet .help`.
+.btn-ghost .link-btn .bar .bar.sticky .count .status .sheet .help .label-row .tip-row .tip .tip-body`.
 Light paper ground, white panels, dark ink, the green brand band at the top, red only for
 the primary action and focus. Calm, readable, generous spacing, 16–17px body text,
 nothing below 13px, 44px touch targets. Layout: controls panel + large live preview on
