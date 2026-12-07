@@ -25,6 +25,7 @@ body.tool-propisi .pp-group{border-top:1px solid var(--line);padding-top:18px;ma
 body.tool-propisi .pp-sets{margin-top:12px}
 body.tool-propisi .pp-sets .label{font-size:14px;color:var(--muted);font-weight:550;margin-bottom:6px}
 body.tool-propisi .chip{min-height:40px}
+body.tool-propisi .pp-wrapseg span{white-space:normal;line-height:1.25;display:flex;align-items:center;justify-content:center;height:100%}
 body.tool-propisi #text{min-height:116px;line-height:1.45}
 
 body.tool-propisi .pp-letters{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px}
@@ -108,6 +109,7 @@ body.tool-propisi .pp-bar .status.ok{color:var(--green)}
 <section class="hero"><div class="wrap">
   <h1 data-i-html="h1">Прописи с именем ребёнка</h1>
   <p class="lede" data-i="lede">Впишите имя ребёнка или слова, выберите почерк и линовку и распечатайте.</p>
+  <!--HELP-LINKS-->
 </div></section>
 
 <div class="stage"><div class="wrap pp-app">
@@ -158,7 +160,7 @@ body.tool-propisi .pp-bar .status.ok{color:var(--green)}
     </fieldset></div>
 
     <fieldset class="field"><legend data-i="mode">Задание</legend>
-      <div class="seg">
+      <div class="seg pp-wrapseg">
         <label><input type="radio" name="mode" value="trace"><span data-i="mTrace">Обводка</span></label>
         <label><input type="radio" name="mode" value="copy"><span data-i="mCopy">Списывание</span></label>
       </div>
@@ -166,13 +168,15 @@ body.tool-propisi .pp-bar .status.ok{color:var(--green)}
     </fieldset>
 
     <div class="field pp-group">
-      <label for="rule" data-i="rule">Линовка</label>
-      <select id="rule">
+      <div class="label-row"><label for="rule" data-i="rule">Линовка</label><button type="button" class="tip" aria-expanded="false" aria-controls="tipRule" data-i-attr="aria-label:tipSeyesQ">?</button></div>
+      <p class="tip-body" id="tipRule" data-i="tipSeyes" hidden>Seyès</p>
+      <select id="rule" aria-describedby="ruleHint">
         <option value="kosaya" data-i="r_kosaya">Косая линейка</option>
         <option value="school" data-i="r_school">Три линии, красная основа</option>
         <option value="seyes" data-i="r_seyes">Французская Seyès</option>
         <option value="none" data-i="r_none">Без линий</option>
       </select>
+      <p class="hint" id="ruleHint"></p>
     </div>
 
     <fieldset class="field"><legend data-i="size">Размер букв</legend>
@@ -249,7 +253,7 @@ body.tool-propisi .pp-bar .status.ok{color:var(--green)}
  "what":"Что писать",
  "hint":"По одному имени или слову на строку. Сейчас здесь пример, впишите своё.",
  "sets":"Готовые наборы",
- "pre_name":"Имя",
+ "pre_name":"Только имя",
  "pre_abc":"Алфавит",
  "pre_up":"Заглавные",
  "pre_low":"Строчные",
@@ -280,7 +284,7 @@ body.tool-propisi .pp-bar .status.ok{color:var(--green)}
  "rule":"Линовка",
  "r_kosaya":"Косая линейка",
  "r_school":"Три линии, красная основа",
- "r_seyes":"Французская Seyès",
+ "r_seyes":"Французская сетка Seyès",
  "r_none":"Без линий",
  "size":"Размер букв",
  "z_l":"Крупный",
@@ -322,11 +326,19 @@ body.tool-propisi .pp-bar .status.ok{color:var(--green)}
  "e_lib":"Не удалось загрузить модуль PDF. Проверьте интернет и попробуйте ещё раз.",
  "e_gen":"Не получилось сохранить PDF. Попробуйте ещё раз.",
  "e_cyr":"В этом почерке нет русских и украинских букв. Для кириллицы выберите пропись или печатные буквы.",
+ "rh_school":"Для печатных букв и первых шагов: буквы стоят на красной линии.",
+ "rh_kosaya":"Наклонные линии помогают писать буквы с одинаковым наклоном.",
+ "rh_seyes":"Тонкие линии показывают высоту каждой части буквы, как во французских тетрадях.",
+ "rh_none":"Чистый лист: для крупных букв или для листа в прозрачном файле.",
+ "tipSeyesQ":"Что такое Seyès?",
+ "tipSeyes":"Seyès — линовка французских школьных тетрадей: частые тонкие линии, каждая четвёртая темнее, и красное поле. Тонкие линии показывают высоту каждой части буквы. В Квебеке чаще пишут на трёх линиях.",
+ "saved":"Сохранено: «{f}». При печати выберите «Фактический размер» (100%), а не «Подогнать по размеру страницы».",
+ "printTip":"В окне печати выберите «Фактический размер» (100%), а не «Подогнать по размеру страницы», чтобы размеры не изменились.",
  "file":"Пропись",
  "fileLetter":"буква",
  "blank":"лист",
- "helpA":"<h2>Как сделать пропись</h2><ol><li>Впишите имя ребёнка или слова, по одному на строку. Или возьмите готовый набор: алфавит, цифры, слоги.</li><li>Выберите почерк. Русская и украинская пропись написаны с наклоном, печатные буквы подойдут самым маленьким.</li><li>Выберите задание: обводка серых букв или списывание с образца на пустые строки.</li><li>Подберите линовку и размер. Лист меняется сразу.</li><li>Нажмите «Скачать PDF» или «Печать». «Скопировать ссылку» сохраняет все настройки: по ссылке откроется тот же лист.</li></ol><h3>Какую линовку выбрать</h3><ul><li><b>Три линии с красной основой</b> — для 4–6 лет и печатных букв: видно, где у буквы «пол» и где «потолок».</li><li><b>Косая линейка</b> — как в прописях для первого класса: наклонные линии помогают держать наклон. Мелкий размер ближе всего к школьной тетради.</li><li><b>Seyès</b> — французская линовка, как в тетрадях во Франции: 4 мм для детского сада, 3 мм для первого класса, 2 мм как в обычной тетради. В Квебеке и в классах French immersion чаще пишут на трёх линиях.</li><li><b>Без линий</b> — для крупных букв у малышей или для листа в прозрачном файле.</li></ul><h3>Как распечатать</h3><p>Печатайте в масштабе 100% («Фактический размер»), без «Подогнать по размеру страницы», иначе строки станут мельче. В Канаде и США выбирайте Letter, в Европе и Украине — A4: формат листа должен совпадать с бумагой в принтере. Серые буквы хорошо видны и на чёрно-белом принтере.</p>",
- "helpB":"<h3>Идеи для учителей и родителей</h3><ul><li><b>Весь класс сразу.</b> Вставьте список имён, по одному на строку, и включите «Каждое имя на своём листе». Получится один PDF, где у каждого ребёнка свой лист. Удобно для субботней школы.</li><li><b>Буква дня.</b> Выберите букву: на листе будет большая буква для обводки, строки заглавной и строчной и три слова. Рамка для рисунка — чтобы нарисовать одно из них.</li><li><b>От обводки к письму.</b> Начните с обводки, потом переключите тот же текст на списывание: ребёнок пишет сам, по образцу.</li><li><b>Многоразовый лист.</b> Вложите распечатку в прозрачный файл и пишите маркером для доски.</li></ul><h2>Вопросы и ответы</h2><details><summary>Почему буквы не соединяются, как в школьной прописи?</summary><p>Русский и украинский курсив здесь — шрифт Marck Script. Он похож на рукописный, но не соединяет буквы так, как учат в школе, и некоторые буквы выглядят немного иначе. Для обводки и знакомства с буквами он удобен, но школьную пропись не заменяет: соединения покажите сами.</p></details><details><summary>Это правда бесплатно?</summary><p>Да. Нет регистрации, рекламы и платных функций. Лист создаётся прямо в браузере, текст никуда не отправляется.</p></details><details><summary>Есть ли украинские буквы?</summary><p>Да. В украинской прописи все 33 буквы, включая Ґ, Є, І, Ї, и апостроф.</p></details><details><summary>Почему русский текст в английском курсиве выглядит иначе?</summary><p>В английском и французском курсиве нет кириллицы, поэтому браузер подставляет другой шрифт. Для русского текста выберите русскую пропись или печатные буквы.</p></details><details><summary>Как сохранить свой лист?</summary><p>Настройки запоминаются в этом браузере. Чтобы открыть лист на другом устройстве или отправить его, нажмите «Скопировать ссылку».</p></details>"
+ "helpA":"<h2 id=\"help-how\">Как сделать пропись</h2><ol><li>Впишите имя ребёнка или слова, по одному на строку. Или возьмите готовый набор: алфавит, цифры, слоги.</li><li>Выберите почерк. Русская и украинская пропись написаны с наклоном, печатные буквы подойдут самым маленьким.</li><li>Выберите задание: обводка серых букв или списывание с образца на пустые строки.</li><li>Подберите линовку и размер. Лист меняется сразу.</li><li>Нажмите «Скачать PDF» или «Печать». «Скопировать ссылку» сохраняет все настройки: по ссылке откроется тот же лист.</li></ol><h3>Какую линовку выбрать</h3><ul><li><b>Три линии с красной основой</b> — для 4–6 лет и печатных букв: видно, где у буквы «пол» и где «потолок».</li><li><b>Косая линейка</b> — как в прописях для первого класса: наклонные линии помогают держать наклон. Мелкий размер ближе всего к школьной тетради.</li><li><b>Seyès</b> — французская линовка, как в тетрадях во Франции: 4 мм для детского сада, 3 мм для первого класса, 2 мм как в обычной тетради. В Квебеке и в классах French immersion чаще пишут на трёх линиях.</li><li><b>Без линий</b> — для крупных букв у малышей или для листа в прозрачном файле.</li></ul><h3 id=\"help-print\">Как распечатать</h3><p>Печатайте в масштабе 100% («Фактический размер»), без «Подогнать по размеру страницы», иначе строки станут мельче. В Канаде и США выбирайте Letter, в Европе и Украине — A4: формат листа должен совпадать с бумагой в принтере. Серые буквы хорошо видны и на чёрно-белом принтере.</p>",
+ "helpB":"<h3>Идеи для учителей и родителей</h3><ul><li><b>Весь класс сразу.</b> Вставьте список имён, по одному на строку, и включите «Каждое имя на своём листе». Получится один PDF, где у каждого ребёнка свой лист. Удобно для субботней школы.</li><li><b>Буква дня.</b> Выберите букву: на листе будет большая буква для обводки, строки заглавной и строчной и три слова. Рамка для рисунка — чтобы нарисовать одно из них.</li><li><b>От обводки к письму.</b> Начните с обводки, потом переключите тот же текст на списывание: ребёнок пишет сам, по образцу.</li><li><b>Многоразовый лист.</b> Вложите распечатку в прозрачный файл и пишите маркером для доски.</li></ul><h2 id=\"help-faq\">Вопросы и ответы</h2><details><summary>Почему буквы не соединяются, как в школьной прописи?</summary><p>Русский и украинский курсив здесь — шрифт Marck Script. Он похож на рукописный, но не соединяет буквы так, как учат в школе, и некоторые буквы выглядят немного иначе. Для обводки и знакомства с буквами он удобен, но школьную пропись не заменяет: соединения покажите сами.</p></details><details><summary>Это правда бесплатно?</summary><p>Да. Нет регистрации, рекламы и платных функций. Лист создаётся прямо в браузере, текст никуда не отправляется.</p></details><details><summary>Есть ли украинские буквы?</summary><p>Да. В украинской прописи все 33 буквы, включая Ґ, Є, І, Ї, и апостроф.</p></details><details><summary>Почему русский текст в английском курсиве выглядит иначе?</summary><p>В английском и французском курсиве нет кириллицы, поэтому браузер подставляет другой шрифт. Для русского текста выберите русскую пропись или печатные буквы.</p></details><details><summary>Как сохранить свой лист?</summary><p>Настройки запоминаются в этом браузере. Чтобы открыть лист на другом устройстве или отправить его, нажмите «Скопировать ссылку».</p></details>"
 },
 "uk":{
  "h1":"<span class=s>Прописи</span> з ім’ям дитини",
@@ -340,7 +352,7 @@ body.tool-propisi .pp-bar .status.ok{color:var(--green)}
  "what":"Що писати",
  "hint":"По одному імені або слову на рядок. Зараз тут приклад, впишіть своє.",
  "sets":"Готові набори",
- "pre_name":"Ім’я",
+ "pre_name":"Лише ім’я",
  "pre_abc":"Абетка",
  "pre_up":"Великі",
  "pre_low":"Малі",
@@ -371,7 +383,7 @@ body.tool-propisi .pp-bar .status.ok{color:var(--green)}
  "rule":"Лініювання",
  "r_kosaya":"Коса лінія",
  "r_school":"Три лінії, червона основа",
- "r_seyes":"Французька Seyès",
+ "r_seyes":"Французька сітка Seyès",
  "r_none":"Без ліній",
  "size":"Розмір літер",
  "z_l":"Великий",
@@ -413,15 +425,23 @@ body.tool-propisi .pp-bar .status.ok{color:var(--green)}
  "e_lib":"Не вдалося завантажити модуль PDF. Перевірте інтернет і спробуйте ще раз.",
  "e_gen":"Не вдалося зберегти PDF. Спробуйте ще раз.",
  "e_cyr":"У цьому почерку немає українських і російських літер. Для кирилиці оберіть прописи або друковані літери.",
+ "rh_school":"Для друкованих літер і перших кроків: літери стоять на червоній лінії.",
+ "rh_kosaya":"Похилі лінії допомагають писати літери з однаковим нахилом.",
+ "rh_seyes":"Тонкі лінії показують висоту кожної частини літери, як у французьких зошитах.",
+ "rh_none":"Чистий аркуш: для великих літер або для аркуша в прозорому файлі.",
+ "tipSeyesQ":"Що таке Seyès?",
+ "tipSeyes":"Seyès — лініювання французьких шкільних зошитів: часті тонкі лінії, кожна четверта темніша, і червоне поле. Тонкі лінії показують висоту кожної частини літери. У Квебеку частіше пишуть на трьох лініях.",
+ "saved":"Збережено «{f}». Під час друку оберіть «Фактичний розмір» (100%), а не «Припасувати до сторінки».",
+ "printTip":"У вікні друку оберіть «Фактичний розмір» (100%), а не «Припасувати до сторінки», щоб розміри не змінилися.",
  "file":"Пропис",
  "fileLetter":"літера",
  "blank":"аркуш",
- "helpA":"<h2>Як зробити аркуш прописів</h2><ol><li>Впишіть ім’я дитини або слова, по одному на рядок. Або візьміть готовий набір: абетку, цифри, склади.</li><li>Оберіть почерк. Українські й російські прописи мають нахил, друковані літери підійдуть найменшим.</li><li>Оберіть завдання: обведення сірих літер або списування зі зразка на порожні рядки.</li><li>Підберіть лініювання і розмір. Аркуш змінюється одразу.</li><li>Натисніть «Завантажити PDF» або «Друк». «Скопіювати посилання» зберігає всі налаштування: за посиланням відкриється той самий аркуш.</li></ol><h3>Яке лініювання обрати</h3><ul><li><b>Три лінії з червоною основою</b> — для 4–6 років і друкованих літер: видно, де в літери «підлога», а де «стеля».</li><li><b>Коса лінія</b> — як у прописах для першого класу: похилі лінії допомагають тримати нахил. Дрібний розмір найближчий до шкільного зошита.</li><li><b>Seyès</b> — французьке лініювання, як у зошитах у Франції: 4 мм для садочка, 3 мм для першого класу, 2 мм як у звичайному зошиті. У Квебеку й у класах French immersion частіше пишуть на трьох лініях.</li><li><b>Без ліній</b> — для великих літер у малюків або для аркуша в прозорому файлі.</li></ul><h3>Як надрукувати</h3><p>Друкуйте в масштабі 100% («Фактичний розмір»), без «Припасувати до сторінки», інакше рядки стануть дрібнішими. У Канаді та США обирайте Letter, в Україні та Європі — A4: формат аркуша має збігатися з папером у принтері. Сірі літери добре видно й на чорно-білому принтері.</p>",
- "helpB":"<h3>Ідеї для вчителів і батьків</h3><ul><li><b>Увесь клас одразу.</b> Вставте список імен, по одному на рядок, і ввімкніть «Кожне ім’я на окремому аркуші». Вийде один PDF, де в кожної дитини свій аркуш. Зручно для суботньої школи.</li><li><b>Літера дня.</b> Оберіть літеру: на аркуші буде велика літера для обведення, рядки великої й малої літери та три слова. Рамка для малюнка — щоб намалювати одне з них.</li><li><b>Від обведення до письма.</b> Почніть з обведення, потім перемкніть той самий текст на списування: дитина пише сама, за зразком.</li><li><b>Багаторазовий аркуш.</b> Вкладіть роздруківку в прозорий файл і пишіть маркером для дошки.</li></ul><h2>Запитання й відповіді</h2><details><summary>Чому літери не з’єднуються, як у шкільних прописах?</summary><p>Український і російський курсив тут — шрифт Marck Script. Він схожий на рукописний, але не з’єднує літери так, як учать у школі, і деякі літери мають трохи інший вигляд. Для обведення й знайомства з літерами він зручний, проте шкільних прописів не замінює: з’єднання покажіть самі.</p></details><details><summary>Чи є всі українські літери?</summary><p>Так, усі 33 літери абетки, зокрема Ґ, Є, І, Ї, а також апостроф: м’яч, п’ять.</p></details><details><summary>Це справді безкоштовно?</summary><p>Так. Без реєстрації, реклами й платних функцій. Аркуш створюється просто в браузері, текст нікуди не надсилається.</p></details><details><summary>Чому український текст в англійському курсиві має інший вигляд?</summary><p>В англійському та французькому курсиві немає кирилиці, тому браузер підставляє інший шрифт. Для українського тексту оберіть українські прописи або друковані літери.</p></details><details><summary>Як зберегти свій аркуш?</summary><p>Налаштування запам’ятовуються в цьому браузері. Щоб відкрити аркуш на іншому пристрої чи надіслати його, натисніть «Скопіювати посилання».</p></details>"
+ "helpA":"<h2 id=\"help-how\">Як зробити аркуш прописів</h2><ol><li>Впишіть ім’я дитини або слова, по одному на рядок. Або візьміть готовий набір: абетку, цифри, склади.</li><li>Оберіть почерк. Українські й російські прописи мають нахил, друковані літери підійдуть найменшим.</li><li>Оберіть завдання: обведення сірих літер або списування зі зразка на порожні рядки.</li><li>Підберіть лініювання і розмір. Аркуш змінюється одразу.</li><li>Натисніть «Завантажити PDF» або «Друк». «Скопіювати посилання» зберігає всі налаштування: за посиланням відкриється той самий аркуш.</li></ol><h3>Яке лініювання обрати</h3><ul><li><b>Три лінії з червоною основою</b> — для 4–6 років і друкованих літер: видно, де в літери «підлога», а де «стеля».</li><li><b>Коса лінія</b> — як у прописах для першого класу: похилі лінії допомагають тримати нахил. Дрібний розмір найближчий до шкільного зошита.</li><li><b>Seyès</b> — французьке лініювання, як у зошитах у Франції: 4 мм для садочка, 3 мм для першого класу, 2 мм як у звичайному зошиті. У Квебеку й у класах French immersion частіше пишуть на трьох лініях.</li><li><b>Без ліній</b> — для великих літер у малюків або для аркуша в прозорому файлі.</li></ul><h3 id=\"help-print\">Як надрукувати</h3><p>Друкуйте в масштабі 100% («Фактичний розмір»), без «Припасувати до сторінки», інакше рядки стануть дрібнішими. У Канаді та США обирайте Letter, в Україні та Європі — A4: формат аркуша має збігатися з папером у принтері. Сірі літери добре видно й на чорно-білому принтері.</p>",
+ "helpB":"<h3>Ідеї для вчителів і батьків</h3><ul><li><b>Увесь клас одразу.</b> Вставте список імен, по одному на рядок, і ввімкніть «Кожне ім’я на окремому аркуші». Вийде один PDF, де в кожної дитини свій аркуш. Зручно для суботньої школи.</li><li><b>Літера дня.</b> Оберіть літеру: на аркуші буде велика літера для обведення, рядки великої й малої літери та три слова. Рамка для малюнка — щоб намалювати одне з них.</li><li><b>Від обведення до письма.</b> Почніть з обведення, потім перемкніть той самий текст на списування: дитина пише сама, за зразком.</li><li><b>Багаторазовий аркуш.</b> Вкладіть роздруківку в прозорий файл і пишіть маркером для дошки.</li></ul><h2 id=\"help-faq\">Запитання й відповіді</h2><details><summary>Чому літери не з’єднуються, як у шкільних прописах?</summary><p>Український і російський курсив тут — шрифт Marck Script. Він схожий на рукописний, але не з’єднує літери так, як учать у школі, і деякі літери мають трохи інший вигляд. Для обведення й знайомства з літерами він зручний, проте шкільних прописів не замінює: з’єднання покажіть самі.</p></details><details><summary>Чи є всі українські літери?</summary><p>Так, усі 33 літери абетки, зокрема Ґ, Є, І, Ї, а також апостроф: м’яч, п’ять.</p></details><details><summary>Це справді безкоштовно?</summary><p>Так. Без реєстрації, реклами й платних функцій. Аркуш створюється просто в браузері, текст нікуди не надсилається.</p></details><details><summary>Чому український текст в англійському курсиві має інший вигляд?</summary><p>В англійському та французькому курсиві немає кирилиці, тому браузер підставляє інший шрифт. Для українського тексту оберіть українські прописи або друковані літери.</p></details><details><summary>Як зберегти свій аркуш?</summary><p>Налаштування запам’ятовуються в цьому браузері. Щоб відкрити аркуш на іншому пристрої чи надіслати його, натисніть «Скопіювати посилання».</p></details>"
 },
 "en":{
  "h1":"<span class=s>Name tracing</span> worksheet maker",
- "lede":"Type your child’s name or a few words, pick cursive or print and the lines, then print. Free, no sign-up, Letter or A4.",
+ "lede":"Type your child’s name or a few words, pick print or cursive and the lines, then print. Free, no sign-up, US Letter or A4.",
  "noscript":"The worksheet maker needs JavaScript. Please turn it on in your browser settings.",
  "prevLabel":"Sheet preview",
  "wait":"Loading fonts…",
@@ -431,7 +451,7 @@ body.tool-propisi .pp-bar .status.ok{color:var(--green)}
  "what":"What to write",
  "hint":"One name or word per line. This is an example; type your own.",
  "sets":"Ready-made sets",
- "pre_name":"Name",
+ "pre_name":"Just one name",
  "pre_abc":"Alphabet",
  "pre_up":"Capitals",
  "pre_low":"Lowercase",
@@ -455,16 +475,16 @@ body.tool-propisi .pp-bar .status.ok{color:var(--green)}
  "smp_en":"Emma",
  "smp_fr":"Léa",
  "mode":"Task",
- "mTrace":"Trace",
- "mCopy":"Copy",
+ "mTrace":"Trace the letters",
+ "mCopy":"Write from a model",
  "hTrace":"Children trace over the grey letters.",
  "hCopy":"A model in black, then empty lines to write on.",
  "rule":"Lines",
- "r_kosaya":"Slanted guide lines",
+ "r_kosaya":"Slanted lines (Russian and Ukrainian copybooks)",
  "r_school":"Three lines, red baseline",
- "r_seyes":"French Seyès grid",
+ "r_seyes":"French school grid (Seyès)",
  "r_none":"No lines",
- "size":"Letter size",
+ "size":"Size of the letters",
  "z_l":"Large",
  "z_m":"Medium",
  "z_s":"Small",
@@ -484,7 +504,7 @@ body.tool-propisi .pp-bar .status.ok{color:var(--green)}
  "draw":"Drawing box at the top",
  "one":"Each name on its own sheet (class list)",
  "paper":"Paper",
- "p_letter":"Letter",
+ "p_letter":"US Letter",
  "p_a4":"A4",
  "reset":"Reset settings",
  "print":"Print",
@@ -504,15 +524,23 @@ body.tool-propisi .pp-bar .status.ok{color:var(--green)}
  "e_lib":"The PDF module didn’t load. Check your connection and try again.",
  "e_gen":"Couldn’t save the PDF. Please try again.",
  "e_cyr":"This handwriting has no Cyrillic letters. For Russian or Ukrainian, choose their cursive or print letters.",
+ "rh_school":"For print letters and beginners: letters sit on the red line.",
+ "rh_kosaya":"The slant lines help keep cursive letters at the same angle.",
+ "rh_seyes":"Fine lines show how tall each part of a letter goes, as in French notebooks.",
+ "rh_none":"A plain sheet: for big letters, or for a page protector.",
+ "tipSeyesQ":"What is Seyès?",
+ "tipSeyes":"Seyès is the ruling of French school notebooks: fine lines close together, a darker line every fourth one, and a red margin. The fine lines show how tall each part of a letter goes. Quebec schools mostly use three-line paper instead.",
+ "saved":"Saved “{f}”. When you print it, choose Actual size (100%), not Fit to page.",
+ "printTip":"In the print window, choose Actual size (100%), not Fit to page, so the sizes stay true.",
  "file":"Tracing",
  "fileLetter":"letter",
  "blank":"sheet",
- "helpA":"<h2>How to make a tracing sheet</h2><ol><li>Type your child’s name or a few words, one per line, or pick a ready-made set: the alphabet, numbers, word families.</li><li>Choose the handwriting: English cursive, print letters for the youngest, or French, Russian or Ukrainian cursive.</li><li>Choose the task: trace the grey letters, or copy from a black model onto empty lines.</li><li>Pick the lines and the letter size. The sheet updates as you go.</li><li>Click “Download PDF” or “Print”. “Copy link” keeps every setting, so the link opens the same sheet.</li></ol><h3>Which lines to choose</h3><ul><li><b>Three lines with a red baseline</b>: for ages 4 to 6 and print letters. Children see where each letter sits and how tall it goes. Large suits preschool and kindergarten, medium Grade 1, small Grade 2 and up.</li><li><b>Slanted guide lines</b>: the ruling of Russian and Ukrainian copybooks. The slant lines help keep cursive at an even angle.</li><li><b>Seyès</b>: the French grid used in schools in France. 4 mm for kindergarten, 3 mm for Grade 1, 2 mm like a regular French notebook. Quebec and most French immersion classes use three-line paper instead.</li><li><b>No lines</b>: for big letters with toddlers, or a sheet slipped into a page protector.</li></ul><h3>Printing</h3><p>Print at 100% (“Actual size”), not “Fit to page”, or the rows will come out smaller than set. Choose Letter in Canada and the US, A4 elsewhere, and make sure the PDF matches the paper in your printer. The grey letters show up fine on a black-and-white printer.</p>",
- "helpB":"<h3>Ideas for teachers and parents</h3><ul><li><b>A whole class at once.</b> Paste your class list, one name per line, and turn on “Each name on its own sheet”. You get one PDF with a full sheet for every child.</li><li><b>Letter of the day.</b> Pick a letter to get a big letter to trace, rows of the capital and the small letter, and three short words. Add the drawing box so children can draw one of the words.</li><li><b>From tracing to writing.</b> Start with tracing, then switch the same words to copying, so children write on their own from a model.</li><li><b>Reusable sheets.</b> Slip the printout into a clear sleeve and use a dry-erase marker.</li></ul><h2>Questions</h2><details><summary>Is it really free?</summary><p>Yes. No sign-up, no ads, nothing to buy. The sheet is made in your browser and your text is not sent anywhere.</p></details><details><summary>Which cursive is the English one?</summary><p>English cursive uses Playwrite CA, one of the Playwrite fonts made for teaching handwriting; French cursive uses Playwrite FR Trad. Letter shapes differ between schools, so compare with what your child’s teacher uses.</p></details><details><summary>Why don’t the Russian and Ukrainian letters join like in school copybooks?</summary><p>The Cyrillic cursive here is the Marck Script font. It looks handwritten, but it does not join letters the way school copybooks teach, and a few letters are shaped a little differently. It works well for tracing and getting to know the letters; show the joins yourself.</p></details><details><summary>Can I save my sheet?</summary><p>Your settings are remembered in this browser. To open the sheet on another device or send it to someone, use “Copy link”.</p></details>"
+ "helpA":"<h2 id=\"help-how\">How to make a tracing sheet</h2><ol><li>Type your child’s name or a few words, one per line, or pick a ready-made set: the alphabet, numbers, word families.</li><li>Choose the handwriting: print letters for the youngest, English cursive, or French, Russian or Ukrainian cursive.</li><li>Choose the task: trace the letters, or write from a black model onto empty lines.</li><li>Pick the lines and the size of the letters. The sheet updates as you go.</li><li>Click “Download PDF” or “Print”. “Copy link” keeps every setting, so the link opens the same sheet.</li></ol><h3>Which lines to choose</h3><ul><li><b>Three lines with a red baseline</b>: for ages 4 to 6 and print letters. Children see where each letter sits and how tall it goes. Large suits preschool and kindergarten, medium Grade 1, small Grade 2 and up.</li><li><b>Slanted guide lines</b>: the ruling of Russian and Ukrainian copybooks. The slant lines help keep cursive at an even angle.</li><li><b>Seyès</b>: the French grid used in schools in France. 4 mm for kindergarten, 3 mm for Grade 1, 2 mm like a regular French notebook. Quebec and most French immersion classes use three-line paper instead.</li><li><b>No lines</b>: for big letters with toddlers, or a sheet slipped into a page protector.</li></ul><h3 id=\"help-print\">Printing</h3><p>Print at 100% (“Actual size”), not “Fit to page”, or the rows will come out smaller than set. Choose US Letter in Canada and the US, A4 elsewhere, and make sure the PDF matches the paper in your printer. The grey letters show up fine on a black-and-white printer.</p>",
+ "helpB":"<h3>Ideas for teachers and parents</h3><ul><li><b>A whole class at once.</b> Paste your class list, one name per line, and turn on “Each name on its own sheet”. You get one PDF with a full sheet for every child.</li><li><b>Letter of the day.</b> Pick a letter to get a big letter to trace, rows of the capital and the small letter, and three short words. Add the drawing box so children can draw one of the words.</li><li><b>From tracing to writing.</b> Start with tracing, then switch the same words to “Write from a model”, so children write on their own.</li><li><b>Reusable sheets.</b> Slip the printout into a clear sleeve and use a dry-erase marker.</li></ul><h2 id=\"help-faq\">Questions</h2><details><summary>Is it really free?</summary><p>Yes. No sign-up, no ads, nothing to buy. The sheet is made in your browser and your text is not sent anywhere.</p></details><details><summary>Which cursive is the English one?</summary><p>English cursive uses Playwrite CA, one of the Playwrite fonts made for teaching handwriting; French cursive uses Playwrite FR Trad. Letter shapes differ between schools, so compare with what your child’s teacher uses.</p></details><details><summary>Why don’t the Russian and Ukrainian letters join like in school copybooks?</summary><p>The Cyrillic cursive here is the Marck Script font. It looks handwritten, but it does not join letters the way school copybooks teach, and a few letters are shaped a little differently. It works well for tracing and getting to know the letters; show the joins yourself.</p></details><details><summary>Can I save my sheet?</summary><p>Your settings are remembered in this browser. To open the sheet on another device or send it to someone, use “Copy link”.</p></details>"
 },
 "fr":{
  "h1":"<span class=s>Fiches d’écriture</span> avec le prénom de l’enfant",
- "lede":"Écrivez le prénom ou quelques mots, choisissez l’écriture et le lignage, puis imprimez. Gratuit, sans inscription, en format lettre ou A4.",
+ "lede":"Écrivez le prénom ou quelques mots, choisissez l’écriture et le lignage, puis imprimez. Gratuit, sans inscription, en format lettre US ou A4.",
  "noscript":"Le générateur de fiches a besoin de JavaScript. Activez-le dans les réglages du navigateur.",
  "prevLabel":"Aperçu de la fiche",
  "wait":"Chargement des polices…",
@@ -522,7 +550,7 @@ body.tool-propisi .pp-bar .status.ok{color:var(--green)}
  "what":"Texte à écrire",
  "hint":"Un prénom ou un mot par ligne. Voici un exemple : remplacez-le par le vôtre.",
  "sets":"Séries toutes prêtes",
- "pre_name":"Prénom",
+ "pre_name":"Un seul prénom",
  "pre_abc":"Alphabet",
  "pre_up":"Majuscules",
  "pre_low":"Minuscules",
@@ -546,12 +574,12 @@ body.tool-propisi .pp-bar .status.ok{color:var(--green)}
  "smp_en":"Emma",
  "smp_fr":"Léa",
  "mode":"Exercice",
- "mTrace":"Repasser",
- "mCopy":"Recopier",
+ "mTrace":"Repasser les lettres",
+ "mCopy":"Écrire d’après un modèle",
  "hTrace":"L’enfant repasse sur les lettres grises.",
  "hCopy":"Un modèle en noir, puis des lignes vides pour écrire seul.",
  "rule":"Lignage",
- "r_kosaya":"Lignes obliques (cahier russe)",
+ "r_kosaya":"Lignes obliques (cahiers russes et ukrainiens)",
  "r_school":"Trois lignes, ligne de base rouge",
  "r_seyes":"Seyès (grands carreaux)",
  "r_none":"Sans lignes",
@@ -575,7 +603,7 @@ body.tool-propisi .pp-bar .status.ok{color:var(--green)}
  "draw":"Cadre pour dessiner en haut de la fiche",
  "one":"Chaque prénom sur sa propre fiche (liste de classe)",
  "paper":"Papier",
- "p_letter":"Lettre",
+ "p_letter":"Lettre US",
  "p_a4":"A4",
  "reset":"Réinitialiser les réglages",
  "print":"Imprimer",
@@ -595,11 +623,19 @@ body.tool-propisi .pp-bar .status.ok{color:var(--green)}
  "e_lib":"Le module PDF n’a pas été chargé. Vérifiez la connexion et réessayez.",
  "e_gen":"Impossible d’enregistrer le PDF. Réessayez.",
  "e_cyr":"Cette écriture n’a pas de lettres cyrilliques. Pour le russe ou l’ukrainien, choisissez leur cursive ou les lettres scriptes.",
+ "rh_school":"Pour l’écriture script et les débutants : les lettres s’appuient sur la ligne rouge.",
+ "rh_kosaya":"Les traits penchés aident à garder la même inclinaison en cursive.",
+ "rh_seyes":"Les lignes fines montrent la hauteur de chaque partie de la lettre, comme dans les cahiers français.",
+ "rh_none":"Une feuille unie : pour de grandes lettres, ou à glisser dans une pochette plastique.",
+ "tipSeyesQ":"Qu’est-ce que le Seyès ?",
+ "tipSeyes":"Le Seyès est la réglure des cahiers d’école en France : des lignes fines rapprochées, une ligne plus foncée toutes les quatre et une marge rouge. Les lignes fines montrent la hauteur de chaque partie de la lettre. Au Québec, on écrit surtout sur trois lignes.",
+ "saved":"« {f} » est enregistré. À l’impression, choisissez Taille réelle (100 %), et non Ajuster à la page.",
+ "printTip":"Dans la fenêtre d’impression, choisissez Taille réelle (100 %), et non Ajuster à la page, pour garder les bonnes tailles.",
  "file":"Écriture",
  "fileLetter":"lettre",
  "blank":"fiche",
- "helpA":"<h2>Créer une fiche d’écriture</h2><ol><li>Écrivez le prénom de l’enfant ou quelques mots, un par ligne, ou choisissez une série toute prête : alphabet, accents, chiffres, syllabes.</li><li>Choisissez l’écriture : cursive française, lettres scriptes pour les plus petits, ou cursive anglaise, russe ou ukrainienne.</li><li>Choisissez l’exercice : repasser les lettres grises ou recopier un modèle noir sur des lignes vides.</li><li>Réglez le lignage et la taille. La fiche se met à jour tout de suite.</li><li>Cliquez sur « Télécharger le PDF » ou « Imprimer ». « Copier le lien » garde tous les réglages : le lien rouvre la même fiche.</li></ol><h3>Quel lignage choisir</h3><ul><li><b>Seyès</b> : les grands carreaux des cahiers français. 4 mm en maternelle, 3 mm au CP ou en 1re année, 2 mm comme un cahier ordinaire.</li><li><b>Trois lignes, ligne de base rouge</b> : proche du papier interligné des écoles du Québec et de beaucoup de classes d’immersion. Pour les 4 à 6 ans et pour l’écriture script.</li><li><b>Lignes obliques</b> : la réglure des cahiers russes et ukrainiens. Les traits penchés aident à garder la même inclinaison.</li><li><b>Sans lignes</b> : pour de grandes lettres chez les tout-petits, ou pour une fiche glissée dans une pochette plastique.</li></ul><h3>Imprimer</h3><p>Imprimez à 100 % (« Taille réelle »), sans « Ajuster à la page », sinon les lignes rétrécissent. Au Canada et aux États-Unis, choisissez le format lettre ; ailleurs, A4. Le format du PDF doit correspondre au papier de l’imprimante. Les lettres grises ressortent bien en noir et blanc.</p>",
- "helpB":"<h3>Idées pour la classe et la maison</h3><ul><li><b>Toute la classe d’un coup.</b> Collez la liste des prénoms, un par ligne, et cochez « Chaque prénom sur sa propre fiche ». Vous obtenez un seul PDF, avec une fiche par enfant.</li><li><b>Lettre du jour.</b> Choisissez une lettre : une grande lettre à repasser, des lignes de majuscule et de minuscule, puis trois mots courts. Ajoutez le cadre pour dessiner l’un des mots.</li><li><b>Du tracé à l’écriture.</b> Commencez par repasser, puis passez les mêmes mots en copie : l’enfant écrit seul, d’après le modèle.</li><li><b>Fiche réutilisable.</b> Glissez la feuille dans une pochette transparente et utilisez un marqueur effaçable à sec.</li></ul><h2>Questions fréquentes</h2><details><summary>Est-ce vraiment gratuit ?</summary><p>Oui. Sans inscription, sans publicité, sans option payante. La fiche est créée dans votre navigateur et votre texte n’est envoyé nulle part.</p></details><details><summary>Les accents et le ç sont-ils pris en charge ?</summary><p>Oui : é, è, ê, à, ç, œ et les autres. La série « Accents » propose des lignes toutes prêtes.</p></details><details><summary>Pourquoi la cursive russe ou ukrainienne ne lie-t-elle pas les lettres ?</summary><p>La cursive cyrillique utilise la police Marck Script. Elle ressemble à l’écriture à la main, mais ne lie pas les lettres comme les cahiers d’écriture des écoles, et certaines lettres ont une forme un peu différente. Elle convient pour repasser et découvrir les lettres ; montrez les liaisons vous-même.</p></details><details><summary>Comment garder ma fiche ?</summary><p>Vos réglages sont mémorisés dans ce navigateur. Pour rouvrir la fiche sur un autre appareil ou l’envoyer, utilisez « Copier le lien ».</p></details>"
+ "helpA":"<h2 id=\"help-how\">Créer une fiche d’écriture</h2><ol><li>Écrivez le prénom de l’enfant ou quelques mots, un par ligne, ou choisissez une série toute prête : alphabet, accents, chiffres, syllabes.</li><li>Choisissez l’écriture : cursive française, lettres scriptes pour les plus petits, ou cursive anglaise, russe ou ukrainienne.</li><li>Choisissez l’exercice : repasser les lettres grises ou recopier un modèle noir sur des lignes vides.</li><li>Réglez le lignage et la taille. La fiche se met à jour tout de suite.</li><li>Cliquez sur « Télécharger le PDF » ou « Imprimer ». « Copier le lien » garde tous les réglages : le lien rouvre la même fiche.</li></ol><h3>Quel lignage choisir</h3><ul><li><b>Seyès</b> : les grands carreaux des cahiers français. 4 mm en maternelle, 3 mm au CP ou en 1re année, 2 mm comme un cahier ordinaire.</li><li><b>Trois lignes, ligne de base rouge</b> : proche du papier interligné des écoles du Québec et de beaucoup de classes d’immersion. Pour les 4 à 6 ans et pour l’écriture script.</li><li><b>Lignes obliques</b> : la réglure des cahiers russes et ukrainiens. Les traits penchés aident à garder la même inclinaison.</li><li><b>Sans lignes</b> : pour de grandes lettres chez les tout-petits, ou pour une fiche glissée dans une pochette plastique.</li></ul><h3 id=\"help-print\">Imprimer</h3><p>Imprimez à 100 % (« Taille réelle »), sans « Ajuster à la page », sinon les lignes rétrécissent. Au Canada et aux États-Unis, choisissez le format lettre ; ailleurs, A4. Le format du PDF doit correspondre au papier de l’imprimante. Les lettres grises ressortent bien en noir et blanc.</p>",
+ "helpB":"<h3>Idées pour la classe et la maison</h3><ul><li><b>Toute la classe d’un coup.</b> Collez la liste des prénoms, un par ligne, et cochez « Chaque prénom sur sa propre fiche ». Vous obtenez un seul PDF, avec une fiche par enfant.</li><li><b>Lettre du jour.</b> Choisissez une lettre : une grande lettre à repasser, des lignes de majuscule et de minuscule, puis trois mots courts. Ajoutez le cadre pour dessiner l’un des mots.</li><li><b>Du tracé à l’écriture.</b> Commencez par repasser, puis passez les mêmes mots à « Écrire d’après un modèle » : l’enfant écrit seul, d’après le modèle.</li><li><b>Fiche réutilisable.</b> Glissez la feuille dans une pochette transparente et utilisez un marqueur effaçable à sec.</li></ul><h2 id=\"help-faq\">Questions fréquentes</h2><details><summary>Est-ce vraiment gratuit ?</summary><p>Oui. Sans inscription, sans publicité, sans option payante. La fiche est créée dans votre navigateur et votre texte n’est envoyé nulle part.</p></details><details><summary>Les accents et le ç sont-ils pris en charge ?</summary><p>Oui : é, è, ê, à, ç, œ et les autres. La série « Accents » propose des lignes toutes prêtes.</p></details><details><summary>Pourquoi la cursive russe ou ukrainienne ne lie-t-elle pas les lettres ?</summary><p>La cursive cyrillique utilise la police Marck Script. Elle ressemble à l’écriture à la main, mais ne lie pas les lettres comme les cahiers d’écriture des écoles, et certaines lettres ont une forme un peu différente. Elle convient pour repasser et découvrir les lettres ; montrez les liaisons vous-même.</p></details><details><summary>Comment garder ma fiche ?</summary><p>Vos réglages sont mémorisés dans ce navigateur. Pour rouvrir la fiche sur un autre appareil ou l’envoyer, utilisez « Copier le lien ».</p></details>"
 }
 }</script>
 
@@ -623,7 +659,7 @@ const SCRIPTS={
   en:{f:'Playwrite CA',rule:'school',lang:'en',latin:1},
   fr:{f:'Playwrite FR Trad',rule:'seyes',lang:'fr',latin:1}
 };
-const ORDER={ru:['ru','uk','print','en','fr'],uk:['uk','ru','print','en','fr'],en:['en','print','fr','ru','uk'],fr:['fr','print','en','ru','uk']};
+const ORDER={ru:['ru','uk','print','en','fr'],uk:['uk','ru','print','en','fr'],en:['print','en','fr','ru','uk'],fr:['fr','print','en','ru','uk']};
 const RULES=['kosaya','school','seyes','none'];
 
 /* ---------- sheet content, by the language being written (not the page language) ---------- */
@@ -679,7 +715,14 @@ const presetOf=(t,w)=>t===EX[w]?'ex':PRESETS.find(k=>presetText(k,w)===t)||null;
 /* ---------- state: defaults, localStorage, URL hash ---------- */
 let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
 const wlOf=s=>SCRIPTS[s].lang||LANG;   /* the language being written */
-const DEF=()=>({kind:'text',text:EX[LANG],ltr:UP[LANG][0],script:LANG,rule:SCRIPTS[LANG].rule,size:'l',paper:/^America\//.test(tz)?'letter':'a4',
+const AMER=/^America\//.test(tz);
+/* default ruling for a handwriting: French cursive gets Seyès in France and elsewhere,
+   but three lines in the Americas, where Quebec and French immersion classes use them */
+const ruleOf=s=>s==='fr'&&AMER?'school':SCRIPTS[s].rule;
+/* English opens with print letters: most children who trace their name are not writing cursive yet */
+const DEF_SCRIPT=LANG==='en'?'print':LANG;
+/* French cursive on three lines is tall: medium letters keep the example on one sheet */
+const DEF=()=>({kind:'text',text:EX[LANG],ltr:UP[LANG][0],script:DEF_SCRIPT,rule:ruleOf(DEF_SCRIPT),size:LANG==='fr'&&AMER?'m':'l',paper:AMER?'letter':'a4',
   rows:LANG==='fr'?3:4,lrows:2,look:'gray',mode:'trace',model:true,free:true,header:true,draw:false,one:false});
 function clean(o){
   const D=DEF(),r={...D};
@@ -690,7 +733,7 @@ function clean(o){
     else if(typeof v==='string')r[k]=v;
   }
   if(!SCRIPTS[r.script])r.script=D.script;
-  if(!RULES.includes(r.rule))r.rule=SCRIPTS[r.script].rule;
+  if(!RULES.includes(r.rule))r.rule=ruleOf(r.script);
   if(!SIZES[r.size])r.size=D.size;
   if(!PAPER[r.paper])r.paper=D.paper;
   if(!['gray','dots'].includes(r.look))r.look=D.look;
@@ -728,6 +771,8 @@ const wl=()=>wlOf(S.script);
 /* ---------- controls ---------- */
 const form=$('#form');
 (function orderScripts(){const box=$('#scripts');for(const k of ORDER[LANG]||ORDER.en)box.appendChild(box.querySelector(`[data-s="${k}"]`))})();
+/* rulings: the one used where this page is read comes first */
+(function orderRules(){const sel=$('#rule'),o=LANG==='en'||LANG==='fr'&&AMER?['school','seyes','kosaya','none']:LANG==='fr'?['seyes','school','kosaya','none']:['kosaya','school','seyes','none'];for(const v of o)sel.appendChild(sel.querySelector(`option[value="${v}"]`))})();
 function renderPresets(){
   const w=wl(),cur=presetOf(S.text,w);
   $('#presets').innerHTML=PRESETS.filter(k=>presetText(k,w)!=null).map(k=>`<button type="button" class="chip" data-k="${k}" aria-pressed="${cur===k}">${esc(presetLabel(k,w))}</button>`).join('');
@@ -740,7 +785,7 @@ function renderLetters(){
 function sync(){
   const isL=S.kind==='letter',copy=S.mode==='copy';
   for(const k of ['kind','script','mode','size','look','paper']){const r=form.querySelector(`input[name=${k}][value="${S[k]}"]`);if(r)r.checked=true}
-  $('#rule').value=S.rule;
+  $('#rule').value=S.rule;$('#ruleHint').textContent=L['rh_'+S.rule]||'';
   if($('#text').value!==S.text)$('#text').value=S.text;
   for(const k of ['model','free','header','draw','one'])$('#'+k).checked=S[k];
   $('#textBox').hidden=isL;$('#letterBox').hidden=!isL;$('#oneBox').hidden=isL;
@@ -762,9 +807,9 @@ function sync(){
 let tmr;
 function changed(now){hashOn=true;clearTimeout(tmr);if(now)update();else tmr=setTimeout(update,150)}
 function setScript(v){
-  const oldW=wl(),old=SCRIPTS[S.script];
+  const oldW=wl(),oldRule=ruleOf(S.script);
   S.script=v;const nw=wl();
-  if(S.rule===old.rule)S.rule=SCRIPTS[v].rule;
+  if(S.rule===oldRule)S.rule=ruleOf(v);
   if(oldW!==nw){
     const k=presetOf(S.text,oldW);
     if(k)S.text=k==='ex'?EX[nw]:(presetText(k,nw)??EX[nw]);
@@ -1028,10 +1073,11 @@ $('#pdf').onclick=async()=>{
     const blob=doc.output('blob'),a=document.createElement('a');
     a.href=URL.createObjectURL(blob);a.download=fname();document.body.appendChild(a);a.click();
     setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+    setStatus(fmt(L.saved,{f:a.download}),true);
   }catch(e){setStatus(e&&e.message==='lib'?L.e_lib:L.e_gen)}
   finally{b.disabled=false;t.textContent=L.pdf}
 };
-$('#print').onclick=()=>window.print();
+$('#print').onclick=()=>{setStatus(L.printTip,true);window.print()};
 $('#copy').onclick=async()=>{
   hashOn=true;writeHash();
   const url=location.href.split('#')[0]+'#'+toHash();

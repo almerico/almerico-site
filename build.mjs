@@ -130,6 +130,16 @@ function header(page, lang) {
     + `</div></header>`;
 }
 
+// "How to use · Printing tips · Questions" under a tool's lede, pointing at ids in its help section
+const HELP_IDS = ['help-how', 'help-print', 'help-faq'];
+function helpLinks(page, lang, body) {
+  const f = frame[lang];
+  for (const id of HELP_IDS) if (!body.includes(`id="${id}"`)) fail(`${page.id}: <!--HELP-LINKS--> needs id="${id}" in the ${lang} help`);
+  const sep = '<span aria-hidden="true">·</span>';
+  return `<nav class="jump" aria-label="${esc(f.jumpLabel)}"><a href="#help-how">${esc(f.jumpHow)}</a>${sep}`
+    + `<a href="#help-print">${esc(f.jumpPrint)}</a>${sep}<a href="#help-faq">${esc(f.jumpFaq)} <span aria-hidden="true">↓</span></a></nav>`;
+}
+
 function footer(page, lang) {
   const f = frame[lang];
   const privacy = pages.find(p => p.id === 'privacy');
@@ -140,7 +150,10 @@ function footer(page, lang) {
     + `<a href="https://github.com/almerico/almerico-site">${esc(f.source)}</a>`
     + credits
     + `</div></footer>`
-    + `<script>try{localStorage.setItem('almerico-lang','${lang}')}catch(e){}</script>`;
+    + `<script>try{localStorage.setItem('almerico-lang','${lang}')}catch(e){}`
+    // "?" buttons next to terms: <button class="tip" aria-expanded="false" aria-controls="id"> shows or hides #id
+    + `document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button.tip[aria-controls]');if(!b)return;e.preventDefault();`
+    + `var p=document.getElementById(b.getAttribute('aria-controls'));if(!p)return;var o=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',String(o));p.hidden=!o})</script>`;
 }
 
 // ---------- write ----------
@@ -162,6 +175,7 @@ for (const page of pages) {
   }
   for (const lang of LANGS) {
     let body = fillPage(page, lang);
+    if (body.includes('<!--HELP-LINKS-->')) body = body.replace('<!--HELP-LINKS-->', helpLinks(page, lang, body));
     body = body.replace('<!--TOOLS-->', `<script type="application/json" id="site-tools">${JSON.stringify(siteData[lang]).replace(/</g, '\\u003c')}</script>`);
     // static tool cards for the home page (icon: src/pages/<tool>/icon.svg if present)
     body = body.replace('<!--TOOL-CARDS-->', `<ul class="tool-cards">` + tools.map(t => {
