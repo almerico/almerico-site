@@ -1,7 +1,7 @@
 # How a page on almerico.org is built
 
 almerico.org is a set of free, sign-up-free tools for parents, teachers and therapists,
-mostly things to print. Every page exists in four languages: **ru, uk, en, fr**.
+mostly things to print. Every page exists in four languages: **en, fr, uk, ru** (English is the main one).
 The audience includes families of autistic and chronically ill children, newcomers to
 Canada and Saturday-school teachers, so clarity, calm design and accessibility matter
 more than flash.
