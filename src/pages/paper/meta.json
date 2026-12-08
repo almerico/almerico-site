@@ -1,0 +1,31 @@
+{
+  "kind": "tool",
+  "group": "write",
+  "order": 15,
+  "slug": { "ru": "kosaya-lineyka", "uk": "kosa-liniia", "en": "lined-paper", "fr": "papier-ligne" },
+  "nav": { "ru": "Тетрадь", "uk": "Зошит", "en": "Paper", "fr": "Papier" },
+  "title": {
+    "ru": "Косая линейка распечатать: лист в клетку и линию, A4",
+    "uk": "Зошит у косу лінію: шаблон для друку, клітинка, A4",
+    "en": "Printable Lined, Handwriting & Graph Paper (Free PDF)",
+    "fr": "Papier Seyès et papier ligné à imprimer (PDF gratuit)"
+  },
+  "description": {
+    "ru": "Лист в косую линейку, узкую линию, клетку 5 мм или линейку: точный PDF до миллиметра на A4 или Letter. Есть Seyès и три линии. Бесплатно, без регистрации.",
+    "uk": "Аркуш у косу чи вузьку лінію, клітинку 5 мм або лінію: точний до міліметра PDF на A4 чи Letter. Є Seyès і три лінії. Безкоштовно, без реєстрації.",
+    "en": "Make printable handwriting paper with a dashed midline, story paper, wide or college ruled, graph and dot grid. Exact to the millimetre on Letter or A4.",
+    "fr": "Papier Seyès 2 à 4 mm, interligné pointillé, petits carreaux, papier à points ou à musique : PDF exact au millimètre, A4 ou lettre. Gratuit, sans compte."
+  },
+  "card": {
+    "ru": "Косая и узкая линия, клетка, линейка, Seyès и нотный стан: точно до миллиметра.",
+    "uk": "Коса й вузька лінія, клітинка, лінія, Seyès і нотний стан: точно до міліметра.",
+    "en": "Handwriting, story, lined, graph and dot paper, plus Seyès and Cyrillic school rulings.",
+    "fr": "Seyès, interligné, ligné, quadrillé, points et portées, exacts au millimètre."
+  },
+  "credits": {
+    "ru": "Подписи в PDF набраны шрифтом Golos Text (© The Golos Text Project Authors) по лицензии <a href=\"https://openfontlicense.org\">SIL Open Font License</a>.",
+    "uk": "Підписи в PDF набрано шрифтом Golos Text (© The Golos Text Project Authors) за ліцензією <a href=\"https://openfontlicense.org\">SIL Open Font License</a>.",
+    "en": "PDF labels use the Golos Text font (© The Golos Text Project Authors) under the <a href=\"https://openfontlicense.org\">SIL Open Font License</a>.",
+    "fr": "Les textes du PDF utilisent la police Golos Text (© The Golos Text Project Authors), sous la licence <a href=\"https://openfontlicense.org\">SIL Open Font License</a>."
+  }
+}

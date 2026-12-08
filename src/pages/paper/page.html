@@ -1,0 +1,1253 @@
+<style>
+/* Lined and grid paper maker. Layout in millimetres; SVG for the preview and print, vector jsPDF lines for the PDF. */
+body.tool-paper .hero h1{max-width:24ch}
+
+body.tool-paper .pa-app{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:"prev" "ctrl" "bar";gap:16px}
+body.tool-paper .pa-prev{grid-area:prev;min-width:0}
+body.tool-paper .pa-ctrl{grid-area:ctrl;padding:20px 20px 12px}
+body.tool-paper .pa-bar{grid-area:bar}
+
+/* preview */
+body.tool-paper .pa-sheet{display:grid;justify-items:center}
+body.tool-paper .pa-sheet .sheet,body.tool-paper .pa-ph{width:min(100%,600px);height:auto}
+body.tool-paper .pa-ph{aspect-ratio:210/297;background:#fff;border-radius:2px;box-shadow:0 1px 0 rgba(0,0,0,.08),0 12px 28px -18px rgba(0,0,0,.45)}
+body.tool-paper .pa-scale{margin:14px auto 0;max-width:600px;text-align:center;font-size:16px;line-height:1.4}
+body.tool-paper .pa-scale b{font-weight:650}
+body.tool-paper .pa-scale small{display:block;margin-top:3px;font-size:14px;color:var(--muted)}
+
+/* controls */
+body.tool-paper .pa-ctrl .field{margin-bottom:18px}
+body.tool-paper .pa-ctrl .hint{font-size:14px}
+body.tool-paper .pa-group{border-top:1px solid var(--line);padding-top:18px;margin-top:4px}
+body.tool-paper .pa-rules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+body.tool-paper .pa-rc{position:relative;display:block;cursor:pointer}
+body.tool-paper .pa-rc input{position:absolute;opacity:0;inset:0;margin:0}
+body.tool-paper .pa-rc>span{display:flex;flex-direction:column;align-items:center;gap:5px;height:100%;min-height:84px;background:#fff;border:1px solid var(--line-2);border-radius:8px;padding:8px 4px 9px;text-align:center}
+body.tool-paper .pa-rc i{display:block;width:48px;height:36px;flex:none}
+body.tool-paper .pa-rc i svg{display:block;width:48px;height:36px;overflow:hidden}
+body.tool-paper .pa-rc b{display:block;font-weight:550;font-size:14px;line-height:1.2}
+body.tool-paper .pa-rc:hover>span{border-color:var(--ink)}
+body.tool-paper .pa-rc input:checked+span{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink);background:var(--cream)}
+body.tool-paper .pa-rc input:focus-visible+span{outline:2px solid var(--red);outline-offset:2px}
+body.tool-paper .pa-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 6px}
+body.tool-paper .pa-row .label{margin:0}
+body.tool-paper .pa-step{display:flex;align-items:center;flex:none;border:1px solid var(--line-2);border-radius:9px;background:#fff}
+body.tool-paper .pa-step button{width:44px;height:42px;border:0;background:none;font:500 22px/1 var(--font);color:var(--ink);cursor:pointer;border-radius:8px}
+body.tool-paper .pa-step button:hover{background:var(--cream)}
+body.tool-paper .pa-step button:disabled{opacity:.35;cursor:default;background:none}
+body.tool-paper .pa-step output{min-width:2.2ch;text-align:center;font-weight:650;font-size:17px;font-variant-numeric:tabular-nums}
+body.tool-paper .pa-checks{margin:4px 0 12px}
+body.tool-paper .check{padding:2px 0}
+body.tool-paper .tip-row .check{margin-bottom:6px}
+body.tool-paper .pa-reset{margin:4px 0 6px}
+
+/* action bar */
+body.tool-paper .pa-bar .btn svg{width:20px;height:20px;flex:none}
+body.tool-paper .pa-bar.compact .btn-ghost{padding:0;width:44px;flex:none}
+body.tool-paper .pa-bar.compact .btn-ghost span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+@media(min-width:900px){
+  body.tool-paper .pa-app{grid-template-columns:minmax(330px,390px) minmax(0,1fr);grid-template-areas:"ctrl bar" "ctrl prev";grid-template-rows:auto 1fr;gap:16px 32px;align-items:start}
+  /* settings scroll with the page; the sheet stays in view, scaled to fit the window */
+  body.tool-paper .pa-prev{position:sticky;top:calc(28px + var(--barh,66px));padding-top:4px}
+  body.tool-paper .pa-sheet .sheet,body.tool-paper .pa-ph{width:min(100%,600px,calc((100vh - 128px - var(--barh,66px)) * var(--ar,.707)))}
+  body.tool-paper .pa-bar{position:sticky;top:12px;z-index:4;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px 10px 18px;box-shadow:0 10px 22px -20px rgba(0,0,0,.5)}
+}
+@media(max-width:899px){body.tool-paper .stage{padding-bottom:0}}
+@media(max-width:560px){
+  body.tool-paper .pa-bar .count{display:none}
+  body.tool-paper .pa-bar .btn-ghost{padding:0;width:44px;flex:none}
+  body.tool-paper .pa-bar .btn-ghost span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  body.tool-paper .pa-bar .btn-primary{flex:1}
+  body.tool-paper .pa-ctrl{padding:16px 14px 10px}
+  body.tool-paper .pa-rules{gap:6px}
+}
+@media(forced-colors:active){
+  body.tool-paper .pa-rc input:checked+span{outline:3px solid Highlight;outline-offset:-3px}
+}
+@media screen{body.tool-paper .pa-print{display:none}}
+@media print{
+  body.tool-paper main,body.tool-paper .stage,body.tool-paper .stage .wrap{margin:0!important;padding:0!important;max-width:none!important}
+  body.tool-paper .pa-app{display:block}
+  body.tool-paper .pa-prev,body.tool-paper .pa-ctrl,body.tool-paper .pa-bar{display:none!important}
+  body.tool-paper .pa-print{display:block;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.tool-paper .pa-print .pg{overflow:hidden;break-after:page}
+  body.tool-paper .pa-print .pg:last-child{break-after:auto}
+  body.tool-paper .pa-print svg{display:block}
+}
+</style>
+<style id="pa-pagecss"></style>
+
+<section class="hero"><div class="wrap">
+  <h1 data-i="h1">Printable lined, handwriting and graph paper</h1>
+  <p class="lede" data-i="lede">Handwriting lines, story paper, graph and dot grid.</p>
+  <!--HELP-LINKS-->
+</div></section>
+
+<div class="stage"><div class="wrap pa-app">
+
+  <section class="pa-prev" id="prev" data-i-attr="aria-label:prevLabel">
+    <div class="pa-sheet" id="sheet"><div class="pa-ph" aria-hidden="true"></div></div>
+    <p class="pa-scale" id="scale" aria-live="polite"></p>
+    <noscript><p class="hint" data-i="noscript">JavaScript is needed.</p></noscript>
+  </section>
+
+  <form class="panel pa-ctrl no-print" id="form" autocomplete="off">
+    <fieldset class="field"><legend data-i="rule">Ruling</legend>
+      <div class="pa-rules" id="cards">
+        <label class="pa-rc" data-c="primary"><input type="radio" name="card" value="primary"><span><i data-ic="primary"></i><b data-i="r_primary">Handwriting</b></span></label>
+        <label class="pa-rc" data-c="story"><input type="radio" name="card" value="story"><span><i data-ic="story"></i><b data-i="r_story">Story paper</b></span></label>
+        <label class="pa-rc" data-c="ruled"><input type="radio" name="card" value="ruled"><span><i data-ic="ruled"></i><b data-i="r_ruled">Lined</b></span></label>
+        <label class="pa-rc" data-c="grid"><input type="radio" name="card" value="grid"><span><i data-ic="grid"></i><b data-i="r_grid">Graph</b></span></label>
+        <label class="pa-rc" data-c="dots"><input type="radio" name="card" value="dots"><span><i data-ic="dots"></i><b data-i="r_dots">Dot grid</b></span></label>
+        <label class="pa-rc" data-c="music"><input type="radio" name="card" value="music"><span><i data-ic="music"></i><b data-i="r_music">Music staff</b></span></label>
+        <label class="pa-rc" data-c="seyes"><input type="radio" name="card" value="seyes"><span><i data-ic="seyes"></i><b data-i="r_seyes">Seyès</b></span></label>
+        <label class="pa-rc" data-c="kosaya"><input type="radio" name="card" value="kosaya"><span><i data-ic="kosaya"></i><b data-i="r_kosaya">Slanted lines</b></span></label>
+        <label class="pa-rc" data-c="uzkaya"><input type="radio" name="card" value="uzkaya"><span><i data-ic="uzkaya"></i><b data-i="r_uzkaya">Double lines</b></span></label>
+      </div>
+      <p class="hint" id="ruleHint"></p>
+    </fieldset>
+
+    <fieldset class="field"><legend data-i="size">Size</legend>
+      <div class="seg" id="sizes"></div>
+      <p class="hint" id="sizeHint"></p>
+    </fieldset>
+
+    <fieldset class="field" id="boxF"><legend data-i="box">Picture box</legend>
+      <div class="seg">
+        <label><input type="radio" name="box" value="none"><span data-i="b_none">None</span></label>
+        <label><input type="radio" name="box" value="third"><span data-i="b_third">Top third</span></label>
+        <label><input type="radio" name="box" value="half"><span data-i="b_half">Top half</span></label>
+      </div>
+    </fieldset>
+
+    <fieldset class="field" id="mgF"><legend data-i="mgn">Margin line</legend>
+      <div class="seg">
+        <label><input type="radio" name="mg" value="none"><span data-i="mg_none">None</span></label>
+        <label><input type="radio" name="mg" value="left"><span data-i="mg_left">Left</span></label>
+        <label><input type="radio" name="mg" value="right"><span data-i="mg_right">Right</span></label>
+      </div>
+    </fieldset>
+
+    <div class="pa-checks" id="extras">
+      <label class="check" id="bandF"><input type="checkbox" id="band"><span data-i="band">Shade the band where small letters go</span></label>
+      <div id="auxF">
+        <div class="tip-row"><label class="check"><input type="checkbox" id="aux"><span data-i="aux">Helper line between rows</span></label><button type="button" class="tip" aria-expanded="false" aria-controls="tipAux" data-i-attr="aria-label:tipAuxQ">?</button></div>
+        <p class="tip-body" id="tipAux" data-i="tipAux" hidden>Helper line</p>
+      </div>
+    </div>
+
+    <div class="pa-group"><fieldset class="field"><legend data-i="hdr">Name and date</legend>
+      <div class="seg">
+        <label><input type="radio" name="header" value="none"><span data-i="h_none">None</span></label>
+        <label><input type="radio" name="header" value="name"><span data-i="h_name">Name</span></label>
+        <label><input type="radio" name="header" value="both"><span data-i="h_both">Name and date</span></label>
+      </div>
+    </fieldset></div>
+
+    <fieldset class="field"><legend class="has-tip" data-i="color">Line colour</legend><button type="button" class="tip" aria-expanded="false" aria-controls="tipColor" data-i-attr="aria-label:tipColorQ">?</button>
+      <p class="tip-body" id="tipColor" data-i="tipColor" hidden>Photocopies</p>
+      <div class="seg">
+        <label><input type="radio" name="color" value="school"><span data-i="c_school">Classic</span></label>
+        <label><input type="radio" name="color" value="blue"><span data-i="c_blue">Blue</span></label>
+        <label><input type="radio" name="color" value="grey"><span data-i="c_grey">Grey</span></label>
+        <label><input type="radio" name="color" value="light"><span data-i="c_light">Light grey</span></label>
+      </div>
+      <p class="hint" id="colorHint"></p>
+    </fieldset>
+
+    <fieldset class="field"><legend data-i="weight">Line weight</legend>
+      <div class="seg">
+        <label><input type="radio" name="weight" value="thin"><span data-i="w_thin">Thin</span></label>
+        <label><input type="radio" name="weight" value="normal"><span data-i="w_normal">Normal</span></label>
+        <label><input type="radio" name="weight" value="bold"><span data-i="w_bold">Bold</span></label>
+      </div>
+    </fieldset>
+
+    <div class="pa-group">
+      <fieldset class="field"><legend data-i="paper">Paper</legend>
+        <div class="seg">
+          <label><input type="radio" name="paper" value="letter"><span data-i="p_letter">Letter</span></label>
+          <label><input type="radio" name="paper" value="a4"><span data-i="p_a4">A4</span></label>
+        </div>
+      </fieldset>
+      <fieldset class="field"><legend data-i="orient">Orientation</legend>
+        <div class="seg">
+          <label><input type="radio" name="orient" value="port"><span data-i="o_port">Portrait</span></label>
+          <label><input type="radio" name="orient" value="land"><span data-i="o_land">Landscape</span></label>
+        </div>
+      </fieldset>
+    </div>
+
+    <fieldset class="field"><legend data-i="marg">Page margins</legend>
+      <div class="seg">
+        <label><input type="radio" name="marg" value="s"><span data-i="m_s">8 mm</span></label>
+        <label><input type="radio" name="marg" value="m"><span data-i="m_m">12 mm</span></label>
+        <label><input type="radio" name="marg" value="l"><span data-i="m_l">20 mm</span></label>
+      </div>
+      <p class="hint" data-i="margHint">Blank space on each side.</p>
+    </fieldset>
+
+    <div class="pa-row">
+      <span class="label" id="pagesLbl" data-i="pages">Number of pages</span>
+      <div class="pa-step" role="group" aria-labelledby="pagesLbl">
+        <button type="button" id="minus" data-i-attr="aria-label:less">−</button>
+        <output id="pagesOut" aria-live="polite">1</output>
+        <button type="button" id="plus" data-i-attr="aria-label:more">+</button>
+      </div>
+    </div>
+    <p class="hint" data-i="pagesHint">All pages are the same.</p>
+
+    <div class="pa-checks">
+      <div class="tip-row"><label class="check"><input type="checkbox" id="ruler"><span data-i="ruler">Check bar in the footer</span></label><button type="button" class="tip" aria-expanded="false" aria-controls="tipRuler" data-i-attr="aria-label:tipRulerQ">?</button></div>
+      <p class="tip-body" id="tipRuler" data-i="tipRuler" hidden>Check bar</p>
+    </div>
+
+    <p class="pa-reset"><button type="button" class="link-btn" id="reset" data-i="reset">Reset settings</button></p>
+  </form>
+
+  <div class="bar sticky pa-bar no-print" id="bar">
+    <span class="count" id="count"></span>
+    <button type="button" class="btn btn-ghost" id="copy" data-i-attr="title:copy"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i="copy">Copy link</span></button>
+    <button type="button" class="btn btn-ghost" id="print" data-i-attr="title:print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V4h10v5M7 17H5a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-2M7 14h10v6H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg><span data-i="print">Print</span></button>
+    <button type="button" class="btn btn-primary" id="pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 20h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><span id="pdfText" data-i="pdf">Download PDF</span></button>
+    <p class="status" id="status" role="status" aria-live="polite"></p>
+  </div>
+
+  <div class="pa-print" id="printBox" aria-hidden="true"></div>
+
+</div></div>
+
+<section class="help"><div class="wrap">
+  <div class="cols">
+    <div data-i-html="helpA"></div>
+    <div data-i-html="helpB"></div>
+  </div>
+</div></section>
+
+<script type="application/json" id="i18n">{
+"en":{
+ "h1":"Printable lined, handwriting and graph paper",
+ "lede":"Handwriting lines, story paper, graph and dot grid, music staves, plus French Seyès and Russian and Ukrainian school rulings. Exact to the millimetre on Letter or A4.",
+ "noscript":"This paper maker needs JavaScript. Turn it on in your browser settings.",
+ "prevLabel":"Sheet preview",
+ "rule":"Ruling",
+ "r_primary":"Handwriting",
+ "r_story":"Story paper",
+ "r_ruled":"Lined",
+ "r_grid":"Graph",
+ "r_dots":"Dot grid",
+ "r_music":"Music staff",
+ "r_seyes":"Seyès",
+ "r_kosaya":"Slanted lines",
+ "r_uzkaya":"Double lines",
+ "f_primary":"Handwriting paper",
+ "f_story":"Story paper",
+ "f_ruled":"Lined paper",
+ "f_grid":"Graph paper",
+ "f_dots":"Dot grid paper",
+ "f_music":"Staff paper",
+ "f_seyes":"Seyès paper",
+ "f_kosaya":"Slanted ruling",
+ "f_uzkaya":"Double-line ruling",
+ "rh_primary":"Top line, dashed midline and red baseline, with room for tails below. For kindergarten to grade 3.",
+ "rh_story":"A picture box on top and handwriting lines below, for draw-and-write journals.",
+ "rh_ruled":"Plain lines: US wide or college ruled, or metric spacing, with an optional red margin.",
+ "rh_grid":"Squares for maths, charts and pixel art.",
+ "rh_dots":"Dots instead of lines, for drawing, geometry and bullet journals.",
+ "rh_music":"Five-line staves for writing music.",
+ "rh_seyes":"The French school ruling (grands carreaux): three fine lines between the darker ones, squares and a red margin.",
+ "rh_kosaya":"The Russian and Ukrainian first-grade ruling: a working line, a helper line and slanted lines at 65°.",
+ "rh_uzkaya":"The Russian and Ukrainian ruling for the next grades: pairs of lines without slants.",
+ "size":"Size",
+ "z_k1":"Frequent slants",
+ "z_k2":"Sparse slants",
+ "z_kl":"Large",
+ "z_w":"Wide",
+ "z_c":"College",
+ "z_mL":"Large",
+ "z_mM":"Medium",
+ "z_mS":"Small",
+ "g_p25":"Often used in pre-K and kindergarten.",
+ "g_p19":"Often used in kindergarten and grade 1.",
+ "g_p16":"Often used in grades 1 and 2.",
+ "g_p13":"Often used in grades 2 and 3.",
+ "g_p10":"Often used from grade 3.",
+ "g_s2":"The everyday French exercise book: 8 mm squares.",
+ "g_s25":"10 mm squares, often used in CP (grade 1).",
+ "g_s3":"12 mm squares, often used at the end of maternelle and the start of CP.",
+ "g_s4":"16 mm squares, for first letters in maternelle.",
+ "g_k1":"Like the “frequent slants with a helper line” notebooks often bought for grade 1.",
+ "g_k2":"The measurements of the standard slanted-line notebook (GOST 12063-89).",
+ "g_kl":"Bigger than school size, for preschoolers.",
+ "g_u4":"The measurements of the standard double-line notebook (GOST 12063-89).",
+ "g_u6":"A bigger version for children who still write large.",
+ "g_w":"US wide-ruled, the usual school paper in elementary grades.",
+ "g_c":"US college-ruled, for older students and adults.",
+ "g_m10":"Big lines for beginners.",
+ "g_m8":"Standard metric lines, like the Russian and Ukrainian “wide line” notebook.",
+ "g_m7":"Narrow metric lines.",
+ "g_g5":"The usual squared notebook in Russia, Ukraine and France (petits carreaux).",
+ "g_g7":"Large squares, often used for numbers in the early grades.",
+ "g_g10":"Big squares for young children: counting, charts, pixel art.",
+ "g_gq":"Standard US graph paper: 4 squares to the inch.",
+ "g_gh":"Big squares: 2 to the inch.",
+ "g_d5":"The usual bullet-journal dot grid.",
+ "g_dq":"4 dots to the inch.",
+ "g_d10":"Big dots for young children’s shapes and patterns.",
+ "g_mL":"Big staves for beginners.",
+ "g_mM":"A comfortable size for most music.",
+ "g_mS":"The size of printed sheet music, with more staves per page.",
+ "sc_primary":"Top line to baseline: {h}.",
+ "sc_seyes":"1 big square = {s}, fine lines {u} apart.",
+ "sc_kosaya":"Working line {b}, gap {g}, slants at 65° every {s}.",
+ "sc_uzkaya":"Working line {b}, gap {g}.",
+ "sc_ruled":"Lines {p} apart.",
+ "sc_grid":"1 square = {s}.",
+ "sc_dots":"Dots {s} apart.",
+ "sc_music":"Staff {h} tall, lines {s} apart.",
+ "prevNote":"The preview is smaller than the real sheet. Printed at 100%, every measurement is exact.",
+ "same":"all the same",
+ "box":"Picture box",
+ "b_none":"None",
+ "b_third":"Top third",
+ "b_half":"Top half",
+ "band":"Shade the band where small letters go",
+ "aux":"Helper line between rows",
+ "tipAuxQ":"What is the helper line?",
+ "tipAux":"A thin dashed line halfway between two working lines. It shows how far capitals and tall letters reach up and how far tails go down.",
+ "mgn":"Margin line",
+ "mg_none":"None",
+ "mg_left":"Left",
+ "mg_right":"Right",
+ "hdr":"Name and date",
+ "h_none":"None",
+ "h_name":"Name",
+ "h_both":"Name and date",
+ "color":"Line colour",
+ "c_school":"Classic",
+ "c_blue":"Blue",
+ "c_grey":"Grey",
+ "c_light":"Light grey",
+ "ch_school":"Blue lines with a red baseline and margin; violet for Seyès, as in French notebooks.",
+ "ch_blue":"Blue only, no red.",
+ "ch_grey":"Grey: clear on black-and-white printers.",
+ "ch_light":"Light grey: the lines stay in the background. Good for a master you will photocopy.",
+ "tipColorQ":"Which colour for photocopies?",
+ "tipColor":"Copiers often lose pale blue and yellow and make grey a little darker. For a master you will copy, choose Grey or Light grey and make one test copy first.",
+ "weight":"Line weight",
+ "w_thin":"Thin",
+ "w_normal":"Normal",
+ "w_bold":"Bold",
+ "paper":"Paper",
+ "p_letter":"Letter",
+ "p_a4":"A4",
+ "orient":"Orientation",
+ "o_port":"Portrait",
+ "o_land":"Landscape",
+ "marg":"Page margins",
+ "m_s":"8 mm",
+ "m_m":"12 mm",
+ "m_l":"20 mm",
+ "margHint":"Blank space on each side. Most printers cannot print the last 3–5 mm of the sheet.",
+ "pages":"Number of pages",
+ "pagesHint":"All pages are the same. Up to 10.",
+ "less":"Fewer pages",
+ "more":"More pages",
+ "ruler":"Check bar in the footer",
+ "tipRulerQ":"What is the check bar?",
+ "tipRuler":"A short line in the footer: exactly 2 in on Letter paper and 5 cm on A4. Measure it with a ruler. If it matches, every line on the sheet is the right size.",
+ "reset":"Reset settings",
+ "print":"Print",
+ "pdf":"Download PDF",
+ "copy":"Copy link",
+ "copied":"Link copied. It opens this same sheet.",
+ "copyFail":"Could not copy. Copy the address from the browser bar.",
+ "sh_one":"{n} page",
+ "sh_few":"{n} pages",
+ "sh_many":"{n} pages",
+ "sh_other":"{n} pages",
+ "prep":"Preparing…",
+ "e_lib":"The PDF module did not load. Check your connection and try again.",
+ "e_gen":"Could not save the PDF. Please try again.",
+ "saved":"Saved “{f}”. Print it at Actual size (100%), not Fit to page, on {p} paper.",
+ "printTip":"In the print window, choose Actual size (100%), not Fit to page, and {p} paper, so the sizes stay true.",
+ "hName":"Name",
+ "hDate":"Date",
+ "mm":"mm",
+ "cm":"cm",
+ "inch":"{v} in",
+ "in1":"1 in",
+ "bar5":"5 cm",
+ "bar2":"2 in",
+ "sheetAria":"Preview: {r}. {s}",
+ "helpA":"<h2 id=\"help-how\">How to make lined or graph paper</h2><ol><li>Choose a ruling: handwriting lines, story paper, lined, graph, dot grid or music staff, or a French or Russian/Ukrainian school ruling.</li><li>Choose the size. The line under the preview gives the exact spacing, for example “1 square = 5 mm”.</li><li>Set the colour, line weight, margins and the name and date line, and choose how many pages you need (up to 10, all the same).</li><li>Click “Download PDF” and print it at Actual size (100%). “Copy link” keeps every setting, so a colleague opens exactly the same sheet.</li></ol><h3>Which ruling for which child</h3><ul><li><b>Handwriting paper</b>: top line, dashed midline and red baseline. The space from the top line to the baseline is often 1 in in kindergarten, ¾ or ⅝ in in grade 1, ½ in in grade 2 and ⅜ in in grade 3. Schools differ, so match what the class uses, and go bigger if the letters look cramped.</li><li><b>Story paper</b>: a picture box above handwriting lines, for draw-and-write journals and first sentences.</li><li><b>Lined paper</b>: wide-ruled (11/32 in) for elementary grades, college-ruled (9/32 in) for older students.</li><li><b>Graph paper</b>: ¼ in or 5 mm squares for maths; 1 cm or ½ in for young children, ten frames and pixel art.</li><li><b>Seyès</b>: the French school ruling, for French immersion and families who follow the French curriculum. 2 mm is the everyday exercise book; 3 and 4 mm suit early writers.</li><li><b>Slanted and double lines</b>: the rulings of Russian and Ukrainian school notebooks, for Saturday schools and home-language practice.</li></ul>",
+ "helpB":"<h3 id=\"help-print\">Printing tips</h3><p>The PDF is drawn with real lines, not a picture, so it stays sharp and the spacing is exact. In the print window choose Actual size or 100%, not Fit to page: fitting shrinks every line by a few percent. Choose Letter in Canada and the US and A4 elsewhere, and print on the paper size of the PDF. To check a printout, measure the bar in the footer: 2 in on Letter, 5 cm on A4.</p><h3>Photocopying</h3><p>Copiers often lose pale blue and yellow and make grey a little darker. For a master you will copy, choose Grey or Light grey and make one test copy. If thin lines break up on your printer, choose Bold.</p><h3>Ideas for class and home</h3><ul><li>Put a sheet in a clear sleeve and write with a dry-erase marker.</li><li>Shade the band where small letters go when a child needs to see where letters sit.</li><li>Use dot grid for shapes, maps and symmetry drawings.</li></ul><h2 id=\"help-faq\">Questions</h2><details><summary>Is it free?</summary><p>Yes. No sign-up, no ads. The PDF is made in your browser and nothing is uploaded.</p></details><details><summary>Why are my squares a little smaller than they should be?</summary><p>The printer scaled the page to fit. Print again at Actual size (100%) and check that the paper size in the print window matches the PDF.</p></details><details><summary>Can the lines go to the edge of the paper?</summary><p>Most home printers cannot print the last 3–5 mm of a sheet, so the lines stop at the page margin. The 8 mm margin gives the most room.</p></details><details><summary>Are the Russian and Ukrainian rulings like real school notebooks?</summary><p>The sparse-slant and double-line versions use the measurements of the school notebook standard GOST 12063-89: a 4 mm working line, an 8 mm gap and slants at 65° every 27 mm. The frequent-slant version adds a helper line and slants every 2.7 mm. Shops sell many variants, so if the teacher asks for a particular notebook, hold a page next to the printout.</p></details>"
+},
+"fr":{
+ "h1":"Papier Seyès et papier ligné à imprimer",
+ "lede":"Seyès 2 à 4 mm, interligné pointillé, petits carreaux, papier à points ou à musique, et les réglures des cahiers russes et ukrainiens. Exact au millimètre, en A4 ou en format lettre.",
+ "noscript":"Cet outil a besoin de JavaScript. Activez-le dans les réglages du navigateur.",
+ "prevLabel":"Aperçu de la feuille",
+ "rule":"Réglure",
+ "r_primary":"Trois lignes",
+ "r_story":"Dessin et lignes",
+ "r_ruled":"Ligné",
+ "r_grid":"Quadrillé",
+ "r_dots":"Points",
+ "r_music":"Portées",
+ "r_seyes":"Seyès",
+ "r_kosaya":"Lignes obliques",
+ "r_uzkaya":"Double ligne",
+ "f_primary":"Papier trois lignes",
+ "f_story":"Papier dessin et lignes",
+ "f_ruled":"Papier ligné",
+ "f_grid":"Papier quadrillé",
+ "f_dots":"Papier à points",
+ "f_music":"Papier à musique",
+ "f_seyes":"Papier Seyès",
+ "f_kosaya":"Lignes obliques",
+ "f_uzkaya":"Double ligne",
+ "rh_primary":"Ligne du haut, ligne médiane pointillée et ligne de base rouge, avec de la place pour les jambages : le papier interligné du Québec et des classes d’immersion.",
+ "rh_story":"Un cadre pour dessiner en haut et des lignes d’écriture en dessous.",
+ "rh_ruled":"De simples lignes, avec ou sans marge rouge : écart métrique ou formats américains.",
+ "rh_grid":"Des carreaux pour les maths, les tableaux et le pixel art.",
+ "rh_dots":"Des points au lieu des lignes : dessin, géométrie, bullet journal.",
+ "rh_music":"Des portées de cinq lignes pour écrire la musique.",
+ "rh_seyes":"Les grands carreaux des cahiers français : trois lignes fines entre deux lignes plus foncées, des carreaux et une marge rouge.",
+ "rh_kosaya":"La réglure des cahiers russes et ukrainiens de 1re année : ligne de travail, ligne d’aide et obliques à 65°.",
+ "rh_uzkaya":"La réglure russe et ukrainienne des années suivantes : des paires de lignes, sans obliques.",
+ "size":"Taille",
+ "z_k1":"Obliques serrées",
+ "z_k2":"Obliques espacées",
+ "z_kl":"Grande",
+ "z_w":"Large É.-U.",
+ "z_c":"College É.-U.",
+ "z_mL":"Grande",
+ "z_mM":"Moyenne",
+ "z_mS":"Petite",
+ "g_p25":"Souvent utilisé au préscolaire et en maternelle.",
+ "g_p19":"Souvent utilisé en maternelle et en 1re année.",
+ "g_p16":"Souvent utilisé en 1re et en 2e année.",
+ "g_p13":"Souvent utilisé en 2e et en 3e année.",
+ "g_p10":"Souvent utilisé à partir de la 3e année.",
+ "g_s2":"Le cahier français ordinaire : carreaux de 8 mm.",
+ "g_s25":"Carreaux de 10 mm, souvent utilisés au CP.",
+ "g_s3":"Carreaux de 12 mm, souvent utilisés en grande section et au début du CP.",
+ "g_s4":"Carreaux de 16 mm, pour les premières lettres en maternelle.",
+ "g_k1":"Comme les cahiers « obliques serrées avec ligne d’aide » souvent achetés pour la 1re année en Russie et en Ukraine.",
+ "g_k2":"Les mesures du cahier à lignes obliques standard (norme GOST 12063-89).",
+ "g_kl":"Plus grand que le format scolaire, pour les enfants d’âge préscolaire.",
+ "g_u4":"Les mesures du cahier à double ligne standard (norme GOST 12063-89).",
+ "g_u6":"Une version plus grande pour les enfants qui écrivent encore gros.",
+ "g_w":"Le papier « wide ruled » des écoles primaires américaines.",
+ "g_c":"Le papier « college ruled » américain, pour les plus grands.",
+ "g_m10":"De grandes lignes pour débuter.",
+ "g_m8":"Lignes de 8 mm, l’écart métrique le plus courant.",
+ "g_m7":"Lignes serrées de 7 mm.",
+ "g_g5":"Les petits carreaux des cahiers de collège en France, et le cahier à carreaux russe ou ukrainien.",
+ "g_g7":"Grands carreaux, souvent utilisés pour écrire les chiffres dans les premières années.",
+ "g_g10":"Gros carreaux pour les petits : compter, tableaux, pixel art.",
+ "g_gq":"Papier quadrillé américain : 4 carreaux au pouce.",
+ "g_gh":"Gros carreaux : 2 au pouce.",
+ "g_d5":"La grille à points habituelle des bullet journals.",
+ "g_dq":"4 points au pouce.",
+ "g_d10":"Gros points pour les formes et les motifs des plus jeunes.",
+ "g_mL":"Grandes portées pour débuter.",
+ "g_mM":"Une taille confortable pour la plupart des usages.",
+ "g_mS":"La taille des partitions imprimées, avec plus de portées par page.",
+ "sc_primary":"De la ligne du haut à la ligne de base : {h}.",
+ "sc_seyes":"1 grand carreau = {s}, lignes fines tous les {u}.",
+ "sc_kosaya":"Ligne de travail {b}, écart {g}, obliques à 65° tous les {s}.",
+ "sc_uzkaya":"Ligne de travail {b}, écart {g}.",
+ "sc_ruled":"Lignes espacées de {p}.",
+ "sc_grid":"1 carreau = {s}.",
+ "sc_dots":"Points espacés de {s}.",
+ "sc_music":"Portée de {h} de haut, lignes espacées de {s}.",
+ "prevNote":"L’aperçu est plus petit que la feuille. Imprimée à 100 %, chaque mesure est exacte.",
+ "same":"toutes identiques",
+ "box":"Cadre pour dessiner",
+ "b_none":"Aucun",
+ "b_third":"Tiers du haut",
+ "b_half":"Moitié du haut",
+ "band":"Colorer la bande des petites lettres",
+ "aux":"Ligne d’aide entre les lignes",
+ "tipAuxQ":"Qu’est-ce que la ligne d’aide ?",
+ "tipAux":"Une ligne fine en pointillé, à mi-chemin entre deux lignes de travail. Elle montre jusqu’où montent les majuscules et les lettres hautes, et jusqu’où descendent les jambages.",
+ "mgn":"Marge",
+ "mg_none":"Aucune",
+ "mg_left":"À gauche",
+ "mg_right":"À droite",
+ "hdr":"Prénom et date",
+ "h_none":"Aucun",
+ "h_name":"Prénom",
+ "h_both":"Prénom et date",
+ "color":"Couleur des lignes",
+ "c_school":"Classique",
+ "c_blue":"Bleu",
+ "c_grey":"Gris",
+ "c_light":"Gris clair",
+ "ch_school":"Lignes bleues, ligne de base et marge rouges ; violet pour le Seyès, comme dans les cahiers.",
+ "ch_blue":"Seulement du bleu, sans rouge.",
+ "ch_grey":"Gris : bien lisible sur une imprimante noir et blanc.",
+ "ch_light":"Gris clair : les lignes restent discrètes. Pratique pour un original à photocopier.",
+ "tipColorQ":"Quelle couleur pour photocopier ?",
+ "tipColor":"Les photocopieurs perdent souvent le bleu pâle et le jaune, et foncent un peu le gris. Pour un original à photocopier, choisissez Gris ou Gris clair et faites d’abord une copie d’essai.",
+ "weight":"Épaisseur des lignes",
+ "w_thin":"Fines",
+ "w_normal":"Normales",
+ "w_bold":"Épaisses",
+ "paper":"Papier",
+ "p_letter":"Lettre US",
+ "p_a4":"A4",
+ "orient":"Orientation",
+ "o_port":"Portrait",
+ "o_land":"Paysage",
+ "marg":"Marges de la page",
+ "m_s":"8 mm",
+ "m_m":"12 mm",
+ "m_l":"20 mm",
+ "margHint":"Espace blanc de chaque côté. La plupart des imprimantes n’impriment pas les 3 à 5 derniers millimètres de la feuille.",
+ "pages":"Nombre de pages",
+ "pagesHint":"Toutes les pages sont identiques. Jusqu’à 10.",
+ "less":"Moins de pages",
+ "more":"Plus de pages",
+ "ruler":"Barre de contrôle en bas de page",
+ "tipRulerQ":"À quoi sert la barre de contrôle ?",
+ "tipRuler":"Un petit trait de 5 cm exactement, en bas de la feuille. Mesurez-le avec une règle : s’il fait 5 cm, toutes les lignes de la feuille ont la bonne taille.",
+ "reset":"Réinitialiser les réglages",
+ "print":"Imprimer",
+ "pdf":"Télécharger le PDF",
+ "copy":"Copier le lien",
+ "copied":"Lien copié. Il rouvre cette même feuille.",
+ "copyFail":"Impossible de copier. Copiez l’adresse dans la barre du navigateur.",
+ "sh_one":"{n} page",
+ "sh_few":"{n} pages",
+ "sh_many":"{n} pages",
+ "sh_other":"{n} pages",
+ "prep":"Préparation…",
+ "e_lib":"Le module PDF n’a pas été chargé. Vérifiez la connexion et réessayez.",
+ "e_gen":"Impossible d’enregistrer le PDF. Réessayez.",
+ "saved":"« {f} » est enregistré. Imprimez-le en Taille réelle (100 %), et non Ajuster à la page, sur du papier {p}.",
+ "printTip":"Dans la fenêtre d’impression, choisissez Taille réelle (100 %), et non Ajuster à la page, et le papier {p}, pour garder les bonnes tailles.",
+ "hName":"Prénom",
+ "hDate":"Date",
+ "mm":"mm",
+ "cm":"cm",
+ "inch":"{v} po",
+ "in1":"1 po",
+ "bar5":"5 cm",
+ "bar2":"2 po",
+ "sheetAria":"Aperçu : {r}. {s}",
+ "helpA":"<h2 id=\"help-how\">Créer une feuille Seyès ou lignée</h2><ol><li>Choisissez la réglure : Seyès, trois lignes, dessin et lignes, ligné, quadrillé, points, portées, ou les cahiers russes et ukrainiens.</li><li>Choisissez la taille. La ligne sous l’aperçu donne l’écart exact, par exemple « 1 grand carreau = 12 mm ».</li><li>Réglez la couleur, l’épaisseur, les marges, la ligne « Prénom / Date » et le nombre de pages (jusqu’à 10, toutes identiques).</li><li>Cliquez sur « Télécharger le PDF » et imprimez en Taille réelle (100 %). « Copier le lien » garde tous les réglages : un collègue ouvre exactement la même feuille.</li></ol><h3>Quelle réglure choisir</h3><ul><li><b>Seyès</b> : les grands carreaux des cahiers français, avec une ligne plus foncée tous les quatre interlignes et une marge rouge. L’interligne de 2 mm (carreaux de 8 mm) est celui du cahier ordinaire. En maternelle et au CP, on utilise souvent 3 mm ou 2,5 mm, parfois 4 mm pour les premières lettres.</li><li><b>Trois lignes</b> : ligne du haut, ligne médiane pointillée et ligne de base rouge, proche du papier interligné des écoles du Québec et des classes d’immersion. Plus l’enfant est jeune, plus l’écart est grand.</li><li><b>Dessin et lignes</b> : un cadre pour dessiner, puis des lignes pour écrire une phrase.</li><li><b>Quadrillé</b> : petits carreaux de 5 mm pour les maths, 1 cm pour les plus jeunes, la numération et le pixel art.</li><li><b>Lignes obliques et double ligne</b> : les cahiers des écoles russes et ukrainiennes, pour les écoles du samedi et les familles qui gardent leur langue.</li></ul>",
+ "helpB":"<h3 id=\"help-print\">Imprimer exactement</h3><p>Le PDF est dessiné avec de vraies lignes, et non une image : il reste net et les écarts sont exacts. Dans la fenêtre d’impression, choisissez Taille réelle (100 %), et non Ajuster à la page, qui réduit toutes les lignes de quelques pour cent. Au Canada et aux États-Unis, prenez le format lettre ; ailleurs, A4. Le papier de l’imprimante doit être celui du PDF. Pour vérifier, mesurez la barre en bas de la feuille : elle fait exactement 5 cm.</p><h3>Photocopier</h3><p>Les photocopieurs perdent souvent le bleu pâle et le jaune, et foncent le gris. Pour un original à photocopier, choisissez Gris ou Gris clair, puis faites une copie d’essai. Si les lignes fines se coupent sur votre imprimante, choisissez Épaisses.</p><h3>Idées pour la classe et la maison</h3><ul><li>Glissez la feuille dans une pochette transparente et écrivez au feutre effaçable.</li><li>Colorez la bande des petites lettres si l’enfant a du mal à voir où les poser.</li><li>Le papier à points sert aux figures, aux plans et à la symétrie.</li></ul><h2 id=\"help-faq\">Questions fréquentes</h2><details><summary>Est-ce gratuit ?</summary><p>Oui, sans inscription ni publicité. Le PDF est créé dans votre navigateur et rien n’est envoyé.</p></details><details><summary>Pourquoi mes carreaux sont-ils un peu plus petits ?</summary><p>L’imprimante a réduit la page. Réimprimez en Taille réelle (100 %) et vérifiez que le format de papier choisi correspond au PDF.</p></details><details><summary>De quel côté mettre la marge ?</summary><p>Dans les cahiers français, la marge rouge est à gauche. Les cahiers russes et ukrainiens ont la marge du côté extérieur de la page, donc à droite sur une feuille seule. Vous pouvez la déplacer ou l’enlever.</p></details><details><summary>Les lignes peuvent-elles aller jusqu’au bord ?</summary><p>La plupart des imprimantes n’impriment pas les 3 à 5 derniers millimètres. Les lignes s’arrêtent donc à la marge choisie ; la marge de 8 mm laisse le plus de place.</p></details>"
+},
+"uk":{
+ "h1":"Зошит у косу лінію та клітинку для друку",
+ "lede":"Коса й вузька лінія, клітинка 5 мм, лінія, а також французька сітка Seyès і три лінії для англомовної школи. Точно до міліметра на A4 чи Letter.",
+ "noscript":"Для цього інструмента потрібен JavaScript. Увімкніть його в налаштуваннях браузера.",
+ "prevLabel":"Попередній перегляд аркуша",
+ "rule":"Лініювання",
+ "r_primary":"Три лінії",
+ "r_story":"Малюнок і рядки",
+ "r_ruled":"У лінію",
+ "r_grid":"Клітинка",
+ "r_dots":"Крапки",
+ "r_music":"Нотний стан",
+ "r_seyes":"Seyès",
+ "r_kosaya":"Коса лінія",
+ "r_uzkaya":"Вузька лінія",
+ "f_primary":"Три лінії",
+ "f_story":"Малюнок і рядки",
+ "f_ruled":"Аркуш у лінію",
+ "f_grid":"Аркуш у клітинку",
+ "f_dots":"Аркуш у крапку",
+ "f_music":"Нотний аркуш",
+ "f_seyes":"Сітка Seyès",
+ "f_kosaya":"Коса лінія",
+ "f_uzkaya":"Вузька лінія",
+ "rh_primary":"Верхня лінія, пунктирна середня й червона основна, з місцем для нижніх елементів. Так пишуть у школах Канади й США.",
+ "rh_story":"Рамка для малюнка вгорі й рядки для письма внизу.",
+ "rh_ruled":"Звичайні лінії з полями або без: метричні чи американські розміри.",
+ "rh_grid":"Клітинки для математики, таблиць і графічних диктантів.",
+ "rh_dots":"Крапки замість ліній: для малювання, геометрії, щоденника.",
+ "rh_music":"Нотні стани з п’яти ліній.",
+ "rh_seyes":"Сітка французьких шкільних зошитів: три тонкі лінії між темнішими, клітинки й червоні поля.",
+ "rh_kosaya":"Зошит для першого класу: робочий рядок, додаткова лінія й похилі під кутом 65°.",
+ "rh_uzkaya":"Зошит для наступних класів: пари ліній без похилих.",
+ "size":"Розмір",
+ "z_k1":"Часті похилі",
+ "z_k2":"Рідкі похилі",
+ "z_kl":"Великий",
+ "z_w":"США широкі",
+ "z_c":"США вузькі",
+ "z_mL":"Великий",
+ "z_mM":"Середній",
+ "z_mS":"Малий",
+ "g_p25":"Часто так у садочку й підготовчому класі.",
+ "g_p19":"Часто так у підготовчому та 1 класі.",
+ "g_p16":"Часто так у 1–2 класі.",
+ "g_p13":"Часто так у 2–3 класі.",
+ "g_p10":"Часто так із 3 класу.",
+ "g_s2":"Звичайний французький зошит: клітинки 8 мм.",
+ "g_s25":"Клітинки 10 мм, часто в CP (перший клас у Франції).",
+ "g_s3":"Клітинки 12 мм, часто в старшій групі садочка й на початку CP.",
+ "g_s4":"Клітинки 16 мм, для перших літер.",
+ "g_k1":"Схоже на зошити «у часту косу лінію з додатковою», які часто купують у 1 клас.",
+ "g_k2":"Розміри звичайного зошита в косу лінію за ГОСТ 12063-89.",
+ "g_kl":"Більше за шкільний: для дошкільнят.",
+ "g_u4":"Розміри звичайного зошита у вузьку лінію за ГОСТ 12063-89.",
+ "g_u6":"Більший варіант для дітей, які ще пишуть великими літерами.",
+ "g_w":"Американський «wide ruled»: звичайний папір у початковій школі.",
+ "g_c":"Американський «college ruled»: для старших учнів і дорослих.",
+ "g_m10":"Великі лінії для початківців.",
+ "g_m8":"Лінії через 8 мм, як у зошиті в широку лінію.",
+ "g_m7":"Вужчі лінії через 7 мм.",
+ "g_g5":"Звичайний шкільний зошит у клітинку.",
+ "g_g7":"Велика клітинка: часто для цифр у молодших класах.",
+ "g_g10":"Великі клітинки для малят: лічба, таблиці, графічні диктанти.",
+ "g_gq":"Американський папір: 4 клітинки на дюйм.",
+ "g_gh":"Великі клітинки: 2 на дюйм.",
+ "g_d5":"Звичайна сітка крапок для щоденника (bullet journal).",
+ "g_dq":"4 крапки на дюйм.",
+ "g_d10":"Великі крапки для фігур і візерунків.",
+ "g_mL":"Великі нотні стани для початківців.",
+ "g_mM":"Зручний розмір для більшості нот.",
+ "g_mS":"Як у друкованих нотах: більше станів на сторінці.",
+ "sc_primary":"Від верхньої лінії до основної: {h}.",
+ "sc_seyes":"1 велика клітинка = {s}, тонкі лінії через {u}.",
+ "sc_kosaya":"Робочий рядок {b}, проміжок {g}, похилі під 65° через {s}.",
+ "sc_uzkaya":"Робочий рядок {b}, проміжок {g}.",
+ "sc_ruled":"Лінії через {p}.",
+ "sc_grid":"1 клітинка = {s}.",
+ "sc_dots":"Крапки через {s}.",
+ "sc_music":"Нотний стан заввишки {h}, лінії через {s}.",
+ "prevNote":"Попередній перегляд менший за справжній аркуш. Якщо друкувати в масштабі 100 %, усі розміри точні.",
+ "same":"усі однакові",
+ "box":"Рамка для малюнка",
+ "b_none":"Без рамки",
+ "b_third":"Третина зверху",
+ "b_half":"Половина зверху",
+ "band":"Зафарбувати смужку для малих літер",
+ "aux":"Додаткова лінія між рядками",
+ "tipAuxQ":"Що таке додаткова лінія?",
+ "tipAux":"Тонка пунктирна лінія посередині між робочими рядками. Вона показує, докуди піднімаються великі літери й верхні елементи (б, в) і докуди опускаються нижні (у, д, з).",
+ "mgn":"Поля",
+ "mg_none":"Без полів",
+ "mg_left":"Ліворуч",
+ "mg_right":"Праворуч",
+ "hdr":"Ім’я та дата",
+ "h_none":"Немає",
+ "h_name":"Ім’я",
+ "h_both":"Ім’я та дата",
+ "color":"Колір ліній",
+ "c_school":"Шкільний",
+ "c_blue":"Синій",
+ "c_grey":"Сірий",
+ "c_light":"Світло-сірий",
+ "ch_school":"Сині лінії, червоні основна лінія й поля; фіолетовий для Seyès.",
+ "ch_blue":"Лише синій, без червоного.",
+ "ch_grey":"Сірий: чітко на чорно-білому принтері.",
+ "ch_light":"Світло-сірий: лінії не заважають. Зручно для оригіналу під ксерокопію.",
+ "tipColorQ":"Який колір для ксерокопій?",
+ "tipColor":"Ксерокс часто губить блідо-блакитний і жовтий, а сірий робить трохи темнішим. Для оригіналу під копіювання оберіть сірий або світло-сірий і спершу зробіть одну пробну копію.",
+ "weight":"Товщина ліній",
+ "w_thin":"Тонкі",
+ "w_normal":"Звичайні",
+ "w_bold":"Товсті",
+ "paper":"Папір",
+ "p_letter":"Letter",
+ "p_a4":"A4",
+ "orient":"Орієнтація",
+ "o_port":"Книжкова",
+ "o_land":"Альбомна",
+ "marg":"Відступи від краю",
+ "m_s":"8 мм",
+ "m_m":"12 мм",
+ "m_l":"20 мм",
+ "margHint":"Порожнє місце з кожного боку. Більшість принтерів не друкує останні 3–5 мм аркуша.",
+ "pages":"Кількість аркушів",
+ "pagesHint":"Усі аркуші однакові. До 10.",
+ "less":"Менше аркушів",
+ "more":"Більше аркушів",
+ "ruler":"Контрольна риска внизу аркуша",
+ "tipRulerQ":"Навіщо контрольна риска?",
+ "tipRuler":"Коротка лінія внизу аркуша, рівно 5 см. Виміряйте її лінійкою: якщо вона 5 см, усі лінії на аркуші мають правильний розмір.",
+ "reset":"Скинути налаштування",
+ "print":"Друк",
+ "pdf":"Завантажити PDF",
+ "copy":"Скопіювати посилання",
+ "copied":"Посилання скопійовано. Воно відкриє цей самий аркуш.",
+ "copyFail":"Не вдалося скопіювати. Скопіюйте адресу з рядка браузера.",
+ "sh_one":"{n} аркуш",
+ "sh_few":"{n} аркуші",
+ "sh_many":"{n} аркушів",
+ "sh_other":"{n} аркуша",
+ "prep":"Готую…",
+ "e_lib":"Не вдалося завантажити модуль PDF. Перевірте інтернет і спробуйте ще раз.",
+ "e_gen":"Не вдалося зберегти PDF. Спробуйте ще раз.",
+ "saved":"Збережено «{f}». Під час друку оберіть «Фактичний розмір» (100%), а не «Припасувати до сторінки», і папір {p}.",
+ "printTip":"У вікні друку оберіть «Фактичний розмір» (100%), а не «Припасувати до сторінки», і папір {p}, щоб розміри не змінилися.",
+ "hName":"Ім’я",
+ "hDate":"Дата",
+ "mm":"мм",
+ "cm":"см",
+ "inch":"{v} дюйма",
+ "in1":"1 дюйм",
+ "bar5":"5 см",
+ "bar2":"2 дюйми",
+ "sheetAria":"Попередній перегляд: {r}. {s}",
+ "helpA":"<h2 id=\"help-how\">Як зробити аркуш у косу лінію чи клітинку</h2><ol><li>Оберіть лініювання: коса чи вузька лінія, клітинка, у лінію, три лінії для англомовної школи, Seyès, крапки або нотний стан.</li><li>Оберіть розмір. Під аркушем написано точні відстані, наприклад «1 клітинка = 5 мм».</li><li>Налаштуйте колір і товщину ліній, поля, рядок «Ім’я / Дата» і кількість аркушів (до 10, усі однакові).</li><li>Натисніть «Завантажити PDF» і друкуйте в масштабі 100 %. «Скопіювати посилання» зберігає всі налаштування: за посиланням відкриється той самий аркуш.</li></ol><h3>Яке лініювання для якого класу</h3><ul><li><b>Коса лінія</b>: зазвичай 1 клас. Робочий рядок 4 мм, між рядками 8 мм, похилі під кутом 65°. Варіант «часті похилі» має ще й додаткову лінію посередині між рядками.</li><li><b>Вузька лінія</b>: ті самі рядки без похилих, коли нахил уже вироблений; зазвичай далі в початковій школі.</li><li><b>Клітинка 5 мм</b>: математика з першого класу; велика клітинка 7 мм для перших цифр.</li><li><b>У лінію 8 мм</b>: для старших класів.</li><li><b>Три лінії</b>: для дітей, які навчаються в школі в Канаді чи США. <b>Seyès</b>: для школи у Франції.</li></ul><p>Вимоги шкіл і вчителів різняться, тож перевірте, який зошит просить учитель.</p>",
+ "helpB":"<h3 id=\"help-print\">Поради щодо друку</h3><p>PDF намальований справжніми лініями, а не картинкою, тому лінії чіткі, а відстані точні. У вікні друку оберіть «Фактичний розмір» (100%), а не «Припасувати до сторінки», інакше все зменшиться на кілька відсотків. В Україні та Європі друкуйте на A4, у Канаді й США на Letter; папір у принтері має бути того самого формату, що й PDF. Щоб перевірити, виміряйте лінійкою риску внизу аркуша: вона рівно 5 см.</p><h3>Ксерокопії</h3><p>Ксерокс часто губить блідо-блакитний і жовтий, а сірий робить темнішим. Для оригіналу під копіювання оберіть сірий або світло-сірий колір і зробіть одну пробну копію. Якщо тонкі лінії на вашому принтері переривчасті, оберіть «Товсті».</p><h3>Ідеї для класу й дому</h3><ul><li>Покладіть аркуш у прозорий файл і пишіть маркером, що стирається.</li><li>Зафарбуйте смужку для малих літер, якщо дитині важко тримати висоту.</li><li>Великі клітинки 1 см зручні для графічних диктантів.</li></ul><h2 id=\"help-faq\">Запитання</h2><details><summary>Це безкоштовно?</summary><p>Так, без реєстрації й реклами. PDF створюється у вашому браузері, нічого нікуди не надсилається.</p></details><details><summary>Чому поля праворуч?</summary><p>У зошиті поля з зовнішнього боку сторінки, тож на окремому аркуші, як на правій сторінці, вони праворуч. Їх можна перенести ліворуч або прибрати.</p></details><details><summary>Чи це точно як шкільний зошит?</summary><p>Рідкі похилі й вузька лінія мають розміри зі стандарту шкільних зошитів ГОСТ 12063-89: рядок 4 мм, проміжок 8 мм, похилі під 65° через 27 мм. Варіант із частими похилими має додаткову лінію й похилі через 2,7 мм. Зошити в магазинах бувають різні, тож за потреби прикладіть зошит, який просить учитель, до роздруківки.</p></details><details><summary>Чому клітинки вийшли трохи меншими?</summary><p>Принтер зменшив сторінку. Надрукуйте ще раз у масштабі 100 % і перевірте, чи формат паперу в налаштуваннях друку збігається з PDF.</p></details>"
+},
+"ru":{
+ "h1":"Косая линейка, клетка и линия: распечатать лист",
+ "lede":"Косая и узкая линия, клетка 5 мм, линейка, а также французская сетка Seyès и три линии для англоязычной школы. Точно до миллиметра на A4 или Letter.",
+ "noscript":"Для этого инструмента нужен JavaScript. Включите его в настройках браузера.",
+ "prevLabel":"Предпросмотр листа",
+ "rule":"Линовка",
+ "r_primary":"Три линии",
+ "r_story":"Рисунок и строки",
+ "r_ruled":"В линейку",
+ "r_grid":"Клетка",
+ "r_dots":"Точки",
+ "r_music":"Нотный стан",
+ "r_seyes":"Seyès",
+ "r_kosaya":"Косая линия",
+ "r_uzkaya":"Узкая линия",
+ "f_primary":"Три линии",
+ "f_story":"Рисунок и строки",
+ "f_ruled":"Лист в линейку",
+ "f_grid":"Лист в клетку",
+ "f_dots":"Лист в точку",
+ "f_music":"Нотный лист",
+ "f_seyes":"Сетка Seyès",
+ "f_kosaya":"Косая линия",
+ "f_uzkaya":"Узкая линия",
+ "rh_primary":"Верхняя линия, пунктирная средняя и красная основная, с местом для нижних элементов. Так пишут в школах Канады и США.",
+ "rh_story":"Рамка для рисунка сверху и строки для письма снизу.",
+ "rh_ruled":"Обычные линии с полями или без: метрические или американские размеры.",
+ "rh_grid":"Клетки для математики, таблиц и графических диктантов.",
+ "rh_dots":"Точки вместо линий: для рисования, геометрии, ежедневника.",
+ "rh_music":"Нотные станы из пяти линеек.",
+ "rh_seyes":"Линовка французских школьных тетрадей: три тонкие линии между тёмными, клетки и красные поля.",
+ "rh_kosaya":"Тетрадь для первого класса: рабочая строка, дополнительная линия и наклонные под 65°.",
+ "rh_uzkaya":"Тетрадь для следующих классов: пары линий без наклонных.",
+ "size":"Размер",
+ "z_k1":"Частая наклонная",
+ "z_k2":"Редкая наклонная",
+ "z_kl":"Крупная",
+ "z_w":"США широкая",
+ "z_c":"США узкая",
+ "z_mL":"Крупный",
+ "z_mM":"Средний",
+ "z_mS":"Мелкий",
+ "g_p25":"Часто так в детском саду и подготовительном классе.",
+ "g_p19":"Часто так в подготовительном и 1 классе.",
+ "g_p16":"Часто так в 1–2 классе.",
+ "g_p13":"Часто так во 2–3 классе.",
+ "g_p10":"Часто так с 3 класса.",
+ "g_s2":"Обычная французская тетрадь: клетки 8 мм.",
+ "g_s25":"Клетки 10 мм, часто в CP (первый класс во Франции).",
+ "g_s3":"Клетки 12 мм, часто в старшей группе детского сада и в начале CP.",
+ "g_s4":"Клетки 16 мм, для первых букв.",
+ "g_k1":"Похоже на тетради «в частую косую с дополнительной линией», которые часто покупают в 1 класс.",
+ "g_k2":"Размеры обычной тетради в косую линию по ГОСТ 12063-89.",
+ "g_kl":"Крупнее школьной: для дошкольников.",
+ "g_u4":"Размеры обычной тетради в узкую линию по ГОСТ 12063-89.",
+ "g_u6":"Крупный вариант для детей, которые пока пишут большими буквами.",
+ "g_w":"Американская «wide ruled»: обычная бумага в начальной школе.",
+ "g_c":"Американская «college ruled»: для старших школьников и взрослых.",
+ "g_m10":"Крупные линии для начинающих.",
+ "g_m8":"Линии через 8 мм, как в тетради в широкую линейку.",
+ "g_m7":"Линии через 7 мм, поуже.",
+ "g_g5":"Обычная школьная тетрадь в клетку.",
+ "g_g7":"Крупная клетка: часто для цифр в младших классах.",
+ "g_g10":"Большие клетки для малышей: счёт, таблицы, графические диктанты.",
+ "g_gq":"Американская бумага: 4 клетки на дюйм.",
+ "g_gh":"Большие клетки: 2 на дюйм.",
+ "g_d5":"Обычная сетка точек для ежедневника (bullet journal).",
+ "g_dq":"4 точки на дюйм.",
+ "g_d10":"Крупные точки для фигур и узоров.",
+ "g_mL":"Крупные станы для начинающих.",
+ "g_mM":"Удобный размер для большинства нот.",
+ "g_mS":"Как в печатных нотах: больше станов на странице.",
+ "sc_primary":"От верхней линии до основной: {h}.",
+ "sc_seyes":"1 большая клетка = {s}, тонкие линии через {u}.",
+ "sc_kosaya":"Рабочая строка {b}, промежуток {g}, наклонные под 65° через {s}.",
+ "sc_uzkaya":"Рабочая строка {b}, промежуток {g}.",
+ "sc_ruled":"Линии через {p}.",
+ "sc_grid":"1 клетка = {s}.",
+ "sc_dots":"Точки через {s}.",
+ "sc_music":"Нотный стан высотой {h}, линейки через {s}.",
+ "prevNote":"Предпросмотр меньше настоящего листа. При печати в масштабе 100 % все размеры точные.",
+ "same":"все одинаковые",
+ "box":"Рамка для рисунка",
+ "b_none":"Без рамки",
+ "b_third":"Треть сверху",
+ "b_half":"Половина сверху",
+ "band":"Закрасить полосу для строчных букв",
+ "aux":"Дополнительная линия между строками",
+ "tipAuxQ":"Что такое дополнительная линия?",
+ "tipAux":"Тонкая пунктирная линия посередине между рабочими строками. Она показывает, докуда поднимаются заглавные буквы и верхние элементы (б, в) и докуда опускаются нижние (у, д, з).",
+ "mgn":"Поля",
+ "mg_none":"Без полей",
+ "mg_left":"Слева",
+ "mg_right":"Справа",
+ "hdr":"Имя и дата",
+ "h_none":"Нет",
+ "h_name":"Имя",
+ "h_both":"Имя и дата",
+ "color":"Цвет линий",
+ "c_school":"Школьный",
+ "c_blue":"Синий",
+ "c_grey":"Серый",
+ "c_light":"Светло-серый",
+ "ch_school":"Синие линии, красные основная линия и поля; фиолетовый для Seyès.",
+ "ch_blue":"Только синий, без красного.",
+ "ch_grey":"Серый: чётко на чёрно-белом принтере.",
+ "ch_light":"Светло-серый: линии не мешают. Удобно для оригинала под ксерокопию.",
+ "tipColorQ":"Какой цвет для ксерокопий?",
+ "tipColor":"Ксерокс часто теряет бледно-голубой и жёлтый, а серый делает чуть темнее. Для оригинала под копирование выберите серый или светло-серый и сначала сделайте одну пробную копию.",
+ "weight":"Толщина линий",
+ "w_thin":"Тонкие",
+ "w_normal":"Обычные",
+ "w_bold":"Толстые",
+ "paper":"Бумага",
+ "p_letter":"Letter",
+ "p_a4":"A4",
+ "orient":"Ориентация",
+ "o_port":"Книжная",
+ "o_land":"Альбомная",
+ "marg":"Отступы от края",
+ "m_s":"8 мм",
+ "m_m":"12 мм",
+ "m_l":"20 мм",
+ "margHint":"Пустое место с каждой стороны. Большинство принтеров не печатает последние 3–5 мм листа.",
+ "pages":"Количество листов",
+ "pagesHint":"Все листы одинаковые. До 10.",
+ "less":"Меньше листов",
+ "more":"Больше листов",
+ "ruler":"Контрольная черта внизу листа",
+ "tipRulerQ":"Зачем контрольная черта?",
+ "tipRuler":"Короткая линия внизу листа, ровно 5 см. Измерьте её линейкой: если в ней 5 см, все линии на листе правильного размера.",
+ "reset":"Сбросить настройки",
+ "print":"Печать",
+ "pdf":"Скачать PDF",
+ "copy":"Скопировать ссылку",
+ "copied":"Ссылка скопирована. По ней откроется этот же лист.",
+ "copyFail":"Не получилось скопировать. Скопируйте адрес из строки браузера.",
+ "sh_one":"{n} лист",
+ "sh_few":"{n} листа",
+ "sh_many":"{n} листов",
+ "sh_other":"{n} листа",
+ "prep":"Готовлю…",
+ "e_lib":"Не удалось загрузить модуль PDF. Проверьте интернет и попробуйте ещё раз.",
+ "e_gen":"Не получилось сохранить PDF. Попробуйте ещё раз.",
+ "saved":"Сохранено: «{f}». При печати выберите «Фактический размер» (100%), а не «Подогнать по размеру страницы», и бумагу {p}.",
+ "printTip":"В окне печати выберите «Фактический размер» (100%), а не «Подогнать по размеру страницы», и бумагу {p}, чтобы размеры не изменились.",
+ "hName":"Имя",
+ "hDate":"Дата",
+ "mm":"мм",
+ "cm":"см",
+ "inch":"{v} дюйма",
+ "in1":"1 дюйм",
+ "bar5":"5 см",
+ "bar2":"2 дюйма",
+ "sheetAria":"Предпросмотр: {r}. {s}",
+ "helpA":"<h2 id=\"help-how\">Как сделать лист в косую линейку или в клетку</h2><ol><li>Выберите линовку: косая или узкая линия, клетка, линейка, три линии для англоязычной школы, Seyès, точки или нотный стан.</li><li>Выберите размер. Под листом написаны точные расстояния, например «1 клетка = 5 мм».</li><li>Настройте цвет и толщину линий, поля, строку «Имя / Дата» и количество листов (до 10, все одинаковые).</li><li>Нажмите «Скачать PDF» и печатайте в масштабе 100 %. «Скопировать ссылку» сохраняет все настройки: по ссылке откроется тот же лист.</li></ol><h3>Какая линовка для какого класса</h3><ul><li><b>Косая линия</b>: обычно 1 класс. Рабочая строка 4 мм, между строками 8 мм, наклонные под углом 65°. В варианте «частая наклонная» есть ещё дополнительная линия посередине между строками.</li><li><b>Узкая линия</b>: те же строки без наклонных, когда наклон уже сложился; обычно дальше в начальной школе.</li><li><b>Клетка 5 мм</b>: математика с первого класса; крупная клетка 7 мм для первых цифр.</li><li><b>Линейка 8 мм</b>: для старших классов.</li><li><b>Три линии</b>: для детей, которые учатся в школе в Канаде или США. <b>Seyès</b>: для школы во Франции.</li></ul><p>Требования школ и учителей различаются, так что уточните, какую тетрадь просит учитель.</p>",
+ "helpB":"<h3 id=\"help-print\">Советы по печати</h3><p>PDF нарисован настоящими линиями, а не картинкой, поэтому линии чёткие, а расстояния точные. В окне печати выберите «Фактический размер» (100%), а не «Подогнать по размеру страницы», иначе всё уменьшится на несколько процентов. В России, Украине и Европе печатайте на A4, в Канаде и США на Letter; бумага в принтере должна совпадать с форматом PDF. Чтобы проверить, измерьте линейкой черту внизу листа: в ней ровно 5 см.</p><h3>Ксерокопии</h3><p>Ксерокс часто теряет бледно-голубой и жёлтый, а серый делает темнее. Для оригинала под копирование выберите серый или светло-серый цвет и сделайте одну пробную копию. Если тонкие линии на вашем принтере получаются прерывистыми, выберите «Толстые».</p><h3>Идеи для класса и дома</h3><ul><li>Вложите лист в прозрачный файл и пишите стираемым маркером.</li><li>Закрасьте полосу для строчных букв, если ребёнку трудно держать высоту.</li><li>Большие клетки 1 см удобны для графических диктантов.</li></ul><h2 id=\"help-faq\">Вопросы</h2><details><summary>Это бесплатно?</summary><p>Да, без регистрации и рекламы. PDF создаётся в вашем браузере, ничего никуда не отправляется.</p></details><details><summary>Почему поля справа?</summary><p>В тетради поля находятся с внешней стороны страницы, поэтому на отдельном листе, как на правой странице, они справа. Их можно перенести влево или убрать.</p></details><details><summary>Это точно как школьная тетрадь?</summary><p>Редкая наклонная и узкая линия сделаны по размерам стандарта на школьные тетради ГОСТ 12063-89: строка 4 мм, промежуток 8 мм, наклонные под 65° через 27 мм. Вариант с частой наклонной добавляет дополнительную линию и наклонные через 2,7 мм. Тетради в магазинах бывают разные, поэтому при необходимости приложите тетрадь, которую просит учитель, к распечатке.</p></details><details><summary>Почему клетки получились чуть меньше?</summary><p>Принтер уменьшил страницу. Напечатайте ещё раз в масштабе 100 % и проверьте, что формат бумаги в настройках печати совпадает с PDF.</p></details>"
+}
+}</script>
+
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const L=JSON.parse($('#i18n').textContent),LANG=document.documentElement.lang;
+const PR=new Intl.PluralRules(LANG),NF=new Intl.NumberFormat(LANG,{maximumFractionDigits:2});
+const fmt=(s,o)=>String(s).replace(/\{(\w+)\}/g,(_,k)=>o[k]??'');
+const plural=n=>fmt(L['sh_'+PR.select(n)]||L.sh_other,{n:NF.format(n)});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* ---------- paper and rulings, all in millimetres ---------- */
+const IN=25.4;
+const PAPER={letter:{w:215.9,h:279.4},a4:{w:210,h:297}};
+const MARG={s:8,m:12,l:20};
+const WT={thin:.7,normal:1,bold:1.6};
+/* i: the inch value as shown on screen, a: the same in plain characters for the PDF footer */
+const SZ={
+  primary:{p25:{h:IN,i:'1'},p19:{h:IN*.75,i:'¾',a:'3/4'},p16:{h:IN*.625,i:'⅝',a:'5/8'},p13:{h:IN*.5,i:'½',a:'1/2'},p10:{h:IN*.375,i:'⅜',a:'3/8'}},
+  seyes:{s2:{u:2},s25:{u:2.5},s3:{u:3},s4:{u:4}},
+  /* b: working line, gap 2b; sl: slant spacing along the line. k2 and u4 follow GOST 12063-89 (4 mm line, 8 mm gap, 65°, 27 mm) */
+  kosaya:{k1:{b:4,sl:2.7,aux:1},k2:{b:4,sl:27,aux:0},kl:{b:6,sl:4,aux:1}},
+  uzkaya:{u4:{b:4,aux:0},u6:{b:6,aux:1}},
+  ruled:{w:{p:IN*11/32,i:'11/32'},c:{p:IN*9/32,i:'9/32'},m10:{p:10},m8:{p:8},m7:{p:7}},
+  grid:{g5:{s:5},g7:{s:7},g10:{s:10},gq:{s:IN/4,i:'¼',a:'1/4'},gh:{s:IN/2,i:'½',a:'1/2'}},
+  dots:{d5:{s:5},d10:{s:10},dq:{s:IN/4,i:'¼',a:'1/4'}},
+  music:{mL:{sp:3},mM:{sp:2.25},mS:{sp:1.75}}
+};
+const RULES=Object.keys(SZ);
+const HAS={box:['primary','ruled','kosaya','uzkaya'],band:['primary','kosaya','uzkaya'],aux:['kosaya','uzkaya'],mg:['primary','seyes','kosaya','uzkaya','ruled','grid']};
+const PAL={
+  school:{main:'#6b8fc6',fine:'#a8bde0',acc:'#d9534a',slant:'#c3d0e6',sv:'#9c91d4',svf:'#cbc5ec',grid:'#95b0d8',dot:'#6f7c8c',staff:'#4f5a63',band:'#fff0b0',box:'#8f9a95'},
+  blue:{main:'#5b84c4',fine:'#a3bbe2',acc:'#3c63a6',slant:'#c3d0e6',sv:'#5b84c4',svf:'#a3bbe2',grid:'#8eabd8',dot:'#5b7fb5',staff:'#3c63a6',band:'#e2ebf8',box:'#7f9cc9'},
+  grey:{main:'#808080',fine:'#a8a8a8',acc:'#505050',slant:'#c4c4c4',sv:'#808080',svf:'#a8a8a8',grid:'#9a9a9a',dot:'#6a6a6a',staff:'#505050',band:'#ebebeb',box:'#8a8a8a'},
+  light:{main:'#b0b0b0',fine:'#cdcdcd',acc:'#8f8f8f',slant:'#dadada',sv:'#b0b0b0',svf:'#cdcdcd',grid:'#c0c0c0',dot:'#a0a0a0',staff:'#999999',band:'#f4f4f4',box:'#b0b0b0'}
+};
+const TXT='#59645f',FOOT='#8f9893',UL='#9aa29d',BAR='#6f7873';
+
+/* ---------- state: defaults, localStorage, URL hash ---------- */
+let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+const AMER=/^America\//.test(tz),CYR=LANG==='ru'||LANG==='uk';
+const ORDER={en:['primary','story','ruled','grid','dots','music','seyes','kosaya','uzkaya'],fr:AMER?['primary','story','seyes','grid','ruled','dots','music','kosaya','uzkaya']:['seyes','primary','story','grid','ruled','dots','music','kosaya','uzkaya'],uk:['kosaya','uzkaya','grid','ruled','primary','story','seyes','dots','music']};
+ORDER.ru=ORDER.uk;
+const SIZE_ORDER={ruled:LANG==='en'?['w','c','m10','m8','m7']:['m8','m7','m10','w','c'],grid:LANG==='en'?['gq','gh','g5','g10','g7']:['g5','g7','g10','gq','gh'],dots:LANG==='en'?['dq','d5','d10']:['d5','d10','dq']};
+const sizesOf=r=>SIZE_ORDER[r]||Object.keys(SZ[r]);
+const defSize=r=>({primary:'p19',seyes:'s3',kosaya:'k1',uzkaya:'u4',ruled:LANG==='en'||LANG==='fr'&&AMER?'w':'m8',grid:LANG==='en'?'gq':'g5',dots:LANG==='en'?'dq':'d5',music:'mM'})[r];
+/* margins where each school puts them: left in French and US paper, the outer edge (right on a single sheet) in Russian and Ukrainian notebooks */
+const defMg=r=>r==='seyes'?'left':r==='kosaya'||r==='uzkaya'?'right':r==='ruled'?(CYR?'right':'left'):r==='grid'&&CYR?'right':'none';
+const defAux=(r,z)=>!!(SZ[r][z]&&SZ[r][z].aux);
+const DEF_RULE=LANG==='en'?'primary':LANG==='fr'?(AMER?'primary':'seyes'):'kosaya';
+const DEF=()=>{const z=defSize(DEF_RULE);return {rule:DEF_RULE,size:z,box:'none',band:false,aux:defAux(DEF_RULE,z),mg:defMg(DEF_RULE),header:CYR?'none':'both',color:'school',weight:'normal',paper:AMER?'letter':'a4',orient:'port',marg:'m',pages:1,ruler:true}};
+const ENUM={box:['none','third','half'],mg:['none','left','right'],header:['none','name','both'],color:['school','blue','grey','light'],weight:['thin','normal','bold'],paper:['letter','a4'],orient:['port','land'],marg:['s','m','l']};
+function clean(o){
+  const D=DEF(),r={...D};
+  if(!o||typeof o!=='object')return r;
+  if(RULES.includes(o.rule))r.rule=o.rule;
+  r.size=SZ[r.rule][o.size]?o.size:defSize(r.rule);
+  r.aux=defAux(r.rule,r.size);r.mg=defMg(r.rule);
+  for(const k in ENUM)if(ENUM[k].includes(o[k]))r[k]=o[k];
+  for(const k of ['band','aux','ruler'])if(typeof o[k]==='boolean')r[k]=o[k];
+  const n=Math.round(+o.pages);if(Number.isFinite(n))r.pages=Math.max(1,Math.min(10,n));
+  return r;
+}
+const SKEY='almerico:paper';
+const KEYS={rule:'r',size:'z',box:'b',band:'s',aux:'x',mg:'g',header:'h',color:'c',weight:'w',paper:'p',orient:'o',marg:'m',pages:'n',ruler:'k'};
+function readStore(){try{return JSON.parse(localStorage.getItem(SKEY)||'null')||{}}catch(e){return {}}}
+function save(){try{const st=readStore();st[LANG]=S;localStorage.setItem(SKEY,JSON.stringify(st))}catch(e){}}
+function toHash(){
+  const p=new URLSearchParams();
+  for(const [k,a] of Object.entries(KEYS)){const v=S[k];p.set(a,typeof v==='boolean'?(v?'1':'0'):String(v))}
+  return p.toString();
+}
+function fromHash(h){
+  let p;try{p=new URLSearchParams(String(h||'').replace(/^#/,''))}catch(e){return null}
+  if(!p.has('r'))return null;
+  const D=DEF(),o={};
+  for(const [k,a] of Object.entries(KEYS))if(p.has(a)){const v=p.get(a);o[k]=typeof D[k]==='boolean'?v==='1':v}
+  return o;
+}
+const ST=readStore(),HS=fromHash(location.hash);
+let S=clean(HS||ST[LANG]);
+let hashOn=!!HS;
+function writeHash(){if(!hashOn)return;try{history.replaceState(null,'','#'+toHash())}catch(e){}}
+const card=()=>S.rule==='primary'&&S.box!=='none'?'story':S.rule;
+
+/* ---------- numbers and labels ---------- */
+const num=v=>NF.format(+v.toFixed(2));
+const mmT=v=>`${num(v)} ${L.mm}`;
+const inT=(z,plain)=>{const v=plain?(z.a||z.i):z.i;return v==='1'?L.in1:fmt(L.inch,{v})};
+/* a length with its inch value when the size is defined in inches; inches first on the English page */
+const lenT=(v,z,plain)=>z&&z.i?(LANG==='en'?`${inT(z,plain)} (${mmT(v)})`:`${mmT(v)} (${inT(z,plain)})`):Math.abs(v-10)<1e-9?`1 ${L.cm}`:mmT(v);
+function chipLabel(r,k){
+  const z=SZ[r][k];
+  if(r==='primary')return LANG==='en'?inT(z):`${Math.round(z.h)} ${L.mm}`;
+  if(r==='seyes')return mmT(z.u);
+  if(r==='kosaya'||r==='music')return L['z_'+k];
+  if(r==='uzkaya')return mmT(z.b);
+  if(r==='ruled')return z.i?L['z_'+k]:mmT(z.p);
+  return z.i?inT(z):Math.abs(z.s-10)<1e-9?`1 ${L.cm}`:mmT(z.s);
+}
+function scaleNote(plain){
+  const r=S.rule,z=SZ[r][S.size];let o;
+  if(r==='primary')o={h:lenT(z.h,z,plain)};
+  else if(r==='seyes')o={s:mmT(4*z.u),u:mmT(z.u)};
+  else if(r==='kosaya')o={b:mmT(z.b),g:mmT(2*z.b),s:mmT(z.sl)};
+  else if(r==='uzkaya')o={b:mmT(z.b),g:mmT(2*z.b)};
+  else if(r==='ruled')o={p:lenT(z.p,z,plain)};
+  else if(r==='music')o={h:mmT(4*z.sp),s:mmT(z.sp)};
+  else o={s:lenT(z.s,z,plain)};
+  const s=fmt(L['sc_'+r],o);
+  return plain?s.replace(/[.。]\s*$/,''):s;
+}
+
+/* ---------- text widths (Golos Text, the site font, also embedded in the PDF) ---------- */
+const mc=document.createElement('canvas').getContext('2d');
+const tw=(s,fs)=>{mc.font='100px "Golos Text",sans-serif';return mc.measureText(s).width/100*fs};
+
+/* ---------- layout: a list of drawing operations in millimetres ---------- */
+function layout(){
+  const P=PAPER[S.paper],land=S.orient==='land',W=land?P.h:P.w,H=land?P.w:P.h;
+  const m=MARG[S.marg],pal=PAL[S.color],kw=WT[S.weight],r=S.rule,z=SZ[r][S.size],E=1e-6;
+  const LW={fine:+(.15*kw).toFixed(4),main:+(.25*kw).toFixed(4),strong:+(.35*kw).toFixed(4)};
+  const ops=[],ln=(x1,y1,x2,y2,c,w,d)=>ops.push({k:'l',x1,y1,x2,y2,c,w,d:d||null});
+  const xL=m,xR=W-m,yB=H-m-6;let yT=m;
+  /* name and date */
+  if(S.header!=='none'){
+    const fs=3.6,by=yT+5,uy=by+.7,both=S.header==='both',dx=Math.max(xL+70,xR-58);
+    ops.push({k:'t',x:xL,y:by,s:L.hName,fs,c:TXT});
+    ln(xL+tw(L.hName,fs)+2,uy,both?dx-8:xR,uy,UL,.25);
+    if(both){ops.push({k:'t',x:dx,y:by,s:L.hDate,fs,c:TXT});ln(dx+tw(L.hDate,fs)+2,uy,xR,uy,UL,.25)}
+    yT+=11;
+  }
+  /* footer: check bar on the left, what the sheet is on the right */
+  const fy=H-m-1,ffs=2.5;let fx=xL;
+  if(S.ruler){
+    const inch=LANG==='en'&&S.paper==='letter',bl=inch?2*IN:50,lab=inch?L.bar2:L.bar5;
+    ln(xL,fy-.9,xL+bl,fy-.9,BAR,.25);ln(xL,fy-2.3,xL,fy+.5,BAR,.25);ln(xL+bl,fy-2.3,xL+bl,fy+.5,BAR,.25);
+    ops.push({k:'t',x:xL+bl+2,y:fy,s:lab,fs:ffs,c:FOOT});
+    fx=xL+bl+2+tw(lab,ffs)+6;
+  }
+  let ft=`${L['f_'+card()]} · ${scaleNote(true)} · almerico.org`;
+  if(xR-tw(ft,ffs)<fx)ft=`${L['f_'+card()]} · almerico.org`;
+  ops.push({k:'t',x:xR,y:fy,s:ft,fs:ffs,c:FOOT,a:'end'});
+  /* picture box */
+  if(HAS.box.includes(r)&&S.box!=='none'){
+    const bh=Math.round((yB-yT)*(S.box==='half'?.5:1/3)*2)/2-2.5;
+    ops.push({k:'b',x:xL,y:yT,w:xR-xL,h:bh,c:pal.box,lw:LW.main});
+    yT+=bh+5;
+  }
+  const avail=yB-yT,mgOn=HAS.mg.includes(r)&&S.mg!=='none',left=S.mg==='left';
+  const margin=(x,y1,y2)=>ln(x,y1,x,y2,pal.acc,LW.strong);
+  if(r==='primary'){
+    /* writing space h from top line to baseline, dashed midline, then h/2 below for tails */
+    const h=z.h,g=h/2,p=h+g,n=Math.max(1,Math.floor((avail+E)/p)),y0=yT+Math.max(0,(avail-n*p)/2),dash=h>=15?[2,1.5]:[1.5,1.2];
+    if(S.band)for(let i=0;i<n;i++)ops.push({k:'f',x:xL,y:y0+i*p+h/2,w:xR-xL,h:h/2,c:pal.band});
+    for(let i=0;i<n;i++){const t=y0+i*p;ln(xL,t,xR,t,pal.main,LW.main);ln(xL,t+h/2,xR,t+h/2,pal.main,LW.fine,dash);ln(xL,t+h,xR,t+h,pal.acc,LW.strong)}
+    if(mgOn)margin(left?xL+20:xR-20,y0,y0+n*p);
+  }else if(r==='seyes'){
+    /* fine lines every u, a darker one every 4u, squares of 4u to the right of the margin */
+    const u=z.u,B=4*u,ny=Math.max(1,Math.floor((avail+E)/B)),y0=yT+(avail-ny*B)/2,y1=y0+ny*B;
+    const zone=mgOn?Math.ceil(22/B-E)*B:0,nx=Math.max(1,Math.floor((xR-xL-zone+E)/B)),x0=xL+(xR-xL-zone-nx*B)/2,x1=x0+zone+nx*B;
+    const gx0=mgOn&&left?x0+zone:x0;
+    for(let j=0;j<=ny*4;j++){const y=y0+j*u,b=j%4===0;ln(x0,y,x1,y,b?pal.sv:pal.svf,b?LW.main:LW.fine)}
+    for(let i=0;i<=nx;i++){if(mgOn&&(left?i===0:i===nx))continue;const x=gx0+i*B;ln(x,y0,x,y1,pal.svf,LW.fine)}
+    if(mgOn)margin(left?gx0:gx0+nx*B,y0,y1);
+  }else if(r==='kosaya'||r==='uzkaya'){
+    /* helper line, gap b, working line b, gap b, helper line… : a row every 3b */
+    const b=z.b,p=3*b,n=Math.max(1,Math.floor((avail+E)/p)),y0=yT+(avail-n*p)/2,y1=y0+n*p,xm=left?xL+20:xR-20;
+    if(S.band)for(let i=0;i<n;i++)ops.push({k:'f',x:xL,y:y0+b+i*p,w:xR-xL,h:b,c:pal.band});
+    if(r==='kosaya'){
+      const sx0=mgOn&&left?xm:xL,sx1=mgOn&&!left?xm:xR,hh=y1-y0,dx=hh/Math.tan(65*Math.PI/180),sl=z.sl;
+      for(let j=-Math.ceil(dx/sl);sx0+j*sl<=sx1+E;j++){
+        const a=sx0+j*sl,t0=Math.max(0,(sx0-a)/dx),t1=Math.min(1,(sx1-a)/dx);
+        if(t1-t0>1e-4)ln(a+t0*dx,y1-t0*hh,a+t1*dx,y1-t1*hh,pal.slant,LW.fine);
+      }
+    }
+    if(S.aux)for(let i=0;i<=n;i++){const y=y0+i*p;ln(xL,y,xR,y,pal.fine,LW.fine,[1.2,1])}
+    /* the top line of a working line is thinner than the bottom one, as the notebook standard asks */
+    for(let i=0;i<n;i++){const t=y0+b+i*p;ln(xL,t,xR,t,pal.main,+(LW.main*.8).toFixed(4));ln(xL,t+b,xR,t+b,pal.main,LW.strong)}
+    if(mgOn)margin(xm,y0,y1);
+  }else if(r==='ruled'){
+    const p=z.p,n=Math.max(1,Math.floor((avail+E)/p)),y0=yT+(avail-n*p);
+    for(let i=1;i<=n;i++){const y=y0+i*p;ln(xL,y,xR,y,pal.main,LW.main)}
+    /* US filler paper has its margin 1¼ in from the edge of the sheet */
+    if(mgOn){const x=z.i?(left?31.75:W-31.75):(left?xL+20:xR-20);margin(Math.min(Math.max(x,xL+10),xR-10),yT,yB)}
+  }else if(r==='grid'||r==='dots'){
+    const s=z.s,nx=Math.floor((xR-xL+E)/s),ny=Math.floor((avail+E)/s),x0=xL+(xR-xL-nx*s)/2,y0=yT+(avail-ny*s)/2,x1=x0+nx*s,y1=y0+ny*s;
+    if(r==='grid'){
+      const w=+(LW.fine*(s>6.5?1.35:1.2)).toFixed(4);
+      for(let j=0;j<=ny;j++){const y=y0+j*s;ln(x0,y,x1,y,pal.grid,w)}
+      for(let i=0;i<=nx;i++){const x=x0+i*s;ln(x,y0,x,y1,pal.grid,w)}
+      if(mgOn){const q=Math.ceil(20/s-E);margin(left?x0+q*s:x1-q*s,y0,y1)}
+    }else{
+      const rr=+((s<6?.28:s<8?.32:.38)*Math.sqrt(kw)).toFixed(4);
+      for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++)ops.push({k:'c',x:x0+i*s,y:y0+j*s,r:rr,c:pal.dot});
+    }
+  }else if(r==='music'){
+    const sp=z.sp,sh=4*sp,gT=sh*1.25+6,n=Math.max(1,Math.floor((avail+gT+E)/(sh+gT))),gap=n>1?(avail-n*sh)/(n-1):0,y0=n>1?yT:yT+(avail-sh)/2,w=+(LW.fine*1.3).toFixed(4);
+    for(let i=0;i<n;i++){const t=y0+i*(sh+gap);for(let l=0;l<5;l++)ln(xL,t+l*sp,xR,t+l*sp,pal.staff,w)}
+  }
+  return {W,H,ops};
+}
+
+/* ---------- SVG: preview (px = screen pixels per mm, so hairlines stay visible) and print (px = 0, true widths) ---------- */
+const f3=v=>Math.round(v*1000)/1000;
+function svg(Lo,px){
+  const mw=px?.5/px:0,mr=px?.6/px:0;
+  let out='',cur=null,d='';
+  const flush=()=>{if(cur&&d)out+=cur.split('%D').join(d);cur=null;d=''};
+  for(const o of Lo.ops){
+    if(o.k==='l'){
+      const key=`<path d="%D" fill="none" stroke="${o.c}" stroke-width="${f3(Math.max(o.w,mw))}"${o.d?` stroke-dasharray="${o.d.join(' ')}"`:''}/>`;
+      if(key!==cur){flush();cur=key}
+      d+=`M${f3(o.x1)} ${f3(o.y1)}L${f3(o.x2)} ${f3(o.y2)}`;
+    }else if(o.k==='c'){
+      const rr=f3(Math.max(o.r,mr)),key=`<path d="%D" fill="${o.c}"/>`;
+      if(key!==cur){flush();cur=key}
+      d+=`M${f3(o.x-rr)} ${f3(o.y)}a${rr} ${rr} 0 1 0 ${f3(2*rr)} 0a${rr} ${rr} 0 1 0 ${f3(-2*rr)} 0z`;
+    }else{
+      flush();
+      if(o.k==='f')out+=`<rect x="${f3(o.x)}" y="${f3(o.y)}" width="${f3(o.w)}" height="${f3(o.h)}" fill="${o.c}"/>`;
+      else if(o.k==='b')out+=`<rect x="${f3(o.x)}" y="${f3(o.y)}" width="${f3(o.w)}" height="${f3(o.h)}" rx="3" fill="none" stroke="${o.c}" stroke-width="${f3(Math.max(o.lw,mw))}"/>`;
+      else out+=`<text x="${f3(o.x)}" y="${f3(o.y)}" font-family="'Golos Text',sans-serif" font-size="${f3(o.fs)}" fill="${o.c}"${o.a?' text-anchor="end"':''}>${esc(o.s)}</text>`;
+    }
+  }
+  flush();
+  return out;
+}
+const sheetSvg=(Lo,px,label)=>`<svg ${label?`class="sheet" role="img" aria-label="${esc(label)}" style="aspect-ratio:${Lo.W}/${Lo.H}"`:'aria-hidden="true"'} viewBox="0 0 ${Lo.W} ${Lo.H}" xmlns="http://www.w3.org/2000/svg"><rect width="${Lo.W}" height="${Lo.H}" fill="#fff"/>${svg(Lo,px)}</svg>`;
+
+/* ---------- small pictures of each ruling on the cards ---------- */
+function icon(k){
+  const P=[],l=(x1,y1,x2,y2,c,w,d)=>P.push(`<path d="M${f3(x1)} ${f3(y1)}L${f3(x2)} ${f3(y2)}" stroke="${c}" stroke-width="${w}"${d?` stroke-dasharray="${d}"`:''}/>`);
+  const B='#6b8fc6',R='#d9534a',F='#a8bde0';
+  if(k==='primary')for(const y of [4,20]){l(3,y,45,y,B,1.2);l(3,y+5.5,45,y+5.5,B,1,'2.4 1.8');l(3,y+11,45,y+11,R,1.6)}
+  else if(k==='story'){P.push('<rect x="3.6" y="2.6" width="40.8" height="16.8" rx="2" fill="#fff" stroke="#8f9a95" stroke-width="1.2"/><circle cx="35.5" cy="8" r="2.6" fill="#e8b93c"/><path d="M7 17l7.5-6.5 5.5 4.5 5-3.5 8 5.5" fill="none" stroke="#2b6a54" stroke-width="1.3" stroke-linejoin="round"/>');l(3,23.5,45,23.5,B,1.2);l(3,28.2,45,28.2,B,1,'2.4 1.8');l(3,33,45,33,R,1.6)}
+  else if(k==='ruled'){for(let y=6;y<=30;y+=6)l(3,y,45,y,B,1.1);l(11,2,11,34,R,1.4)}
+  else if(k==='grid'){for(let y=3;y<=33;y+=6)l(3,y,45,y,'#95b0d8',1);for(let x=3;x<=45;x+=6)l(x,3,x,33,'#95b0d8',1)}
+  else if(k==='dots'){for(let y=4;y<=33;y+=6)for(let x=4;x<=45;x+=6)P.push(`<circle cx="${x}" cy="${y}" r="1.1" fill="#6f7c8c"/>`)}
+  else if(k==='music'){for(const t of [5,21])for(let i=0;i<5;i++)l(3,t+i*2.6,45,t+i*2.6,'#4f5a63',.9)}
+  else if(k==='seyes'){for(let j=0;j<=14;j++){const y=4+j*2;l(3,y,45,y,j%4?'#cbc5ec':'#9c91d4',j%4?.7:1.1)}for(let x=19;x<=45;x+=8)l(x,4,x,32,'#cbc5ec',.7);l(11,2,11,34,R,1.4)}
+  else{
+    if(k==='kosaya'){const dx=36/Math.tan(65*Math.PI/180);for(let x=-16;x<=46;x+=5)l(x,36,x+dx,0,'#c3d0e6',.8)}
+    for(let i=0;i<3;i++){const t=6+i*12;if(k==='kosaya')l(3,t-4,45,t-4,F,.8,'1.6 1.3');l(3,t,45,t,B,1);l(3,t+4,45,t+4,B,1.5)}
+  }
+  return `<svg viewBox="0 0 48 36" fill="none" aria-hidden="true" focusable="false">${P.join('')}</svg>`;
+}
+$$('[data-ic]').forEach(el=>el.innerHTML=icon(el.dataset.ic));
+(function orderCards(){const box=$('#cards');for(const k of ORDER[LANG]||ORDER.en)box.appendChild(box.querySelector(`[data-c="${k}"]`))})();
+
+/* ---------- controls ---------- */
+const form=$('#form');
+let sizesFor=null;
+function renderSizes(){
+  sizesFor=S.rule;
+  $('#sizes').innerHTML=sizesOf(S.rule).map(k=>`<label><input type="radio" name="size" value="${k}"><span>${esc(chipLabel(S.rule,k))}</span></label>`).join('');
+}
+function sync(){
+  const r=S.rule;
+  if(sizesFor!==r)renderSizes();
+  const radio=(n,v)=>{const el=form.querySelector(`input[name=${n}][value="${v}"]`);if(el)el.checked=true};
+  radio('card',card());radio('size',S.size);
+  for(const k in ENUM)radio(k,S[k]);
+  for(const k of ['band','aux','ruler'])$('#'+k).checked=S[k];
+  $('#boxF').hidden=!HAS.box.includes(r);$('#mgF').hidden=!HAS.mg.includes(r);
+  $('#bandF').hidden=!HAS.band.includes(r);$('#auxF').hidden=!HAS.aux.includes(r);
+  $('#extras').hidden=!HAS.band.includes(r)&&!HAS.aux.includes(r);
+  $('#ruleHint').textContent=L['rh_'+card()];
+  $('#sizeHint').textContent=`${scaleNote()} ${L['g_'+S.size]}`;
+  $('#colorHint').textContent=L['ch_'+S.color];
+  $('#pagesOut').textContent=NF.format(S.pages);
+  $('#minus').disabled=S.pages<=1;$('#plus').disabled=S.pages>=10;
+}
+let tmr;
+function changed(now){hashOn=true;clearTimeout(tmr);if(now)update();else tmr=setTimeout(update,120)}
+function setRule(v){
+  if(v===S.rule)return;
+  S.rule=v;S.size=defSize(v);S.aux=defAux(v,S.size);S.mg=defMg(v);
+}
+form.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.name==='card'){
+    if(t.value==='story'){setRule('primary');if(S.box==='none')S.box='half'}
+    else{const was=S.rule;setRule(t.value);if(t.value==='primary'||was!==t.value)S.box='none'}
+  }
+  else if(t.name==='size'){S.size=t.value;S.aux=defAux(S.rule,S.size)}
+  else if(t.name&&ENUM[t.name])S[t.name]=t.value;
+  else if(t.type==='checkbox')S[t.id]=t.checked;
+  sync();changed(true);
+});
+form.addEventListener('submit',e=>e.preventDefault());
+const step=d=>{S.pages=Math.max(1,Math.min(10,S.pages+d));sync();changed(true)};
+$('#minus').onclick=()=>step(-1);$('#plus').onclick=()=>step(1);
+$('#reset').onclick=()=>{S=DEF();hashOn=false;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}sync();update()};
+addEventListener('hashchange',()=>{const h=fromHash(location.hash);if(h){S=clean(h);hashOn=true;sync();update()}});
+
+/* ---------- update ---------- */
+let LAST=null,PX=2.8;
+function setStatus(msg,ok){const st=$('#status');st.textContent=msg||'';st.classList.toggle('ok',!!ok)}
+function label(){return fmt(L.sheetAria,{r:L['f_'+card()],s:scaleNote()})}
+function paint(){
+  const box=$('#sheet');
+  box.innerHTML=sheetSvg(LAST,PX,label());
+  const w=box.firstElementChild.getBoundingClientRect().width,px=w/LAST.W;
+  if(px>0&&Math.abs(px-PX)/PX>.12){PX=px;box.innerHTML=sheetSvg(LAST,PX,label())}
+}
+function update(){
+  save();writeHash();
+  LAST=layout();
+  $('#prev').style.setProperty('--ar',(LAST.W/LAST.H).toFixed(4));
+  paint();
+  const sc=$('#scale');sc.textContent='';
+  const b=document.createElement('b');b.textContent=scaleNote();sc.append(b);
+  if(S.pages>1)sc.append(` ${plural(S.pages)}, ${L.same}.`);
+  const sm=document.createElement('small');sm.textContent=L.prevNote;sc.append(sm);
+  $('#count').textContent=`${plural(S.pages)} · ${L['p_'+S.paper]}`;
+  $('#pa-pagecss').textContent=`@page{size:${LAST.W}mm ${LAST.H}mm;margin:0}@media print{body.tool-paper .pa-print .pg{width:${LAST.W}mm;height:${(LAST.H-.5).toFixed(2)}mm}body.tool-paper .pa-print svg{width:${LAST.W}mm;height:${LAST.H}mm}}`;
+  fitBar();
+}
+let rz;addEventListener('resize',()=>{clearTimeout(rz);rz=setTimeout(()=>{if(LAST)paint();fitBar()},150)});
+
+/* ---------- action bar: icon-only secondary buttons when the labels do not fit on one line ---------- */
+const bar=$('#bar');
+function fitBar(){bar.classList.remove('compact');if($('#pdf').offsetTop>$('#copy').offsetTop+4||$('#copy').offsetTop>$('#count').offsetTop+4)bar.classList.add('compact')}
+const barH=()=>$('.pa-app').style.setProperty('--barh',bar.offsetHeight+'px');
+if(window.ResizeObserver)new ResizeObserver(barH).observe(bar);barH();
+
+/* ---------- PDF (vector lines, embedded font for the labels), print, link ---------- */
+let jsp=null,fnt=null;
+const lib=()=>jsp||(jsp=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.onload=()=>window.jspdf?res(window.jspdf):rej(new Error('lib'));s.onerror=()=>{jsp=null;s.remove();rej(new Error('lib'))};document.head.appendChild(s)}));
+const font=()=>fnt||(fnt=fetch('/assets/paper/golos-paper.ttf').then(r=>{if(!r.ok)throw new Error('font');return r.arrayBuffer()}).then(b=>{const u=new Uint8Array(b);let s='';for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)}).catch(()=>{fnt=null;return null}));
+/* title and language for readers; PrintScaling None asks PDF readers to open the print window at actual size */
+function pdfMeta(doc,title){try{doc.setProperties({title,subject:document.title,author:'almerico.org',creator:'almerico.org'});doc.setLanguage(LANG)}catch(e){}try{doc.viewerPreferences({PrintScaling:'None'})}catch(e){}}
+function pdfDraw(doc,ops,hasFont){
+  let c=null,w=null,d=null,fc=null;
+  doc.setLineCap('butt');doc.setLineJoin('miter');doc.setLineDashPattern([],0);d='';
+  for(const o of ops){
+    if(o.k==='l'||o.k==='b'){
+      const dd=o.k==='l'&&o.d?o.d.join(','):'',ww=o.k==='l'?o.w:o.lw;
+      if(o.c!==c){doc.setDrawColor(o.c);c=o.c}
+      if(ww!==w){doc.setLineWidth(ww);w=ww}
+      if(dd!==d){doc.setLineDashPattern(dd?o.d:[],0);d=dd}
+      if(o.k==='l')doc.line(o.x1,o.y1,o.x2,o.y2,'S');else doc.roundedRect(o.x,o.y,o.w,o.h,3,3,'S');
+    }else if(o.k==='c'||o.k==='f'){
+      if(o.c!==fc){doc.setFillColor(o.c);fc=o.c}
+      if(o.k==='c')doc.circle(o.x,o.y,o.r,'F');else doc.rect(o.x,o.y,o.w,o.h,'F');
+    }else if(o.k==='t'&&hasFont){
+      doc.setTextColor(o.c);doc.setFontSize(o.fs*72/25.4);
+      doc.text(o.s,o.x,o.y,o.a?{align:'right'}:{});
+    }
+  }
+}
+const fname=()=>{
+  const base=`${L['f_'+card()]} ${chipLabel(S.rule,S.size)} ${L['p_'+S.paper]}`.replace(/[–—]/g,'-').replace(/[^\p{L}\p{N} ._-]/gu,'').replace(/\s+/g,' ').slice(0,60).replace(/^[\s.]+|[\s.]+$/g,'')||'paper';
+  return `${base}.pdf`;
+};
+$('#pdf').onclick=async()=>{
+  if(!LAST)return;
+  const b=$('#pdf'),t=$('#pdfText');b.disabled=true;setStatus('');t.textContent=L.prep;
+  try{
+    const [{jsPDF},ttf]=await Promise.all([lib(),font()]),{W,H,ops}=LAST,orient=W>H?'landscape':'portrait';
+    const doc=new jsPDF({unit:'mm',format:[W,H],orientation:orient,compress:true});
+    if(ttf){doc.addFileToVFS('golos-paper.ttf',ttf);doc.addFont('golos-paper.ttf','Golos','normal');doc.setFont('Golos','normal')}
+    pdfMeta(doc,fname().replace(/\.pdf$/,''));
+    await new Promise(r=>setTimeout(r,0));
+    for(let i=0;i<S.pages;i++){if(i)doc.addPage([W,H],orient);pdfDraw(doc,ops,!!ttf)}
+    const blob=doc.output('blob'),a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download=fname();document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+    setStatus(fmt(L.saved,{f:a.download,p:L['p_'+S.paper]}),true);
+  }catch(e){setStatus(e&&e.message==='lib'?L.e_lib:L.e_gen)}
+  finally{b.disabled=false;t.textContent=L.pdf}
+};
+function fillPrint(){if(LAST)$('#printBox').innerHTML=`<div class="pg">${sheetSvg(LAST,0)}</div>`.repeat(S.pages)}
+addEventListener('beforeprint',fillPrint);
+addEventListener('afterprint',()=>{$('#printBox').innerHTML=''});
+$('#print').onclick=()=>{setStatus(fmt(L.printTip,{p:L['p_'+S.paper]}),true);fillPrint();window.print()};
+$('#copy').onclick=async()=>{
+  hashOn=true;writeHash();
+  const url=location.href.split('#')[0]+'#'+toHash();
+  let ok=false;
+  try{await navigator.clipboard.writeText(url);ok=true}catch(e){
+    try{const ta=document.createElement('textarea');ta.value=url;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;opacity:0;top:0';document.body.appendChild(ta);ta.select();ok=document.execCommand('copy');ta.remove()}catch(e2){}
+  }
+  setStatus(ok?L.copied:L.copyFail,ok);
+  if(ok)setTimeout(()=>{if($('#status').textContent===L.copied)setStatus('')},5000);
+};
+
+/* the name and date labels are measured in Golos Text: draw once now, again when the font arrives */
+sync();update();
+if(document.fonts){document.fonts.load('16px "Golos Text"',L.hName+L.hDate).then(()=>{if(LAST)update()}).catch(()=>{})}
+}
+</script>
