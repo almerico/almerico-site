@@ -16,6 +16,8 @@ body.tool-home .want-list a:hover{border-color:var(--green);box-shadow:0 10px 24
 body.tool-home .want-list a::after{content:"→";margin-left:auto;padding-left:6px;color:var(--green);font-weight:650}
 body.tool-home .want-list img{width:40px;height:40px;flex:none}
 body.tool-home .tools{padding-block:40px 8px}
+body.tool-home .tc-groups{display:grid;gap:28px}
+body.tool-home .tc-gh{margin:0 0 12px;font-size:19px;font-weight:650;letter-spacing:-.005em;color:var(--ink)}
 body.tool-home .tool-cards{list-style:none;margin:0;padding:0;display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr))}
 body.tool-home .tool-cards a{display:grid;grid-template-columns:64px minmax(0,1fr);grid-template-rows:auto 1fr;column-gap:16px;height:100%;padding:20px;background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);color:var(--ink);text-decoration:none;transition:border-color .15s,box-shadow .15s}
 body.tool-home .tool-cards a:hover{border-color:var(--green);box-shadow:0 10px 24px -18px rgba(0,0,0,.5)}
@@ -93,12 +95,17 @@ body.tool-home .priv p{margin:0;color:var(--muted);max-width:70ch}
   <h2 class="section-title" id="want-h" data-i="wantTitle">Я хочу…</h2>
   <ul class="want-list" role="list">
     <li><a href="#" data-i-attr="href:w1h"><img src="/assets/propisi/icon.svg" alt="" width="40" height="40"><span data-i="w1">…</span></a></li>
-    <li><a href="#" data-i-attr="href:w2h"><img src="/assets/visual/icon.svg" alt="" width="40" height="40"><span data-i="w2">…</span></a></li>
-    <li><a href="#" data-i-attr="href:w3h"><img src="/assets/visual/icon.svg" alt="" width="40" height="40"><span data-i="w3">…</span></a></li>
-    <li><a href="#" data-i-attr="href:w4h"><img src="/assets/visual/icon.svg" alt="" width="40" height="40"><span data-i="w4">…</span></a></li>
+    <li><a href="#" data-i-attr="href:w7h"><img src="/assets/propisi/icon.svg" alt="" width="40" height="40"><span data-i="w7">…</span></a></li>
+    <li><a href="#" data-i-attr="href:w8h"><img src="/assets/paper/icon.svg" alt="" width="40" height="40"><span data-i="w8">…</span></a></li>
     <li><a href="#" data-i-attr="href:w5h"><img src="/assets/syllables/icon.svg" alt="" width="40" height="40"><span data-i="w5">…</span></a></li>
     <li><a href="#" data-i-attr="href:w6h"><img src="/assets/dictee/icon.svg" alt="" width="40" height="40"><span data-i="w6">…</span></a></li>
-    <li><a href="#" data-i-attr="href:w7h"><img src="/assets/propisi/icon.svg" alt="" width="40" height="40"><span data-i="w7">…</span></a></li>
+    <li><a href="#" data-i-attr="href:w2h"><img src="/assets/visual/icon.svg" alt="" width="40" height="40"><span data-i="w2">…</span></a></li>
+    <li><a href="#" data-i-attr="href:w9h"><img src="/assets/visual/icon.svg" alt="" width="40" height="40"><span data-i="w9">…</span></a></li>
+    <li><a href="#" data-i-attr="href:w4h"><img src="/assets/visual/icon.svg" alt="" width="40" height="40"><span data-i="w4">…</span></a></li>
+    <li><a href="#" data-i-attr="href:w10h"><img src="/assets/charts/icon.svg" alt="" width="40" height="40"><span data-i="w10">…</span></a></li>
+    <li><a href="#" data-i-attr="href:w11h"><img src="/assets/stories/icon.svg" alt="" width="40" height="40"><span data-i="w11">…</span></a></li>
+    <li><a href="#" data-i-attr="href:w3h"><img src="/assets/visual/icon.svg" alt="" width="40" height="40"><span data-i="w3">…</span></a></li>
+    <li><a href="#" data-i-attr="href:w12h"><img src="/assets/about-me/icon.svg" alt="" width="40" height="40"><span data-i="w12">…</span></a></li>
   </ul>
 </div></section>
 
@@ -132,14 +139,14 @@ body.tool-home .priv p{margin:0;color:var(--muted);max-width:70ch}
 <script type="application/json" id="i18n">{
 "ru":{
  "h1":"Листы и карточки для печати, которые вы делаете сами",
- "lede":"Прописи с именем ребёнка, визуальные расписания, чтение по слогам и диктанты. Бесплатно, без регистрации, на русском, украинском, английском и французском.",
+ "lede":"Прописи и тетрадные листы, чтение по слогам и диктанты, визуальные расписания, жетонные доски, истории в картинках и паспорт «Всё обо мне». Бесплатно, без регистрации, на русском, украинском, английском и французском.",
  "cta":"Выбрать инструмент",
  "artLabel":"Лист прописей, картинное расписание и слова, разделённые на слоги",
  "forWho":"Для родителей, учителей и терапевтов, которые помогают детям: тем, кто учится писать и читать, детям с аутизмом, детям в больнице.",
  "wantTitle":"Я хочу…",
  "w1":"Научить ребёнка писать своё имя",
  "w2":"Сделать расписание в картинках на утро",
- "w3":"Подготовить ребёнка к анализу крови",
+ "w3":"Сделать расписание в картинках для анализа крови",
  "w4":"Дать ребёнку способ сказать «да», «нет», «стоп» или «помоги»",
  "w5":"Помочь ребёнку читать длинные слова по слогам",
  "w6":"Потренировать словарные слова на эту неделю",
@@ -151,6 +158,16 @@ body.tool-home .priv p{margin:0;color:var(--muted);max-width:70ch}
  "w5h":"/ru/po-slogam/#s=eyJtIjoicHlyIn0",
  "w6h":"/ru/diktant/#l=ru&wb=0LHQtdGA0ZHQt9CwIHwg0JLQviDQtNCy0L7RgNC1INGA0LDRgdGC0ZHRgiDQsdC10LvQsNGPINCx0LXRgNGR0LfQsC4K0LLQvtGA0L7QvdCwIHwg0J3QsCDQutGA0YvRiNC1INGB0LjQtNC40YIg0LLQvtGA0L7QvdCwLgrQutC-0YDQvtCy0LAgfCDQmtC-0YDQvtCy0LAg0L_QsNGB0ZHRgtGB0Y8g0L3QsCDQu9GD0LPRgy4K0LzQvtC70L7QutC-IHwg0K8g0L_RjNGOINGC0ZHQv9C70L7QtSDQvNC-0LvQvtC60L4uCtGB0L7QsdCw0LrQsCB8INCd0LDRiNCwINGB0L7QsdCw0LrQsCDQu9GO0LHQuNGCINCz0YPQu9GP0YLRjC4K0LrQsNGA0LDQvdC00LDRiCB8INCjINC80LXQvdGPINC90L7QstGL0Lkg0LrRgNCw0YHQvdGL0Lkg0LrQsNGA0LDQvdC00LDRiC4K0YLQtdGC0YDQsNC00YwgfCDQntGC0LrRgNC-0Lkg0YLQtdGC0YDQsNC00Ywg0L3QsCDRh9C40YHRgtC-0Lkg0YHRgtGA0LDQvdC40YbQtS4K0YPRh9C10L3QuNC6IHwg0KPRh9C10L3QuNC6INGH0LjRgtCw0LXRgiDQuNC90YLQtdGA0LXRgdC90YPRjiDQutC90LjQs9GDLgrQvNC-0YDQvtC3IHwg0JfQuNC80L7QuSDQvdCwINGD0LvQuNGG0LUg0YHQuNC70YzQvdGL0Lkg0LzQvtGA0L7Qty4K0LzQtdC00LLQtdC00YwgfCDQnNC10LTQstC10LTRjCDRgdC_0LjRgiDQt9C40LzQvtC5INCyINCx0LXRgNC70L7Qs9C1Lg&v=l",
  "w7h":"/ru/propisi/#k=letter&c=%D0%9C&s=ru&r=kosaya&z=l",
+ "w8":"Распечатать лист в косую линейку",
+ "w8h":"/ru/kosaya-lineyka/#r=kosaya",
+ "w9":"Показать по шагам, как мыть руки",
+ "w9h":"/ru/raspisanie/#v1=eyJtIjoicyIsImQiOnsidHBsIjoiaGFuZHMiLCJsYXkiOiJ0IiwibyI6ImwiLCJpdGVtcyI6WyJ0YXBfb24iLCJ3ZXRfaGFuZHMiLCJzb2FwIiwicnViX2hhbmRzIiwicmluc2UiLCJ0YXBfb2ZmIiwiZHJ5X2hhbmRzIl19fQ",
+ "w10":"Сделать жетонную доску «Я работаю за…»",
+ "w10h":"/ru/tablitsa-pooshchreniy/#c1=eyJtIjoidCJ9",
+ "w11":"Прочитать ребёнку историю в картинках об анализе крови",
+ "w11h":"/ru/istorii-v-kartinkakh/#s1=eyJ0cGwiOiJibG9vZCIsInN0ZXBzIjpbMCwxLDIsMyw0LDUsNiw3XSwibGF5IjoiYiJ9",
+ "w12":"Рассказать новому врачу или учителю о своём ребёнке",
+ "w12h":"/ru/pasport-rebenka/",
  "toolsTitle":"Инструменты",
  "howTitle":"Как это работает",
  "how1t":"Впишите своё","how1":"Имя ребёнка, слова на неделю, распорядок дня. Лист меняется сразу.",
@@ -166,14 +183,14 @@ body.tool-home .priv p{margin:0;color:var(--muted);max-width:70ch}
 },
 "uk":{
  "h1":"Аркуші й картки для друку, які ви робите самі",
- "lede":"Прописи з іменем дитини, візуальні розклади, читання по складах і диктанти. Безкоштовно, без реєстрації, українською, російською, англійською та французькою.",
+ "lede":"Прописи й аркуші для письма, читання по складах і диктанти, візуальні розклади, жетонні дошки, історії в картинках і паспорт «Усе про мене». Безкоштовно, без реєстрації, українською, російською, англійською та французькою.",
  "cta":"Обрати інструмент",
  "artLabel":"Аркуш прописів, розклад у картинках і слова, поділені на склади",
  "forWho":"Для батьків, учителів і терапевтів, які допомагають дітям: тим, хто вчиться писати й читати, дітям з аутизмом, дітям у лікарні.",
  "wantTitle":"Я хочу…",
  "w1":"Навчити дитину писати своє ім’я",
  "w2":"Зробити розклад у картинках на ранок",
- "w3":"Підготувати дитину до аналізу крові",
+ "w3":"Зробити розклад у картинках для аналізу крові",
  "w4":"Дати дитині спосіб сказати «так», «ні», «стоп» чи «допоможи»",
  "w5":"Допомогти дитині читати довгі слова по складах",
  "w6":"Потренувати словникові слова на цей тиждень",
@@ -185,6 +202,16 @@ body.tool-home .priv p{margin:0;color:var(--muted);max-width:70ch}
  "w5h":"/uk/po-skladakh/#s=eyJtIjoicHlyIn0",
  "w6h":"/uk/dyktant/#l=uk&wb=0LPQvtGA0L7QsdC10YbRjCB8INCd0LAg0LPRltC70YbRliDRgdC40LTQuNGC0Ywg0LPQvtGA0L7QsdC10YbRjC4K0LLQtdC00LzRltC00YwgfCDQktC10LTQvNGW0LTRjCDRgdC_0LjRgtGMINGD0YHRjiDQt9C40LzRgy4K0LfQsNGU0YbRjCB8INCX0LDRlNGG0Ywg0YjQstC40LTQutC-INCx0ZbQttC40YLRjCDRgyDQu9GW0YEuCtC-0LvRltCy0LXRhtGMIHwg0KMg0LzQtdC90LUg0L3QvtCy0LjQuSDQt9C10LvQtdC90LjQuSDQvtC70ZbQstC10YbRjC4K0LfQvtGI0LjRgiB8INCS0ZbQtNC60YDQuNC5INC30L7RiNC40YIg0L3QsCDQvdC-0LLRltC5INGB0YLQvtGA0ZbQvdGG0ZYuCtC84oCZ0Y_RhyB8INCc0Lgg0LPRgNCw0ZTQvNC-INC3INC84oCZ0Y_Rh9C10Lwg0L3QsCDQv9C-0LTQstGW0YDigJnRly4K0YHRltC84oCZ0Y8gfCDQndCw0YjQsCDRgdGW0LzigJnRjyDQu9GO0LHQuNGC0Ywg0LPRg9C70Y_RgtC4LgrRj9Cx0LvRg9C60L4gfCDQryDRl9C8INGB0L7Qu9C-0LTQutC1INGP0LHQu9GD0LrQvi4K0YPRh9C10L3RjCB8INCj0YfQtdC90Ywg0YfQuNGC0LDRlCDRhtGW0LrQsNCy0YMg0LrQvdC40LbQutGDLgrQvNC-0YDQutCy0LAgfCDQl9Cw0LnRh9C40Log0LPRgNC40LfQtSDQvNC-0YDQutCy0YMu&v=l",
  "w7h":"/uk/propysy/#k=letter&c=%D0%9C&s=uk&r=kosaya&z=l",
+ "w8":"Надрукувати аркуш у косу лінію",
+ "w8h":"/uk/kosa-liniia/#r=kosaya",
+ "w9":"Показати по кроках, як мити руки",
+ "w9h":"/uk/rozklad/#v1=eyJtIjoicyIsImQiOnsidHBsIjoiaGFuZHMiLCJsYXkiOiJ0IiwibyI6ImwiLCJpdGVtcyI6WyJ0YXBfb24iLCJ3ZXRfaGFuZHMiLCJzb2FwIiwicnViX2hhbmRzIiwicmluc2UiLCJ0YXBfb2ZmIiwiZHJ5X2hhbmRzIl19fQ",
+ "w10":"Зробити жетонну дошку «Я працюю за…»",
+ "w10h":"/uk/tablytsia-zaokhochen/#c1=eyJtIjoidCJ9",
+ "w11":"Прочитати дитині історію в картинках про аналіз крові",
+ "w11h":"/uk/istorii-v-kartynkakh/#s1=eyJ0cGwiOiJibG9vZCIsInN0ZXBzIjpbMCwxLDIsMyw0LDUsNiw3XSwibGF5IjoiYiJ9",
+ "w12":"Розповісти новому лікарю чи вчителю про свою дитину",
+ "w12h":"/uk/pasport-dytyny/",
  "toolsTitle":"Інструменти",
  "howTitle":"Як це працює",
  "how1t":"Впишіть своє","how1":"Ім’я дитини, слова на тиждень, розпорядок дня. Аркуш змінюється одразу.",
@@ -200,14 +227,14 @@ body.tool-home .priv p{margin:0;color:var(--muted);max-width:70ch}
 },
 "en":{
  "h1":"Printable sheets and cards you make yourself",
- "lede":"Name tracing, visual schedules, syllable reading sheets and spelling practice. Free, no sign-up, in English, French, Ukrainian and Russian.",
+ "lede":"Tracing sheets and lined paper, syllable and spelling practice, visual schedules, token boards, picture stories and an “all about me” passport. Free, no sign-up, in English, French, Ukrainian and Russian.",
  "cta":"Choose a tool",
  "artLabel":"A tracing sheet, a picture schedule and words split into syllables",
  "forWho":"For parents, teachers and therapists helping children: children learning to write and read, autistic children, children in hospital.",
  "wantTitle":"I want to…",
  "w1":"Practise writing my child’s name",
  "w2":"Make a picture schedule for the morning",
- "w3":"Prepare my child for a blood test",
+ "w3":"Make a picture schedule for a blood test",
  "w4":"Give my child a way to say yes, no, stop or help",
  "w5":"Help my child read long words, syllable by syllable",
  "w6":"Practise this week’s spelling words",
@@ -219,6 +246,16 @@ body.tool-home .priv p{margin:0;color:var(--muted);max-width:70ch}
  "w5h":"/en/syllables/#s=eyJtIjoicHlyIn0",
  "w6h":"/en/spelling/#l=en&w=rain+%7C+We+stayed+in+because+of+the+rain.%0Atrain+%7C+The+train+goes+all+the+way+to+Toronto.%0Apaint+%7C+Let%E2%80%99s+paint+a+picture.%0Aplay+%7C+Can+you+play+after+school%3F%0Aday+%7C+Today+is+a+snow+day.%0Aaway+%7C+The+bird+flew+away.%0Asaid+%7C+Mom+said+it+was+time+for+bed.%0Afriend+%7C+My+friend+lives+next+door.%0Abecause+%7C+I+wore+boots+because+it+snowed.%0Aschool+%7C+Our+school+has+a+big+gym.&v=l",
  "w7h":"/en/name-tracing/#k=letter&c=M&s=print&r=school&z=l",
+ "w8":"Print handwriting paper with a dashed midline",
+ "w8h":"/en/lined-paper/#r=primary",
+ "w9":"Show the steps of washing hands",
+ "w9h":"/en/visual-schedule/#v1=eyJtIjoicyIsImQiOnsidHBsIjoiaGFuZHMiLCJsYXkiOiJ0IiwibyI6ImwiLCJpdGVtcyI6WyJ0YXBfb24iLCJ3ZXRfaGFuZHMiLCJzb2FwIiwicnViX2hhbmRzIiwicmluc2UiLCJ0YXBfb2ZmIiwiZHJ5X2hhbmRzIl19fQ",
+ "w10":"Make a token board to work toward a reward",
+ "w10h":"/en/token-board/#c1=eyJtIjoidCJ9",
+ "w11":"Read my child a picture story about a blood test",
+ "w11h":"/en/picture-stories/#s1=eyJ0cGwiOiJibG9vZCIsInN0ZXBzIjpbMCwxLDIsMyw0LDUsNiw3XSwibGF5IjoiYiJ9",
+ "w12":"Tell a new doctor or teacher about my child",
+ "w12h":"/en/all-about-me/",
  "toolsTitle":"Tools",
  "howTitle":"How it works",
  "how1t":"Type your own","how1":"Your child’s name, this week’s words, the daily routine. The sheet updates as you type.",
@@ -234,14 +271,14 @@ body.tool-home .priv p{margin:0;color:var(--muted);max-width:70ch}
 },
 "fr":{
  "h1":"Des fiches et des cartes à imprimer, faites par vous",
- "lede":"Écriture du prénom, horaires visuels, lecture syllabique et dictée. Gratuit, sans inscription, en français, en anglais, en ukrainien et en russe.",
+ "lede":"Fiches d’écriture et papier ligné, lecture syllabique et dictée, horaires visuels, tableaux de jetons, histoires en images et fiche « tout sur moi ». Gratuit, sans inscription, en français, en anglais, en ukrainien et en russe.",
  "cta":"Choisir un outil",
  "artLabel":"Une fiche d’écriture, un horaire en images et des mots découpés en syllabes",
  "forWho":"Pour les parents, les enseignants et les thérapeutes qui aident les enfants : ceux qui apprennent à écrire et à lire, les enfants autistes, les enfants à l’hôpital.",
  "wantTitle":"Je veux…",
  "w1":"Aider mon enfant à écrire son prénom",
  "w2":"Faire un horaire en images pour le matin",
- "w3":"Préparer mon enfant à une prise de sang",
+ "w3":"Faire un horaire en images pour une prise de sang",
  "w4":"Donner à mon enfant un moyen de dire oui, non, arrête ou aide-moi",
  "w5":"Aider mon enfant à lire les longs mots, syllabe par syllabe",
  "w6":"Pratiquer les mots de dictée de la semaine",
@@ -253,6 +290,16 @@ body.tool-home .priv p{margin:0;color:var(--muted);max-width:70ch}
  "w5h":"/fr/syllabes/#s=eyJtIjoicHlyIn0",
  "w6h":"/fr/dictee/#l=fr&w=maison+%7C+Ma+maison+est+pr%C3%A8s+du+parc.%0A%C3%A9cole+%7C+Je+vais+%C3%A0+l%E2%80%99%C3%A9cole+%C3%A0+pied.%0Aami%28e%29+%7C+L%C3%A9o+est+mon+ami.%0Achat+%7C+Le+chat+dort+sur+mon+lit.%0Aneige+%7C+La+neige+tombe+sur+la+ville.%0Ahiver+%7C+En+hiver%2C+il+fait+tr%C3%A8s+froid.%0Amanger+%7C+J%E2%80%99aime+manger+des+pommes.%0Agrand+%7C+Mon+fr%C3%A8re+est+grand.%0Apetite+%7C+Ma+s%C5%93ur+est+petite.%0Aavec+%7C+Je+joue+avec+mon+chien.%0Atr%C3%A8s+%7C+Le+g%C3%A2teau+est+tr%C3%A8s+bon.%0Abeaucoup+%7C+Il+y+a+beaucoup+de+livres+ici.&v=l",
  "w7h":"/fr/ecriture/#k=letter&c=M&s=print&r=school&z=l",
+ "w8":"Imprimer du papier Seyès à grands carreaux",
+ "w8h":"/fr/papier-ligne/#r=seyes",
+ "w9":"Montrer les étapes du lavage des mains",
+ "w9h":"/fr/horaire-visuel/#v1=eyJtIjoicyIsImQiOnsidHBsIjoiaGFuZHMiLCJsYXkiOiJ0IiwibyI6ImwiLCJpdGVtcyI6WyJ0YXBfb24iLCJ3ZXRfaGFuZHMiLCJzb2FwIiwicnViX2hhbmRzIiwicmluc2UiLCJ0YXBfb2ZmIiwiZHJ5X2hhbmRzIl19fQ",
+ "w10":"Faire un tableau de jetons pour gagner une récompense",
+ "w10h":"/fr/tableau-de-motivation/#c1=eyJtIjoidCJ9",
+ "w11":"Lire à mon enfant une histoire en images sur la prise de sang",
+ "w11h":"/fr/histoires-en-images/#s1=eyJ0cGwiOiJibG9vZCIsInN0ZXBzIjpbMCwxLDIsMyw0LDUsNiw3XSwibGF5IjoiYiJ9",
+ "w12":"Présenter mon enfant à un nouveau médecin ou enseignant",
+ "w12h":"/fr/fiche-de-presentation/",
  "toolsTitle":"Outils",
  "howTitle":"Comment ça marche",
  "how1t":"Entrez votre texte","how1":"Le prénom de l’enfant, les mots de la semaine, la routine du jour. La fiche change aussitôt.",

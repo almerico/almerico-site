@@ -26,6 +26,10 @@ const fail = msg => { console.error('BUILD ERROR: ' + msg); process.exit(1); };
 
 const frame = JSON.parse(read('src/shared/frame.json'));
 for (const l of LANGS) if (!frame[l]) fail(`src/shared/frame.json: missing language "${l}"`);
+// menu groups, in the order frame.json lists them; every tool names one in its meta.json "group"
+const GROUPS = Object.keys(frame[LANGS[0]].groups || {});
+if (!GROUPS.length) fail('src/shared/frame.json: "groups" is missing');
+for (const l of LANGS) for (const g of GROUPS) if (!frame[l].groups?.[g]) fail(`src/shared/frame.json: "${l}.groups.${g}" is missing`);
 
 // ---------- load pages ----------
 const pages = readdirSync('src/pages').filter(d => existsSync(`src/pages/${d}/meta.json`) && (!ONLY || ONLY.includes(d))).map(id => {
@@ -37,10 +41,15 @@ const pages = readdirSync('src/pages').filter(d => existsSync(`src/pages/${d}/me
   for (const k of ['slug', 'title', 'description']) {
     for (const l of LANGS) if (meta[k]?.[l] == null) fail(`${id}/meta.json: "${k}.${l}" is missing`);
   }
-  if (meta.kind === 'tool') for (const l of LANGS) if (!meta.nav?.[l]) fail(`${id}/meta.json: "nav.${l}" is missing`);
+  if (meta.kind === 'tool') {
+    for (const l of LANGS) if (!meta.nav?.[l]) fail(`${id}/meta.json: "nav.${l}" is missing`);
+    if (!GROUPS.includes(meta.group)) fail(`${id}/meta.json: "group" must be one of ${GROUPS.join(', ')}`);
+  }
   return meta;
 }).sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
 const tools = pages.filter(p => p.kind === 'tool');
+const toolsIn = g => tools.filter(t => t.group === g);
+const GROUPS_USED = () => GROUPS.filter(g => toolsIn(g).length);   // ONLY=… can leave a group empty
 const urlOf = (page, lang) => `/${lang}/${page.slug[lang] ? page.slug[lang] + '/' : ''}`;
 
 // slugs must be unique per language
@@ -106,6 +115,8 @@ function head(page, lang) {
     isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'CAD' },
   }).replace(/</g, '\\u003c')}</script>` : '';
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8">`
+    // lets the CSS fold the menu on small screens only when the script that opens it can run
+    + `<script>document.documentElement.classList.add('js')</script>`
     + `<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">`
     + `<title>${esc(page.title[lang])}</title><meta name="description" content="${esc(page.description[lang])}">`
     + `<link rel="canonical" href="${url}">${alts}`
@@ -118,15 +129,25 @@ function head(page, lang) {
     + `</head>`;
 }
 
+// the tool menu: two labelled groups. On wide screens both show as a row under the brand;
+// on small screens a "Tools" button (with the current tool's name) opens and closes them.
+const ICON_MENU = `<svg class="nav-ham" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+const ICON_CHEV = `<svg class="nav-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 function header(page, lang) {
   const f = frame[lang];
-  const nav = tools.map(t => `<a href="${urlOf(t, lang)}"${t.id === page.id ? ' aria-current="page"' : ''}>${esc(t.nav[lang])}</a>`).join('');
+  const cur = tools.find(t => t.id === page.id);
+  const groups = GROUPS_USED().map(g => `<div class="nav-group"><p class="nav-gl" id="site-ng-${g}">${esc(f.groups[g])}</p><ul aria-labelledby="site-ng-${g}">`
+    + toolsIn(g).map(t => `<li><a href="${urlOf(t, lang)}"${t.id === page.id ? ' aria-current="page"' : ''}>${esc(t.nav[lang])}</a></li>`).join('')
+    + `</ul></div>`).join('');
   const langs = LANGS.map(l => `<a href="${urlOf(page, l)}" hreflang="${l}" lang="${l}" title="${LANG_NAME[l]}"${l === lang ? ' aria-current="true"' : ''}>${LANG_LABEL[l]}</a>`).join('');
   return `<a class="skip" href="#main">${esc(f.skip)}</a>`
     + `<header class="site-head"><div class="wrap">`
     + `<a class="brand" href="/${lang}/">${logo}<span>Almerico</span></a>`
-    + `<nav class="site-nav" aria-label="${esc(f.navLabel)}">${nav}</nav>`
     + `<nav class="langs" aria-label="${esc(f.langLabel)}">${langs}</nav>`
+    + `<nav class="site-nav" aria-label="${esc(f.navLabel)}">`
+    + `<button type="button" class="nav-toggle" aria-expanded="false" aria-controls="site-menu">${ICON_MENU}<span class="nav-tl">${esc(f.navLabel)}</span>`
+    + (cur ? `<span class="nav-cur"><span aria-hidden="true">· </span>${esc(cur.nav[lang])}</span>` : '') + `${ICON_CHEV}</button>`
+    + `<div class="nav-menu" id="site-menu">${groups}</div></nav>`
     + `</div></header>`;
 }
 
@@ -143,14 +164,23 @@ function helpLinks(page, lang, body) {
 function footer(page, lang) {
   const f = frame[lang];
   const privacy = pages.find(p => p.id === 'privacy');
-  const credits = page.credits?.[lang] ? `<span class="credits">${page.credits[lang]}</span>` : '';
+  const credits = page.credits?.[lang] ? `<p class="credits">${page.credits[lang]}</p>` : '';
+  // every tool, grouped as in the header menu
+  const all = `<nav class="foot-nav" aria-label="${esc(f.footNav)}">` + GROUPS_USED().map(g => `<div class="foot-group"><p class="foot-gl" id="site-fg-${g}">${esc(f.groups[g])}</p><ul aria-labelledby="site-fg-${g}">`
+    + toolsIn(g).map(t => `<li><a href="${urlOf(t, lang)}"${t.id === page.id ? ' aria-current="page"' : ''}>${esc(t.nav[lang])}</a></li>`).join('')
+    + `</ul></div>`).join('') + `</nav>`;
   return `<footer class="site-foot"><div class="wrap">`
-    + `<span><b>almerico.org</b> · ${esc(f.tagline)}</span>`
+    + all
+    + `<p class="foot-meta"><span><b>almerico.org</b> · ${esc(f.tagline)}</span>`
     + (privacy ? `<a href="${urlOf(privacy, lang)}">${esc(privacy.nav?.[lang] || privacy.title[lang])}</a>` : '')
-    + `<a href="https://github.com/almerico/almerico-site">${esc(f.source)}</a>`
+    + `<a href="https://github.com/almerico/almerico-site">${esc(f.source)}</a></p>`
     + credits
     + `</div></footer>`
     + `<script>try{localStorage.setItem('almerico-lang','${lang}')}catch(e){}`
+    // the "Tools" menu button on small screens; Escape closes the menu and returns to the button
+    + `(function(){var t=document.querySelector('.nav-toggle');if(!t)return;var n=t.closest('nav');`
+    + `t.addEventListener('click',function(){t.setAttribute('aria-expanded',String(t.getAttribute('aria-expanded')!=='true'))});`
+    + `document.addEventListener('keydown',function(e){if(e.key==='Escape'&&t.getAttribute('aria-expanded')==='true'&&n.contains(document.activeElement)){t.setAttribute('aria-expanded','false');t.focus()}})})();`
     // "?" buttons next to terms: <button class="tip" aria-expanded="false" aria-controls="id"> shows or hides #id
     + `document.addEventListener('click',function(e){var b=e.target.closest&&e.target.closest('button.tip[aria-controls]');if(!b)return;e.preventDefault();`
     + `var p=document.getElementById(b.getAttribute('aria-controls'));if(!p)return;var o=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',String(o));p.hidden=!o})</script>`;
@@ -164,7 +194,14 @@ cpSync(cssPath, `${OUT}/assets/site.css`);
 
 // site data every page can read: tool list with URLs and labels (used by the home page)
 const siteData = {};
-for (const l of LANGS) siteData[l] = tools.map(t => ({ id: t.id, url: urlOf(t, l), nav: t.nav[l], title: t.title[l], description: t.description[l], card: t.card?.[l] || t.description[l] }));
+for (const l of LANGS) siteData[l] = tools.map(t => ({ id: t.id, group: t.group, url: urlOf(t, l), nav: t.nav[l], title: t.title[l], description: t.description[l], card: t.card?.[l] || t.description[l] }));
+// home page tool cards, one headed list per menu group (icon: src/pages/<tool>/icon.svg if present)
+const toolCards = lang => `<div class="tc-groups">` + GROUPS_USED().map(g => `<section class="tc-group" aria-labelledby="tcg-${g}"><h3 class="tc-gh" id="tcg-${g}">${esc(frame[lang].groups[g])}</h3><ul class="tool-cards">`
+  + toolsIn(g).map(t => {
+    const icon = existsSync(`${t.dir}/icon.svg`) ? `<img src="/assets/${t.id}/icon.svg" alt="" width="64" height="64">` : '';
+    return `<li><a href="${urlOf(t, lang)}">${icon}`
+      + `<span class="tc-title">${esc(t.nav[lang])}</span><span class="tc-text">${esc(t.card?.[lang] || t.description[lang])}</span></a></li>`;
+  }).join('') + `</ul></section>`).join('') + `</div>`;
 
 for (const page of pages) {
   // extra files next to page.html go to /assets/<id>/
@@ -177,12 +214,7 @@ for (const page of pages) {
     let body = fillPage(page, lang);
     if (body.includes('<!--HELP-LINKS-->')) body = body.replace('<!--HELP-LINKS-->', helpLinks(page, lang, body));
     body = body.replace('<!--TOOLS-->', `<script type="application/json" id="site-tools">${JSON.stringify(siteData[lang]).replace(/</g, '\\u003c')}</script>`);
-    // static tool cards for the home page (icon: src/pages/<tool>/icon.svg if present)
-    body = body.replace('<!--TOOL-CARDS-->', `<ul class="tool-cards">` + tools.map(t => {
-      const icon = existsSync(`${t.dir}/icon.svg`) ? `<img src="/assets/${t.id}/icon.svg" alt="" width="64" height="64">` : '';
-      return `<li><a href="${urlOf(t, lang)}">${icon}`
-        + `<span class="tc-title">${esc(t.nav[lang])}</span><span class="tc-text">${esc(t.card?.[lang] || t.description[lang])}</span></a></li>`;
-    }).join('') + `</ul>`);
+    body = body.replace('<!--TOOL-CARDS-->', toolCards(lang));
     const html = head(page, lang)
       + `<body class="page-${page.kind} tool-${page.id}">`
       + header(page, lang)

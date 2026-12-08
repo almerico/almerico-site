@@ -1,14 +1,18 @@
 # almerico.org
 
 Free, sign-up-free tools for parents, teachers and therapists, mostly things to print,
-in four languages: Russian, Ukrainian, English and French.
+in four languages: English, French, Ukrainian and Russian.
 
-| Tool | ru | uk | en | fr |
-|---|---|---|---|---|
-| Handwriting / tracing sheets | [/ru/propisi/](https://almerico.org/ru/propisi/) | [/uk/propysy/](https://almerico.org/uk/propysy/) | [/en/name-tracing/](https://almerico.org/en/name-tracing/) | [/fr/ecriture/](https://almerico.org/fr/ecriture/) |
-| Visual schedules and communication boards | /ru/raspisanie/ | /uk/rozklad/ | /en/visual-schedule/ | /fr/horaire-visuel/ |
-| Reading by syllables | /ru/po-slogam/ | /uk/po-skladakh/ | /en/syllables/ | /fr/syllabes/ |
-| Spelling / dictation practice | /ru/diktant/ | /uk/dyktant/ | /en/spelling/ | /fr/dictee/ |
+| Group | Tool | en | fr | uk | ru |
+|---|---|---|---|---|---|
+| Writing and reading | Tracing sheets | [/en/name-tracing/](https://almerico.org/en/name-tracing/) | /fr/ecriture/ | /uk/propysy/ | /ru/propisi/ |
+| | Lined and grid paper | /en/lined-paper/ | /fr/papier-ligne/ | /uk/kosa-liniia/ | /ru/kosaya-lineyka/ |
+| | Reading by syllables | /en/syllables/ | /fr/syllabes/ | /uk/po-skladakh/ | /ru/po-slogam/ |
+| | Spelling / dictation | /en/spelling/ | /fr/dictee/ | /uk/dyktant/ | /ru/diktant/ |
+| Visual supports | Schedules, step strips, boards | /en/visual-schedule/ | /fr/horaire-visuel/ | /uk/rozklad/ | /ru/raspisanie/ |
+| | Token boards and reward charts | /en/token-board/ | /fr/tableau-de-motivation/ | /uk/tablytsia-zaokhochen/ | /ru/tablitsa-pooshchreniy/ |
+| | Picture stories | /en/picture-stories/ | /fr/histoires-en-images/ | /uk/istorii-v-kartynkakh/ | /ru/istorii-v-kartinkakh/ |
+| | "All about me" passport | /en/all-about-me/ | /fr/fiche-de-presentation/ | /uk/pasport-dytyny/ | /ru/pasport-rebenka/ |
 
 Everything runs in the browser: no accounts, cookies, analytics or ads.
 

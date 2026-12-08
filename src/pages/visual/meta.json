@@ -1,6 +1,7 @@
 {
   "kind": "tool",
-  "order": 2,
+  "group": "support",
+  "order": 40,
   "slug": { "ru": "raspisanie", "uk": "rozklad", "en": "visual-schedule", "fr": "horaire-visuel" },
   "nav": { "ru": "Расписание", "uk": "Розклад", "en": "Schedules", "fr": "Horaires" },
   "title": {
@@ -10,16 +11,16 @@
     "fr": "Horaire visuel et pictogrammes à imprimer, gratuit"
   },
   "description": {
-    "ru": "Визуальное расписание из картинок, доска «сначала – потом», доски выбора и общения, карточки на липучки. Печать и PDF бесплатно, без регистрации.",
-    "uk": "Візуальний розклад з картинок, дошка «спочатку – потім», дошки вибору і спілкування, картки на липучки. Друк і PDF безкоштовно, без реєстрації.",
-    "en": "Free visual schedule printable: picture schedules, first then board, choice and communication boards, picture cards. ARASAAC pictograms, no sign-up.",
-    "fr": "Créez un horaire visuel, un tableau d’abord-ensuite, de choix ou de communication et des pictogrammes à imprimer. Gratuit, sans inscription."
+    "ru": "Визуальное расписание из картинок, пошаговые полоски (туалет, мытьё рук), доска «сначала – потом», доски выбора и общения. Печать и PDF бесплатно.",
+    "uk": "Візуальний розклад з картинок, покрокові смужки (туалет, миття рук), дошка «спочатку – потім», дошки вибору й спілкування. Друк і PDF безкоштовно.",
+    "en": "Free visual schedule maker: picture schedules, step-by-step strips (toilet, handwashing), first then, choice and communication boards. No sign-up.",
+    "fr": "Horaire visuel, bande d’étapes (toilettes, lavage des mains), tableaux d’abord-ensuite, de choix ou de communication à imprimer. Gratuit, sans compte."
   },
   "card": {
-    "ru": "Расписание дня из картинок, «сначала – потом», доски выбора и общения, карточки на липучки.",
-    "uk": "Розклад дня з картинок, «спочатку – потім», дошки вибору і спілкування, картки на липучки.",
-    "en": "Picture schedules, first/then and choice boards, communication boards and cards to cut out.",
-    "fr": "Horaires en images, tableaux d’abord-ensuite, de choix et de communication, cartes à découper."
+    "ru": "Расписание дня из картинок, пошаговые полоски для туалета и мытья рук, «сначала – потом», доски выбора и общения.",
+    "uk": "Розклад дня з картинок, покрокові смужки для туалету й миття рук, «спочатку – потім», дошки вибору і спілкування.",
+    "en": "Picture schedules, step-by-step strips for the toilet or handwashing, first/then and choice boards, communication boards.",
+    "fr": "Horaires en images, bandes d’étapes pour les toilettes ou le lavage des mains, tableaux d’abord-ensuite, de choix et de communication."
   },
   "fonts": ["Andika:wght@400;700"],
   "credits": {

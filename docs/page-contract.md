@@ -24,7 +24,8 @@ change there, say so in your report.
 ```json
 {
   "kind": "tool",
-  "order": 2,
+  "group": "support",
+  "order": 40,
   "slug":        { "ru": "raspisanie", "uk": "rozklad", "en": "visual-schedule", "fr": "horaire-visuel" },
   "nav":         { "ru": "Расписание", "uk": "Розклад", "en": "Schedules", "fr": "Horaires" },
   "title":       { "ru": "…", "uk": "…", "en": "…", "fr": "…" },
@@ -40,6 +41,12 @@ change there, say so in your report.
 - `fonts`: Google Fonts family specs, SIL OFL only. Golos Text (UI font) is always loaded.
   ru/uk need Cyrillic coverage.
 - `nav` is short (one word if possible): it sits in the top menu next to the other tools.
+- `group` and `order` place the tool in the menu. The groups are listed, with their names in each
+  language, under `groups` in `src/shared/frame.json`: `write` (writing and reading: tracing 10,
+  paper 15, syllables 20, spelling 30) and `support` (visual supports: schedules 40, reward charts 50,
+  stories 60, about me 70). The header shows both groups as a labelled row on screens 900px and
+  wider and folds them behind a "Tools" button below that; the footer and the home page list every
+  tool by group. A new group needs a name in all four languages in `frame.json`.
 
 ## page.html structure
 

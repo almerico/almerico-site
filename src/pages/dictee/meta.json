@@ -1,6 +1,7 @@
 {
   "kind": "tool",
-  "order": 4,
+  "group": "write",
+  "order": 30,
   "slug": { "ru": "diktant", "uk": "dyktant", "en": "spelling", "fr": "dictee" },
   "nav": { "ru": "Диктант", "uk": "Диктант", "en": "Spelling", "fr": "Dictée" },
   "title": {

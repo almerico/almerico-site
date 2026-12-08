@@ -1,6 +1,7 @@
 {
   "kind": "tool",
-  "order": 3,
+  "group": "write",
+  "order": 20,
   "slug": { "ru": "po-slogam", "uk": "po-skladakh", "en": "syllables", "fr": "syllabes" },
   "nav": { "ru": "По слогам", "uk": "По складах", "en": "Syllables", "fr": "Syllabes" },
   "title": {

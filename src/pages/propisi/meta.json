@@ -1,6 +1,7 @@
 {
   "kind": "tool",
-  "order": 1,
+  "group": "write",
+  "order": 10,
   "slug": { "ru": "propisi", "uk": "propysy", "en": "name-tracing", "fr": "ecriture" },
   "nav": { "ru": "Прописи", "uk": "Прописи", "en": "Tracing", "fr": "Écriture" },
   "title": {
