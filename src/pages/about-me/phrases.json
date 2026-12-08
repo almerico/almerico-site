@@ -1,0 +1,346 @@
+{
+"about": "Phrase bank for the All about me passport (almerico.org). Every phrase is written natively in en, fr, uk and ru with the same meaning, in the child's voice, present tense and without gendered forms (no past tense, no adjectives that agree with 'I'). Staff-facing requests use the polite plural (vous / ви / вы). 'pic' is an ARASAAC pictogram id (Sergio Palao, Government of Aragón, CC BY-NC-SA 4.0): https://static.arasaac.org/pictograms/{id}/{id}_500.png. Needs native-speaker review before wide use.",
+"sheet": {
+ "en": {
+  "doc": "All about me", "callMe": "Please call me", "age": "Age", "updated": "Updated",
+  "sp": {"one": "I speak", "many": "I speak"}, "un": {"one": "I understand", "many": "I understand"}, "fam": {"one": "My family speaks", "many": "My family speaks"},
+  "by": "Written by the parent in {l}. Not translated.", "byL": {"en": "English", "fr": "French", "uk": "Ukrainian", "ru": "Russian"},
+  "healthNote": "Written by the parent. This is not a medical record: please check with the family.",
+  "allergies": "Allergies", "conditions": "Diagnoses and conditions", "medicines": "Medicines",
+  "foodsYes": "Foods I eat", "foodsNo": "Foods I don’t eat", "toiletWord": "My word for the toilet",
+  "cName": "Name", "cPhone": "Phone", "cLang": "Speaks", "cDoc": "Family doctor or clinic",
+  "procNote": "These are my wishes. The care team will say what is possible for each test or procedure.",
+  "example": "Example", "hi": "Hi! My name is", "emerg": "In an emergency, call",
+  "cutFold": "Cut along the dashed line, fold in the middle, then glue or laminate.", "fold": "fold",
+  "credit": "Pictograms: Sergio Palao. Origin: ARASAAC (arasaac.org). Licence: CC BY-NC-SA. Owner: Government of Aragón (Spain).",
+  "iSpeak": "I speak {l}.", "iCall": "Please call an interpreter.", "iSelf": "I speak English.", "iChild": "Please don’t ask my child to interpret.", "iTitle": "Interpreter"
+ },
+ "fr": {
+  "doc": "Tout sur moi", "callMe": "Appelez-moi", "age": "Âge", "updated": "Mis à jour le",
+  "sp": {"one": "Je parle", "many": "Je parle"}, "un": {"one": "Je comprends", "many": "Je comprends"}, "fam": {"one": "Ma famille parle", "many": "Ma famille parle"},
+  "by": "Écrit par le parent en {l}. Non traduit.", "byL": {"en": "anglais", "fr": "français", "uk": "ukrainien", "ru": "russe"},
+  "healthNote": "Rédigé par le parent. Ce n’est pas un dossier médical : vérifiez auprès de la famille.",
+  "allergies": "Allergies", "conditions": "Diagnostics et problèmes de santé", "medicines": "Médicaments",
+  "foodsYes": "Ce que je mange", "foodsNo": "Ce que je ne mange pas", "toiletWord": "Mon mot pour les toilettes",
+  "cName": "Nom", "cPhone": "Téléphone", "cLang": "Langue", "cDoc": "Médecin de famille ou clinique",
+  "procNote": "Ce sont mes souhaits. L’équipe soignante dira ce qui est possible pour chaque examen ou soin.",
+  "example": "Exemple", "hi": "Bonjour ! Je m’appelle", "emerg": "En cas d’urgence, appelez",
+  "cutFold": "Découpez le long du pointillé, pliez au milieu, puis collez ou plastifiez.", "fold": "pli",
+  "credit": "Pictogrammes : Sergio Palao. Origine : ARASAAC (arasaac.org). Licence : CC BY-NC-SA. Propriétaire : Gouvernement d’Aragon (Espagne).",
+  "iSpeak": "Je parle {l}.", "iCall": "Pouvez-vous appeler un interprète, s’il vous plaît ?", "iSelf": "Je parle français.", "iChild": "Merci de ne pas demander à mon enfant de servir d’interprète.", "iTitle": "Interprète"
+ },
+ "uk": {
+  "doc": "Усе про мене", "callMe": "Називайте мене", "age": "Вік", "updated": "Оновлено",
+  "sp": {"one": "Мова, якою я говорю", "many": "Мови, якими я говорю"}, "un": {"one": "Мова, яку я розумію", "many": "Мови, які я розумію"}, "fam": {"one": "Мова моєї родини", "many": "Мови моєї родини"},
+  "by": "Написали батьки {l}. Без перекладу.", "byL": {"en": "англійською", "fr": "французькою", "uk": "українською", "ru": "російською"},
+  "healthNote": "Це написали батьки. Це не медичний документ: уточніть у родини.",
+  "allergies": "Алергії", "conditions": "Діагнози і стан здоров’я", "medicines": "Ліки",
+  "foodsYes": "Що я їм", "foodsNo": "Чого я не їм", "toiletWord": "Як я називаю туалет",
+  "cName": "Ім’я", "cPhone": "Телефон", "cLang": "Мова", "cDoc": "Сімейний лікар або клініка",
+  "procNote": "Це мої побажання. Медична команда скаже, що можливо під час кожного обстеження чи процедури.",
+  "example": "Приклад", "hi": "Привіт! Мене звати", "emerg": "У разі небезпеки телефонуйте",
+  "cutFold": "Виріжте по пунктиру, складіть навпіл, потім склейте або заламінуйте.", "fold": "згин",
+  "credit": "Піктограми: Серхіо Палао. Джерело: ARASAAC (arasaac.org). Ліцензія: CC BY-NC-SA. Власник: Уряд Арагону (Іспанія).",
+  "iSpeak": "Моя мова: {l}.", "iCall": "Будь ласка, покличте перекладача.", "iSelf": "Я розмовляю українською.", "iChild": "Будь ласка, не просіть мою дитину перекладати.", "iTitle": "Перекладач"
+ },
+ "ru": {
+  "doc": "Всё обо мне", "callMe": "Называйте меня", "age": "Возраст", "updated": "Обновлено",
+  "sp": {"one": "Язык, на котором я говорю", "many": "Языки, на которых я говорю"}, "un": {"one": "Язык, который я понимаю", "many": "Языки, которые я понимаю"}, "fam": {"one": "Язык моей семьи", "many": "Языки моей семьи"},
+  "by": "Написано родителями на {l} языке. Без перевода.", "byL": {"en": "английском", "fr": "французском", "uk": "украинском", "ru": "русском"},
+  "healthNote": "Это написали родители. Это не медицинский документ: уточните у семьи.",
+  "allergies": "Аллергии", "conditions": "Диагнозы и состояние здоровья", "medicines": "Лекарства",
+  "foodsYes": "Что я ем", "foodsNo": "Чего я не ем", "toiletWord": "Как я называю туалет",
+  "cName": "Имя", "cPhone": "Телефон", "cLang": "Язык", "cDoc": "Семейный врач или клиника",
+  "procNote": "Это мои пожелания. Медицинская команда скажет, что возможно при каждом обследовании или процедуре.",
+  "example": "Пример", "hi": "Привет! Меня зовут", "emerg": "В экстренном случае звоните",
+  "cutFold": "Вырежьте по пунктиру, сложите пополам, затем склейте или заламинируйте.", "fold": "сгиб",
+  "credit": "Пиктограммы: Серхио Палао. Источник: ARASAAC (arasaac.org). Лицензия: CC BY-NC-SA. Владелец: Правительство Арагона (Испания).",
+  "iSpeak": "Мой язык: {l}.", "iCall": "Пожалуйста, позовите переводчика.", "iSelf": "Я говорю по-русски.", "iChild": "Пожалуйста, не просите моего ребёнка переводить.", "iTitle": "Переводчик"
+ }
+},
+"rel": [
+ {"id": "mom", "en": "mother", "fr": "mère", "uk": "мама", "ru": "мама"},
+ {"id": "dad", "en": "father", "fr": "père", "uk": "тато", "ru": "папа"},
+ {"id": "gma", "en": "grandmother", "fr": "grand-mère", "uk": "бабуся", "ru": "бабушка"},
+ {"id": "gpa", "en": "grandfather", "fr": "grand-père", "uk": "дідусь", "ru": "дедушка"},
+ {"id": "aunt", "en": "aunt", "fr": "tante", "uk": "тітка", "ru": "тётя"},
+ {"id": "uncle", "en": "uncle", "fr": "oncle", "uk": "дядько", "ru": "дядя"},
+ {"id": "sis", "en": "sister", "fr": "sœur", "uk": "сестра", "ru": "сестра"},
+ {"id": "bro", "en": "brother", "fr": "frère", "uk": "брат", "ru": "брат"},
+ {"id": "foster", "en": "foster parent", "fr": "parent d’accueil", "uk": "прийомні батьки", "ru": "приёмные родители"},
+ {"id": "guard", "en": "guardian", "fr": "tuteur ou tutrice", "uk": "опікун", "ru": "опекун"},
+ {"id": "friend", "en": "family friend", "fr": "ami de la famille", "uk": "друг родини", "ru": "друг семьи"}
+],
+"sections": [
+ {"id": "me", "pic": 6632, "t": {"en": "About me", "fr": "À propos de moi", "uk": "Про мене", "ru": "Обо мне"}, "groups": [
+  {"id": "me", "items": [
+   {"id": "aut", "pic": 6632, "en": "I am autistic.", "fr": "Je suis autiste.", "uk": "У мене аутизм.", "ru": "У меня аутизм."},
+   {"id": "invis", "pic": 6632, "en": "Some of my needs are not easy to see.", "fr": "Certains de mes besoins ne se voient pas.", "uk": "Деякі мої потреби не видно з першого погляду.", "ru": "Некоторые мои потребности не видны с первого взгляда."},
+   {"id": "newc", "pic": 2392, "en": "My family is new to this country.", "fr": "Ma famille vient d’arriver dans ce pays.", "uk": "Моя родина нещодавно переїхала в цю країну.", "ru": "Моя семья недавно переехала в эту страну."},
+   {"id": "glasses", "pic": 3329, "en": "I wear glasses.", "fr": "Je porte des lunettes.", "uk": "Я ношу окуляри.", "ru": "Я ношу очки."},
+   {"id": "hearing", "pic": 5912, "en": "I wear hearing aids.", "fr": "Je porte des appareils auditifs.", "uk": "Я ношу слухові апарати.", "ru": "Я ношу слуховые аппараты."},
+   {"id": "wheel", "pic": 6212, "en": "I use a wheelchair.", "fr": "Je me déplace en fauteuil roulant.", "uk": "Я пересуваюся на візку.", "ru": "Я передвигаюсь на коляске."}
+  ]}
+ ]},
+ {"id": "com", "pic": 6517, "t": {"en": "How I communicate", "fr": "Comment je communique", "uk": "Як я спілкуюся", "ru": "Как я общаюсь"}, "groups": [
+  {"id": "com", "items": [
+   {"id": "sent", "pic": 6517, "en": "I talk in sentences.", "fr": "Je parle en phrases complètes.", "uk": "Я говорю реченнями.", "ru": "Я говорю предложениями."},
+   {"id": "words", "pic": 6517, "en": "I use a few words or short phrases.", "fr": "J’utilise quelques mots ou de courtes phrases.", "uk": "Я говорю окремими словами або короткими фразами.", "ru": "Я говорю отдельными словами или короткими фразами."},
+   {"id": "nowords", "pic": 6517, "en": "I don’t talk with words.", "fr": "Je ne parle pas avec des mots.", "uk": "Я не розмовляю словами.", "ru": "Я не говорю словами."},
+   {"id": "under", "pic": 6572, "en": "I understand more than I can say.", "fr": "Je comprends plus de choses que je ne peux en dire.", "uk": "Я розумію більше, ніж можу сказати.", "ru": "Я понимаю больше, чем могу сказать."},
+   {"id": "noans", "pic": 6572, "en": "I may not answer when you talk to me.", "fr": "Il m’arrive de ne pas répondre quand on me parle.", "uk": "Я можу не відповідати, коли до мене звертаються.", "ru": "Я могу не отвечать, когда ко мне обращаются."},
+   {"id": "echo", "pic": 37163, "en": "I may repeat words or phrases I have heard.", "fr": "Il m’arrive de répéter des mots ou des phrases que j’ai entendus.", "uk": "Я можу повторювати почуті слова чи фрази.", "ru": "Я могу повторять услышанные слова или фразы."},
+   {"id": "pics", "pic": 6222, "en": "I use pictures to communicate.", "fr": "J’utilise des images pour communiquer.", "uk": "Я спілкуюся за допомогою картинок.", "ru": "Я общаюсь с помощью картинок."},
+   {"id": "signs", "pic": 11754, "en": "I use signs or gestures.", "fr": "J’utilise des signes ou des gestes.", "uk": "Я користуюся жестами.", "ru": "Я пользуюсь жестами."},
+   {"id": "aac", "pic": 24707, "en": "I use a communication device or app.", "fr": "J’utilise un appareil ou une application de communication.", "uk": "Я користуюся пристроєм або застосунком для спілкування.", "ru": "Я пользуюсь устройством или приложением для общения."},
+   {"id": "lead", "pic": 2928, "en": "I may take your hand and lead you to what I want.", "fr": "Il m’arrive de prendre votre main pour vous amener vers ce que je veux.", "uk": "Я можу взяти вас за руку й підвести до того, що хочу.", "ru": "Я могу взять вас за руку и подвести к тому, что хочу."},
+   {"id": "time", "pic": 8109, "en": "I need extra time to answer.", "fr": "J’ai besoin de plus de temps pour répondre.", "uk": "Мені потрібно більше часу, щоб відповісти.", "ru": "Мне нужно больше времени, чтобы ответить."},
+   {"id": "harder", "pic": 36341, "en": "Talking is harder for me when I am worried, tired or in pain.", "fr": "J’ai plus de mal à parler quand je m’inquiète, quand je suis à bout ou quand j’ai mal.", "uk": "Коли я хвилююся, втомлююся або мені боляче, мені важче говорити.", "ru": "Когда я волнуюсь, устаю или мне больно, мне труднее говорить."},
+   {"id": "literal", "pic": 6572, "en": "I take words literally. Please say exactly what you mean.", "fr": "Je comprends les mots au pied de la lettre. Dites exactement ce que vous voulez dire.", "uk": "Я розумію слова буквально. Кажіть прямо те, що маєте на увазі.", "ru": "Я понимаю слова буквально. Говорите прямо то, что имеете в виду."}
+  ]},
+  {"id": "yes", "t": {"en": "How I say yes", "fr": "Comment je dis oui", "uk": "Як я кажу «так»", "ru": "Как я говорю «да»"}, "items": [
+   {"id": "y_nod", "pic": 5584, "en": "I nod.", "fr": "Je hoche la tête.", "uk": "Я киваю.", "ru": "Я киваю."},
+   {"id": "y_say", "pic": 5584, "en": "I say “yes”.", "fr": "Je dis « oui ».", "uk": "Я кажу «так».", "ru": "Я говорю «да»."},
+   {"id": "y_sign", "pic": 11754, "en": "I sign “yes”.", "fr": "Je fais le signe « oui ».", "uk": "Я показую «так» жестом.", "ru": "Я показываю «да» жестом."},
+   {"id": "y_card", "pic": 5584, "en": "I point to a “yes” picture.", "fr": "Je montre l’image « oui ».", "uk": "Я показую на картинку «так».", "ru": "Я показываю на картинку «да»."},
+   {"id": "y_reach", "pic": 2928, "en": "I reach for it or take it.", "fr": "Je tends la main vers l’objet ou je le prends.", "uk": "Я тягнуся до предмета або беру його.", "ru": "Я тянусь к предмету или беру его."},
+   {"id": "y_smile", "pic": 35533, "en": "I smile.", "fr": "Je souris.", "uk": "Я всміхаюся.", "ru": "Я улыбаюсь."},
+   {"id": "y_all", "pic": 6483, "en": "I may say “yes” to everything. Please check by offering two choices.", "fr": "Il m’arrive de dire « oui » à tout. Vérifiez en me proposant deux choix.", "uk": "Я можу казати «так» на все. Перевірте, запропонувавши два варіанти.", "ru": "Я могу говорить «да» на всё. Проверьте, предложив два варианта."}
+  ]},
+  {"id": "no", "t": {"en": "How I say no", "fr": "Comment je dis non", "uk": "Як я кажу «ні»", "ru": "Как я говорю «нет»"}, "items": [
+   {"id": "n_shake", "pic": 5526, "en": "I shake my head.", "fr": "Je fais non de la tête.", "uk": "Я хитаю головою.", "ru": "Я мотаю головой."},
+   {"id": "n_say", "pic": 5526, "en": "I say “no”.", "fr": "Je dis « non ».", "uk": "Я кажу «ні».", "ru": "Я говорю «нет»."},
+   {"id": "n_sign", "pic": 11754, "en": "I sign “no”.", "fr": "Je fais le signe « non ».", "uk": "Я показую «ні» жестом.", "ru": "Я показываю «нет» жестом."},
+   {"id": "n_card", "pic": 5526, "en": "I point to a “no” picture.", "fr": "Je montre l’image « non ».", "uk": "Я показую на картинку «ні».", "ru": "Я показываю на картинку «нет»."},
+   {"id": "n_push", "pic": 7196, "en": "I push it away.", "fr": "Je repousse ce qu’on me propose.", "uk": "Я відштовхую від себе.", "ru": "Я отталкиваю от себя."},
+   {"id": "n_leave", "pic": 8142, "en": "I turn away or walk away.", "fr": "Je me détourne ou je m’en vais.", "uk": "Я відвертаюся або йду геть.", "ru": "Я отворачиваюсь или ухожу."},
+   {"id": "n_cry", "pic": 35545, "en": "I cry or shout.", "fr": "Je pleure ou je crie.", "uk": "Я плачу або кричу.", "ru": "Я плачу или кричу."}
+  ]}
+ ]},
+ {"id": "lang", "pic": 3345, "t": {"en": "Languages", "fr": "Langues", "uk": "Мови", "ru": "Языки"}, "groups": [
+  {"id": "lang", "items": [
+   {"id": "learn_en", "pic": 6517, "en": "I am learning English.", "fr": "J’apprends l’anglais.", "uk": "Я вчу англійську.", "ru": "Я учу английский."},
+   {"id": "learn_fr", "pic": 6517, "en": "I am learning French.", "fr": "J’apprends le français.", "uk": "Я вчу французьку.", "ru": "Я учу французский."},
+   {"id": "interp", "pic": 2392, "en": "My family needs an interpreter for important conversations.", "fr": "Ma famille a besoin d’un interprète pour les conversations importantes.", "uk": "Моїй родині потрібен перекладач для важливих розмов.", "ru": "Моей семье нужен переводчик для важных разговоров."},
+   {"id": "noint", "pic": 5526, "en": "Please don’t ask me to interpret for my family.", "fr": "Ne me demandez pas de servir d’interprète pour ma famille.", "uk": "Будь ласка, не просіть мене перекладати для моєї родини.", "ru": "Пожалуйста, не просите меня переводить для моей семьи."}
+  ]}
+ ]},
+ {"id": "like", "pic": 37826, "t": {"en": "Things I like", "fr": "Ce que j’aime", "uk": "Що я люблю", "ru": "Что я люблю"}, "groups": [
+  {"id": "like", "items": [
+   {"id": "l_music", "pic": 2746, "en": "Music and songs", "fr": "La musique et les chansons", "uk": "Музика й пісні", "ru": "Музыка и песни"},
+   {"id": "l_books", "pic": 7141, "en": "Books and stories", "fr": "Les livres et les histoires", "uk": "Книжки й казки", "ru": "Книжки и сказки"},
+   {"id": "l_videos", "pic": 8089, "en": "Cartoons and videos", "fr": "Les dessins animés et les vidéos", "uk": "Мультики й відео", "ru": "Мультики и видео"},
+   {"id": "l_tablet", "pic": 29151, "en": "Games on a tablet or phone", "fr": "Les jeux sur tablette ou téléphone", "uk": "Ігри на планшеті чи телефоні", "ru": "Игры на планшете или телефоне"},
+   {"id": "l_draw", "pic": 8088, "en": "Drawing and colouring", "fr": "Le dessin et le coloriage", "uk": "Малювання й розмальовки", "ru": "Рисование и раскраски"},
+   {"id": "l_cars", "pic": 2339, "en": "Cars, trains and buses", "fr": "Les autos, les trains et les autobus", "uk": "Машинки, потяги й автобуси", "ru": "Машинки, поезда и автобусы"},
+   {"id": "l_animals", "pic": 2517, "en": "Animals", "fr": "Les animaux", "uk": "Тварини", "ru": "Животные"},
+   {"id": "l_blocks", "pic": 9813, "en": "Building blocks and puzzles", "fr": "Les blocs et les casse-tête", "uk": "Конструктор і пазли", "ru": "Конструктор и пазлы"},
+   {"id": "l_bubbles", "pic": 6945, "en": "Water and bubbles", "fr": "L’eau et les bulles de savon", "uk": "Вода й мильні бульбашки", "ru": "Вода и мыльные пузыри"},
+   {"id": "l_outside", "pic": 2859, "en": "Playing outside, swings and slides", "fr": "Jouer dehors, les balançoires et les glissades", "uk": "Гратися надворі, гойдалки й гірки", "ru": "Играть на улице, качели и горки"},
+   {"id": "l_swim", "pic": 3142, "en": "Swimming and bath time", "fr": "La baignade et le bain", "uk": "Плавання й купання", "ru": "Плавание и купание"},
+   {"id": "l_letters", "pic": 36373, "en": "Letters and numbers", "fr": "Les lettres et les chiffres", "uk": "Букви й цифри", "ru": "Буквы и цифры"},
+   {"id": "l_jokes", "pic": 13354, "en": "Funny songs and jokes", "fr": "Les chansons drôles et les blagues", "uk": "Веселі пісеньки й жарти", "ru": "Весёлые песенки и шутки"},
+   {"id": "l_move", "pic": 2719, "en": "Running, jumping and spinning", "fr": "Courir, sauter et tourner", "uk": "Бігати, стрибати й крутитися", "ru": "Бегать, прыгать и кружиться"},
+   {"id": "l_quiet", "pic": 38050, "en": "Quiet time in my own space", "fr": "Un moment calme dans mon coin", "uk": "Тиша і свій куточок", "ru": "Тишина и свой уголок"},
+   {"id": "l_hugs", "pic": 4550, "en": "Hugs from people I know", "fr": "Les câlins des personnes que je connais", "uk": "Обійми близьких людей", "ru": "Объятия близких людей"}
+  ]}
+ ]},
+ {"id": "upset", "pic": 36341, "t": {"en": "Things that upset me", "fr": "Ce qui me perturbe", "uk": "Що мене засмучує", "ru": "Что меня расстраивает"}, "groups": [
+  {"id": "upset", "items": [
+   {"id": "u_noise", "pic": 7157, "en": "Loud or sudden noises", "fr": "Les bruits forts ou soudains", "uk": "Гучні або раптові звуки", "ru": "Громкие или резкие звуки"},
+   {"id": "u_alarm", "pic": 7157, "en": "Alarms, sirens and beeping machines", "fr": "Les alarmes, les sirènes et les bips des appareils", "uk": "Сирени, сигнали й пищання апаратів", "ru": "Сирены, сигналы и писк аппаратов"},
+   {"id": "u_dryer", "pic": 7157, "en": "Hand dryers and vacuum cleaners", "fr": "Les sèche-mains et les aspirateurs", "uk": "Сушарки для рук і пилососи", "ru": "Сушилки для рук и пылесосы"},
+   {"id": "u_touch", "pic": 11595, "en": "Being touched without warning", "fr": "Qu’on me touche sans prévenir", "uk": "Коли мене торкаються без попередження", "ru": "Когда меня трогают без предупреждения"},
+   {"id": "u_held", "pic": 7196, "en": "Being held down or held still", "fr": "Qu’on me retienne ou qu’on m’immobilise", "uk": "Коли мене утримують", "ru": "Когда меня удерживают"},
+   {"id": "u_wait", "pic": 8109, "en": "Waiting", "fr": "L’attente", "uk": "Очікування", "ru": "Ожидание"},
+   {"id": "u_light", "pic": 6573, "en": "Bright or flashing lights", "fr": "Les lumières fortes ou clignotantes", "uk": "Яскраве або миготливе світло", "ru": "Яркий или мигающий свет"},
+   {"id": "u_crowd", "pic": 38445, "en": "Crowds and busy rooms", "fr": "La foule et les pièces bondées", "uk": "Натовп і людні приміщення", "ru": "Толпа и людные помещения"},
+   {"id": "u_change", "pic": 32488, "en": "Sudden changes to the plan", "fr": "Les changements de plan imprévus", "uk": "Раптові зміни планів", "ru": "Внезапные изменения планов"},
+   {"id": "u_new", "pic": 3116, "en": "New places and new people", "fr": "Les nouveaux endroits et les nouvelles personnes", "uk": "Нові місця й нові люди", "ru": "Новые места и новые люди"},
+   {"id": "u_masks", "pic": 9169, "en": "People in masks or uniforms", "fr": "Les personnes en masque ou en uniforme", "uk": "Люди в масках або формі", "ru": "Люди в масках или форме"},
+   {"id": "u_talk", "pic": 6517, "en": "Several people talking to me at once", "fr": "Plusieurs personnes qui me parlent en même temps", "uk": "Коли до мене говорять кілька людей одночасно", "ru": "Когда со мной говорят несколько человек сразу"},
+   {"id": "u_smell", "pic": 2887, "en": "Strong smells", "fr": "Les odeurs fortes", "uk": "Різкі запахи", "ru": "Резкие запахи"},
+   {"id": "u_clothes", "pic": 2309, "en": "Scratchy clothes and tags", "fr": "Les vêtements qui piquent et les étiquettes", "uk": "Колючий одяг і бирки", "ru": "Колючая одежда и бирки"},
+   {"id": "u_hair", "pic": 2591, "en": "Haircuts, nail cutting or hair washing", "fr": "La coupe des cheveux ou des ongles, le lavage des cheveux", "uk": "Стрижка, підстригання нігтів або миття голови", "ru": "Стрижка волос или ногтей, мытьё головы"}
+  ]},
+  {"id": "signs", "t": {"en": "Signs that it is too much for me", "fr": "Les signes que c’est trop pour moi", "uk": "Ознаки, що мені занадто важко", "ru": "Признаки того, что мне слишком тяжело"}, "items": [
+   {"id": "s_ears", "pic": 2871, "en": "I cover my ears.", "fr": "Je me bouche les oreilles.", "uk": "Я затуляю вуха.", "ru": "Я закрываю уши."},
+   {"id": "s_hide", "pic": 36341, "en": "I hide or try to run away.", "fr": "Je me cache ou j’essaie de m’enfuir.", "uk": "Я ховаюся або намагаюся втекти.", "ru": "Я прячусь или пытаюсь убежать."},
+   {"id": "s_cry", "pic": 35545, "en": "I cry or scream.", "fr": "Je pleure ou je crie.", "uk": "Я плачу або кричу.", "ru": "Я плачу или кричу."},
+   {"id": "s_quiet", "pic": 38050, "en": "I go very quiet and still.", "fr": "Je ne parle plus et je ne bouge plus.", "uk": "Я замовкаю і завмираю.", "ru": "Я замолкаю и замираю."},
+   {"id": "s_move", "pic": 8651, "en": "I move more: rocking, flapping my hands or pacing.", "fr": "Je bouge davantage : je me balance, je bats des mains ou je fais les cent pas.", "uk": "Я більше рухаюся: розгойдуюся, махаю руками або ходжу туди-сюди.", "ru": "Я больше двигаюсь: раскачиваюсь, машу руками или хожу туда-сюда."},
+   {"id": "s_repeat", "pic": 6517, "en": "I ask the same question again and again.", "fr": "Je pose la même question encore et encore.", "uk": "Я знову й знову ставлю те саме запитання.", "ru": "Я снова и снова задаю один и тот же вопрос."},
+   {"id": "s_hit", "pic": 35539, "en": "When it is too much, I may hit, kick or bite.", "fr": "Quand c’est trop, il m’arrive de frapper, de donner des coups de pied ou de mordre.", "uk": "Коли мені занадто важко, я можу вдарити, штовхнути ногою або вкусити.", "ru": "Когда мне слишком тяжело, я могу ударить, пнуть или укусить."},
+   {"id": "s_self", "pic": 2367, "en": "I may hurt myself, for example by hitting my head or biting my hand.", "fr": "Il m’arrive de me faire mal, par exemple en me cognant la tête ou en me mordant la main.", "uk": "Я можу робити собі боляче, наприклад битися головою або кусати руку.", "ru": "Я могу делать себе больно, например биться головой или кусать руку."}
+  ]},
+  {"id": "pain", "t": {"en": "How I show pain", "fr": "Comment je montre que j’ai mal", "uk": "Як я показую, що мені боляче", "ru": "Как я показываю, что мне больно"}, "items": [
+   {"id": "p_tell", "pic": 2367, "en": "I may not tell you that something hurts.", "fr": "Il m’arrive de ne pas dire que j’ai mal.", "uk": "Я можу не сказати, що мені боляче.", "ru": "Я могу не сказать, что мне больно."},
+   {"id": "p_laugh", "pic": 13354, "en": "I may laugh or smile when I am in pain.", "fr": "Il m’arrive de rire ou de sourire quand j’ai mal.", "uk": "Я можу сміятися чи всміхатися, коли мені боляче.", "ru": "Я могу смеяться или улыбаться, когда мне больно."},
+   {"id": "p_touch", "pic": 2367, "en": "I touch or hold the place that hurts.", "fr": "Je touche ou je tiens l’endroit qui fait mal.", "uk": "Я торкаюся місця, яке болить, або тримаюся за нього.", "ru": "Я трогаю место, которое болит, или держусь за него."},
+   {"id": "p_change", "pic": 36341, "en": "My behaviour changes: I move about more, or I withdraw.", "fr": "Mon comportement change : je m’agite ou je me replie sur moi.", "uk": "Моя поведінка змінюється: я більше метушуся або замикаюся в собі.", "ru": "Моё поведение меняется: я больше суечусь или замыкаюсь в себе."},
+   {"id": "p_point", "pic": 2928, "en": "I can point to where it hurts on a picture.", "fr": "Je peux montrer sur une image où j’ai mal.", "uk": "Я можу показати на картинці, де болить.", "ru": "Я могу показать на картинке, где болит."},
+   {"id": "p_family", "pic": 2392, "en": "My family can usually tell when I am in pain. Please ask them.", "fr": "Ma famille voit en général quand j’ai mal. Demandez-lui.", "uk": "Мої рідні зазвичай помічають, коли мені боляче. Запитайте їх.", "ru": "Мои близкие обычно замечают, когда мне больно. Спросите их."}
+  ]}
+ ]},
+ {"id": "calm", "pic": 31310, "t": {"en": "What helps me calm down", "fr": "Ce qui m’aide à me calmer", "uk": "Що допомагає мені заспокоїтися", "ru": "Что помогает мне успокоиться"}, "groups": [
+  {"id": "calm", "items": [
+   {"id": "c_quiet", "pic": 38050, "en": "A quiet place", "fr": "Un endroit calme", "uk": "Тихе місце", "ru": "Тихое место"},
+   {"id": "c_parent", "pic": 2458, "en": "A parent or someone I know nearby", "fr": "Un parent ou une personne que je connais près de moi", "uk": "Коли поруч мама, тато або хтось знайомий", "ru": "Когда рядом мама, папа или кто-то знакомый"},
+   {"id": "c_toy", "pic": 4945, "en": "My favourite toy or blanket", "fr": "Mon jouet ou ma couverture préférés", "uk": "Улюблена іграшка або ковдрочка", "ru": "Любимая игрушка или одеяльце"},
+   {"id": "c_ear", "pic": 37857, "en": "Ear defenders", "fr": "Un casque antibruit", "uk": "Шумозахисні навушники", "ru": "Шумоподавляющие наушники"},
+   {"id": "c_music", "pic": 5915, "en": "Music with headphones", "fr": "De la musique avec des écouteurs", "uk": "Музика в навушниках", "ru": "Музыка в наушниках"},
+   {"id": "c_song", "pic": 2746, "en": "A song I know", "fr": "Une chanson que je connais", "uk": "Знайома пісенька", "ru": "Знакомая песенка"},
+   {"id": "c_dim", "pic": 31310, "en": "Dim lights", "fr": "Une lumière tamisée", "uk": "Приглушене світло", "ru": "Приглушённый свет"},
+   {"id": "c_breathe", "pic": 34377, "en": "Slow breathing with someone", "fr": "Respirer lentement avec quelqu’un", "uk": "Повільно дихати разом із кимось", "ru": "Медленно дышать вместе с кем-то"},
+   {"id": "c_count", "pic": 2714, "en": "Counting", "fr": "Compter", "uk": "Рахувати", "ru": "Считать"},
+   {"id": "c_hug", "pic": 4550, "en": "A firm hug, only if I want one", "fr": "Un câlin serré, seulement si j’en ai envie", "uk": "Міцні обійми, але тільки якщо я хочу", "ru": "Крепкие объятия, но только если я хочу"},
+   {"id": "c_move", "pic": 8651, "en": "Moving: walking, rocking or jumping", "fr": "Bouger : marcher, me balancer ou sauter", "uk": "Рух: ходити, гойдатися або стрибати", "ru": "Движение: ходить, качаться или прыгать"},
+   {"id": "c_tablet", "pic": 29151, "en": "My tablet or a favourite video", "fr": "Ma tablette ou une vidéo que j’aime", "uk": "Мій планшет або улюблене відео", "ru": "Мой планшет или любимое видео"},
+   {"id": "c_fidget", "pic": 38124, "en": "Something to squeeze or fiddle with", "fr": "Quelque chose à presser ou à manipuler", "uk": "Щось, що можна м’яти або крутити в руках", "ru": "Что-то, что можно мять или крутить в руках"},
+   {"id": "c_space", "pic": 8109, "en": "Time, space and fewer words", "fr": "Du temps, de l’espace et moins de paroles", "uk": "Час, простір і менше слів", "ru": "Время, пространство и меньше слов"},
+   {"id": "c_snack", "pic": 4694, "en": "A drink or a snack", "fr": "Une boisson ou une collation", "uk": "Напій або перекус", "ru": "Напиток или перекус"}
+  ]}
+ ]},
+ {"id": "sense", "pic": 37857, "t": {"en": "My senses", "fr": "Mes sens", "uk": "Мої відчуття", "ru": "Мои ощущения"}, "groups": [
+  {"id": "sense", "items": [
+   {"id": "se_hear", "pic": 2871, "en": "My hearing is very sensitive.", "fr": "J’ai l’ouïe très sensible.", "uk": "У мене дуже чутливий слух.", "ru": "У меня очень чувствительный слух."},
+   {"id": "se_light", "pic": 6573, "en": "Bright light hurts my eyes.", "fr": "La lumière forte me fait mal aux yeux.", "uk": "Від яскравого світла мені болять очі.", "ru": "От яркого света у меня болят глаза."},
+   {"id": "se_touch", "pic": 2928, "en": "Light touch bothers me. A firm touch is easier.", "fr": "Un toucher léger me dérange. Un toucher ferme est plus facile.", "uk": "Легкі дотики мені неприємні. Упевнені дотики переношу легше.", "ru": "Лёгкие прикосновения мне неприятны. Уверенные прикосновения переношу легче."},
+   {"id": "se_move", "pic": 8651, "en": "I need to move a lot.", "fr": "J’ai besoin de beaucoup bouger.", "uk": "Мені потрібно багато рухатися.", "ru": "Мне нужно много двигаться."},
+   {"id": "se_pain", "pic": 2367, "en": "I may feel pain, heat or cold more, or less, than others.", "fr": "Je peux ressentir la douleur, le chaud ou le froid plus fort, ou moins fort, que les autres.", "uk": "Біль, тепло чи холод я можу відчувати сильніше або слабше, ніж інші.", "ru": "Боль, жару или холод я могу чувствовать сильнее или слабее, чем другие."},
+   {"id": "se_smell", "pic": 2887, "en": "I notice smells strongly. Some make me feel sick.", "fr": "Je sens les odeurs très fort. Certaines me donnent mal au cœur.", "uk": "Я дуже гостро відчуваю запахи. Від деяких мене нудить.", "ru": "Я очень остро чувствую запахи. От некоторых меня тошнит."},
+   {"id": "se_clothes", "pic": 2781, "en": "I may need to keep my own clothes on.", "fr": "J’ai parfois besoin de garder mes propres vêtements.", "uk": "Мені може знадобитися залишитися у своєму одязі.", "ru": "Мне может понадобиться остаться в своей одежде."},
+   {"id": "se_pull", "pic": 6243, "en": "I may pull off bandages, tape, stickers, wires or tubes.", "fr": "Il m’arrive d’arracher les pansements, le ruban adhésif, les autocollants, les fils ou les tubes.", "uk": "Я можу зривати пластирі, пов’язки, наліпки, дроти чи трубки.", "ru": "Я могу срывать пластыри, повязки, наклейки, провода или трубки."},
+   {"id": "se_mouth", "pic": 2663, "en": "I may put things in my mouth.", "fr": "Il m’arrive de mettre des objets dans ma bouche.", "uk": "Я можу тягнути речі до рота.", "ru": "Я могу тянуть предметы в рот."}
+  ]}
+ ]},
+ {"id": "safe", "pic": 7196, "t": {"en": "Keeping me safe", "fr": "Ma sécurité", "uk": "Моя безпека", "ru": "Моя безопасность"}, "groups": [
+  {"id": "safe", "items": [
+   {"id": "sa_run", "pic": 7196, "en": "I may run off without warning.", "fr": "Il m’arrive de partir en courant sans prévenir.", "uk": "Я можу раптово втекти.", "ru": "Я могу внезапно убежать."},
+   {"id": "sa_hide", "pic": 7196, "en": "I may hide.", "fr": "Il m’arrive de me cacher.", "uk": "Я можу сховатися.", "ru": "Я могу спрятаться."},
+   {"id": "sa_danger", "pic": 7196, "en": "I don’t always understand danger (roads, water, heights).", "fr": "Je ne comprends pas toujours le danger (la rue, l’eau, la hauteur).", "uk": "Я не завжди розумію небезпеку (дорога, вода, висота).", "ru": "Я не всегда понимаю опасность (дорога, вода, высота)."},
+   {"id": "sa_climb", "pic": 2859, "en": "I like to climb.", "fr": "J’aime grimper.", "uk": "Я люблю лазити.", "ru": "Я люблю лазать."},
+   {"id": "sa_name", "pic": 6572, "en": "I may not answer to my name.", "fr": "Il m’arrive de ne pas réagir à mon prénom.", "uk": "Я можу не відгукуватися на своє ім’я.", "ru": "Я могу не откликаться на своё имя."},
+   {"id": "sa_tell", "pic": 26479, "en": "I may not be able to say my name, address or phone number.", "fr": "Je ne peux pas toujours dire mon nom, mon adresse ou un numéro de téléphone.", "uk": "Я можу не змогти назвати своє ім’я, адресу чи номер телефону.", "ru": "Я могу не суметь назвать своё имя, адрес или номер телефона."},
+   {"id": "sa_adult", "pic": 2392, "en": "I need an adult with me at all times.", "fr": "J’ai besoin d’un adulte avec moi en permanence.", "uk": "Поруч зі мною завжди має бути дорослий.", "ru": "Рядом со мной всегда должен быть взрослый."},
+   {"id": "sa_door", "pic": 24021, "en": "Please keep doors and gates closed.", "fr": "Gardez les portes et les barrières fermées.", "uk": "Будь ласка, зачиняйте двері та хвіртки.", "ru": "Пожалуйста, закрывайте двери и калитки."}
+  ]}
+ ]},
+ {"id": "eat", "pic": 6456, "t": {"en": "Eating and drinking", "fr": "Manger et boire", "uk": "Їжа й пиття", "ru": "Еда и питьё"}, "groups": [
+  {"id": "eat", "items": [
+   {"id": "e_few", "pic": 6456, "en": "I eat only a few foods.", "fr": "Je mange seulement quelques aliments.", "uk": "Я їм лише кілька видів їжі.", "ru": "Я ем только несколько видов еды."},
+   {"id": "e_new", "pic": 6456, "en": "New foods are hard for me.", "fr": "Les nouveaux aliments sont difficiles pour moi.", "uk": "Нова їжа дається мені важко.", "ru": "Новая еда даётся мне с трудом."},
+   {"id": "e_tex", "pic": 6456, "en": "Some textures are hard for me: lumpy, mixed or soggy food.", "fr": "Certaines textures sont difficiles pour moi : les grumeaux, les aliments mélangés ou détrempés.", "uk": "Мені важко їсти деякі текстури: їжу з грудочками, змішану або розм’яклу.", "ru": "Мне трудно есть некоторые текстуры: еду с комочками, смешанную или размокшую."},
+   {"id": "e_apart", "pic": 6155, "en": "I don’t like foods touching each other on the plate.", "fr": "Je n’aime pas que les aliments se touchent dans l’assiette.", "uk": "Я не люблю, коли різна їжа на тарілці торкається.", "ru": "Я не люблю, когда разная еда на тарелке соприкасается."},
+   {"id": "e_cut", "pic": 6456, "en": "I need my food cut into small pieces.", "fr": "J’ai besoin qu’on coupe mes aliments en petits morceaux.", "uk": "Мені треба нарізати їжу маленькими шматочками.", "ru": "Мне нужно нарезать еду маленькими кусочками."},
+   {"id": "e_soft", "pic": 6456, "en": "I eat soft or puréed food.", "fr": "Je mange des aliments mous ou en purée.", "uk": "Я їм м’яку або перетерту їжу.", "ru": "Я ем мягкую или протёртую пищу."},
+   {"id": "e_help", "pic": 32648, "en": "I need help to eat.", "fr": "J’ai besoin d’aide pour manger.", "uk": "Мені потрібна допомога, щоб їсти.", "ru": "Мне нужна помощь, чтобы есть."},
+   {"id": "e_stay", "pic": 2392, "en": "Someone needs to stay with me while I eat.", "fr": "Quelqu’un doit rester avec moi pendant que je mange.", "uk": "Хтось має бути поруч, поки я їм.", "ru": "Кто-то должен быть рядом, пока я ем."},
+   {"id": "e_cup", "pic": 6061, "en": "I drink from a cup with a lid or through a straw.", "fr": "Je bois dans un gobelet à couvercle ou avec une paille.", "uk": "Я п’ю з поїльника або через трубочку.", "ru": "Я пью из поильника или через трубочку."},
+   {"id": "e_tell", "pic": 4962, "en": "I may not tell you when I am hungry or thirsty.", "fr": "Il m’arrive de ne pas dire quand j’ai faim ou soif.", "uk": "Я можу не сказати, що хочу їсти чи пити.", "ru": "Я могу не сказать, что хочу есть или пить."},
+   {"id": "e_home", "pic": 39457, "en": "I may need food brought from home.", "fr": "J’ai parfois besoin de nourriture apportée de la maison.", "uk": "Мені може знадобитися їжа, принесена з дому.", "ru": "Мне может понадобиться еда, принесённая из дома."}
+  ]}
+ ]},
+ {"id": "toilet", "pic": 2430, "t": {"en": "Toilet", "fr": "Toilettes", "uk": "Туалет", "ru": "Туалет"}, "groups": [
+  {"id": "toilet", "items": [
+   {"id": "t_own", "pic": 2430, "en": "I use the toilet without help.", "fr": "Je vais aux toilettes sans aide.", "uk": "Я ходжу в туалет без допомоги.", "ru": "Я хожу в туалет без помощи."},
+   {"id": "t_help", "pic": 32648, "en": "I need help in the toilet (clothes, wiping, washing hands).", "fr": "J’ai besoin d’aide aux toilettes (vêtements, m’essuyer, me laver les mains).", "uk": "Мені потрібна допомога в туалеті (одяг, витертися, помити руки).", "ru": "Мне нужна помощь в туалете (одежда, вытереться, помыть руки)."},
+   {"id": "t_learn", "pic": 10177, "en": "I am learning to use the toilet.", "fr": "J’apprends à aller aux toilettes.", "uk": "Я вчуся ходити в туалет.", "ru": "Я учусь ходить в туалет."},
+   {"id": "t_potty", "pic": 10177, "en": "I use a potty.", "fr": "J’utilise un petit pot.", "uk": "Я ходжу на горщик.", "ru": "Я хожу на горшок."},
+   {"id": "t_diaper", "pic": 22017, "en": "I wear diapers.", "fr": "Je porte des couches.", "uk": "Я ношу підгузки.", "ru": "Я ношу подгузники."},
+   {"id": "t_night", "pic": 22017, "en": "I wear a diaper at night.", "fr": "Je porte une couche la nuit.", "uk": "Уночі я в підгузку.", "ru": "Ночью я в подгузнике."},
+   {"id": "t_tell", "pic": 2430, "en": "I may not tell you when I need the toilet.", "fr": "Il m’arrive de ne pas dire quand j’ai besoin d’aller aux toilettes.", "uk": "Я можу не сказати, що мені треба в туалет.", "ru": "Я могу не сказать, что мне нужно в туалет."},
+   {"id": "t_remind", "pic": 2430, "en": "Please remind me to go to the toilet.", "fr": "Rappelez-moi d’aller aux toilettes.", "uk": "Будь ласка, нагадуйте мені сходити в туалет.", "ru": "Пожалуйста, напоминайте мне сходить в туалет."},
+   {"id": "t_scary", "pic": 35535, "en": "Flushing or unfamiliar toilets can frighten me.", "fr": "La chasse d’eau ou les toilettes que je ne connais pas peuvent me faire peur.", "uk": "Мене може лякати злив або незнайомий туалет.", "ru": "Меня может пугать слив или незнакомый туалет."}
+  ]}
+ ]},
+ {"id": "sleep", "pic": 2369, "t": {"en": "Sleep", "fr": "Sommeil", "uk": "Сон", "ru": "Сон"}, "groups": [
+  {"id": "sleep", "items": [
+   {"id": "sl_hard", "pic": 2369, "en": "It is hard for me to fall asleep.", "fr": "J’ai du mal à m’endormir.", "uk": "Мені важко заснути.", "ru": "Мне трудно заснуть."},
+   {"id": "sl_wake", "pic": 8988, "en": "I often wake up at night.", "fr": "Je me réveille souvent la nuit.", "uk": "Я часто прокидаюся вночі.", "ru": "Я часто просыпаюсь ночью."},
+   {"id": "sl_noise", "pic": 7157, "en": "Noises easily wake me up.", "fr": "Les bruits me réveillent facilement.", "uk": "Мене легко будять звуки.", "ru": "Меня легко будят звуки."},
+   {"id": "sl_routine", "pic": 6027, "en": "I need my bedtime routine.", "fr": "J’ai besoin de mon rituel du coucher.", "uk": "Мені потрібен мій звичний ритуал перед сном.", "ru": "Мне нужен мой привычный ритуал перед сном."},
+   {"id": "sl_light", "pic": 2369, "en": "I sleep with a light on.", "fr": "Je dors avec une lumière allumée.", "uk": "Я сплю з увімкненим світлом.", "ru": "Я сплю со светом."},
+   {"id": "sl_toy", "pic": 4945, "en": "I sleep with my favourite toy or blanket.", "fr": "Je dors avec mon jouet ou ma couverture préférés.", "uk": "Я сплю з улюбленою іграшкою або ковдрочкою.", "ru": "Я сплю с любимой игрушкой или одеяльцем."},
+   {"id": "sl_parent", "pic": 2458, "en": "I need a parent nearby to fall asleep.", "fr": "J’ai besoin d’un parent près de moi pour m’endormir.", "uk": "Щоб заснути, мені потрібно, щоб поруч була мама чи тато.", "ru": "Чтобы заснуть, мне нужно, чтобы рядом была мама или папа."},
+   {"id": "sl_nap", "pic": 28425, "en": "I nap during the day.", "fr": "Je fais la sieste.", "uk": "Я сплю вдень.", "ru": "Я сплю днём."}
+  ]}
+ ]},
+ {"id": "proc", "pic": 2375, "t": {"en": "Tests and procedures: my comfort plan", "fr": "Examens et soins : mon plan de confort", "uk": "Обстеження й процедури: як мені допомогти", "ru": "Обследования и процедуры: как мне помочь"}, "groups": [
+  {"id": "pos", "t": {"en": "Position", "fr": "Position", "uk": "Положення", "ru": "Положение"}, "items": [
+   {"id": "pr_lap", "pic": 2458, "en": "On my parent’s lap", "fr": "Sur les genoux d’un parent", "uk": "На колінах у мами чи тата", "ru": "На коленях у мамы или папы"},
+   {"id": "pr_sit", "pic": 6611, "en": "Sitting up", "fr": "En position assise", "uk": "Сидячи", "ru": "Сидя"},
+   {"id": "pr_lie", "pic": 8242, "en": "Lying down", "fr": "En position couchée", "uk": "Лежачи", "ru": "Лёжа"},
+   {"id": "pr_hand", "pic": 2928, "en": "A parent holding my hand", "fr": "Un parent qui me tient la main", "uk": "Мама чи тато тримає мене за руку", "ru": "Мама или папа держит меня за руку"},
+   {"id": "pr_hug", "pic": 4550, "en": "A parent holding me in a hug", "fr": "Un parent qui me tient dans ses bras", "uk": "Мама чи тато тримає мене в обіймах", "ru": "Мама или папа держит меня в объятиях"}
+  ]},
+  {"id": "look", "t": {"en": "Watching or not", "fr": "Regarder ou non", "uk": "Дивитися чи ні", "ru": "Смотреть или нет"}, "items": [
+   {"id": "pr_watch", "pic": 6564, "en": "I want to watch.", "fr": "Je veux regarder.", "uk": "Я хочу дивитися.", "ru": "Я хочу смотреть."},
+   {"id": "pr_away", "pic": 5526, "en": "I want to look away.", "fr": "Je préfère regarder ailleurs.", "uk": "Я хочу відвернутися.", "ru": "Я хочу отвернуться."},
+   {"id": "pr_decide", "pic": 6483, "en": "I will decide at the time.", "fr": "Je déciderai sur le moment.", "uk": "Я вирішу на місці.", "ru": "Я решу на месте."}
+  ]},
+  {"id": "know", "t": {"en": "Before and during", "fr": "Avant et pendant", "uk": "До і під час", "ru": "До и во время"}, "items": [
+   {"id": "pr_tell", "pic": 11595, "en": "Tell me before you touch me.", "fr": "Dites-moi avant de me toucher.", "uk": "Скажіть мені, перш ніж торкатися.", "ru": "Скажите мне, прежде чем трогать."},
+   {"id": "pr_show", "pic": 6000, "en": "Show me the equipment first.", "fr": "Montrez-moi le matériel d’abord.", "uk": "Спершу покажіть мені інструменти.", "ru": "Сначала покажите мне инструменты."},
+   {"id": "pr_steps", "pic": 6517, "en": "Explain each step in simple words.", "fr": "Expliquez chaque étape avec des mots simples.", "uk": "Пояснюйте кожен крок простими словами.", "ru": "Объясняйте каждый шаг простыми словами."},
+   {"id": "pr_count", "pic": 2714, "en": "Count to 3 before you start.", "fr": "Comptez jusqu’à 3 avant de commencer.", "uk": "Порахуйте до трьох, перш ніж почати.", "ru": "Посчитайте до трёх, прежде чем начать."},
+   {"id": "pr_nocount", "pic": 5526, "en": "Don’t count. Just tell me when you start.", "fr": "Ne comptez pas. Dites-moi simplement quand vous commencez.", "uk": "Не рахуйте. Просто скажіть, коли почнете.", "ru": "Не считайте. Просто скажите, когда начнёте."},
+   {"id": "pr_one", "pic": 6517, "en": "One person talks to me at a time.", "fr": "Une seule personne me parle à la fois.", "uk": "Нехай зі мною говорить одна людина.", "ru": "Пусть со мной говорит один человек."},
+   {"id": "pr_quiet", "pic": 38050, "en": "A quiet room, if possible.", "fr": "Une pièce calme, si possible.", "uk": "Тиха кімната, якщо можливо.", "ru": "Тихая комната, если возможно."},
+   {"id": "pr_break", "pic": 3299, "en": "I may need short breaks.", "fr": "J’ai parfois besoin de courtes pauses.", "uk": "Мені можуть бути потрібні короткі перерви.", "ru": "Мне могут понадобиться короткие перерывы."},
+   {"id": "pr_stay", "pic": 2458, "en": "Please let my parent stay with me.", "fr": "Laissez un parent rester avec moi.", "uk": "Будь ласка, дозвольте мамі чи татові бути зі мною.", "ru": "Пожалуйста, разрешите маме или папе быть со мной."},
+   {"id": "pr_still", "pic": 2458, "en": "If I need to keep still, let my parent help me.", "fr": "Si je dois rester immobile, laissez un parent m’aider.", "uk": "Якщо мені треба не рухатися, дозвольте мамі чи татові мені допомогти.", "ru": "Если мне нужно не двигаться, пусть мне поможет мама или папа."},
+   {"id": "pr_numb", "pic": 3376, "en": "We would like to ask about numbing cream or other ways to make it hurt less.", "fr": "Nous aimerions savoir si une crème anesthésiante ou d’autres moyens de réduire la douleur sont possibles.", "uk": "Ми хотіли б запитати про знеболювальний крем або інші способи зменшити біль.", "ru": "Мы хотели бы спросить об обезболивающем креме или других способах уменьшить боль."}
+  ]},
+  {"id": "cope", "t": {"en": "What helps me during it", "fr": "Ce qui m’aide pendant le soin", "uk": "Що мені допомагає під час процедури", "ru": "Что мне помогает во время процедуры"}, "items": [
+   {"id": "pr_toy", "pic": 4945, "en": "Holding my toy", "fr": "Tenir mon jouet", "uk": "Тримати свою іграшку", "ru": "Держать свою игрушку"},
+   {"id": "pr_bubbles", "pic": 6945, "en": "Blowing bubbles or slow breathing", "fr": "Souffler des bulles ou respirer lentement", "uk": "Видувати бульбашки або повільно дихати", "ru": "Выдувать пузыри или медленно дышать"},
+   {"id": "pr_video", "pic": 29151, "en": "Watching a video or playing on a tablet", "fr": "Regarder une vidéo ou jouer sur une tablette", "uk": "Дивитися відео або гратися на планшеті", "ru": "Смотреть видео или играть на планшете"},
+   {"id": "pr_music", "pic": 2746, "en": "Music or songs", "fr": "De la musique ou des chansons", "uk": "Музика або пісні", "ru": "Музыка или песни"},
+   {"id": "pr_talk", "pic": 6517, "en": "Talking about something I like", "fr": "Parler de quelque chose que j’aime", "uk": "Розмова про те, що я люблю", "ru": "Разговор о том, что я люблю"},
+   {"id": "pr_book", "pic": 7141, "en": "Looking at a book", "fr": "Regarder un livre", "uk": "Розглядати книжку", "ru": "Рассматривать книжку"},
+   {"id": "pr_squeeze", "pic": 38124, "en": "Squeezing a ball or a hand", "fr": "Serrer une balle ou une main", "uk": "Стискати м’ячик або руку", "ru": "Сжимать мячик или руку"},
+   {"id": "pr_counting", "pic": 2714, "en": "Counting together", "fr": "Compter ensemble", "uk": "Рахувати разом", "ru": "Считать вместе"}
+  ]},
+  {"id": "after", "t": {"en": "Afterwards", "fr": "Après le soin", "uk": "Після процедури", "ru": "После процедуры"}, "items": [
+   {"id": "pr_done", "pic": 28429, "en": "Tell me clearly when it is finished.", "fr": "Dites-moi clairement quand c’est fini.", "uk": "Чітко скажіть мені, коли все закінчилося.", "ru": "Чётко скажите мне, когда всё закончилось."},
+   {"id": "pr_well", "pic": 11599, "en": "Tell me what I did well.", "fr": "Dites-moi ce que j’ai bien fait.", "uk": "Скажіть, що в мене вийшло добре.", "ru": "Скажите, что у меня получилось хорошо."},
+   {"id": "pr_after", "pic": 35425, "en": "A hug, a sticker or a quiet break", "fr": "Un câlin, un autocollant ou une pause au calme", "uk": "Обійми, наліпка або тиха перерва", "ru": "Объятия, наклейка или спокойная пауза"}
+  ]}
+ ]},
+ {"id": "do", "pic": 5584, "t": {"en": "Please do", "fr": "À faire", "uk": "Будь ласка, робіть так", "ru": "Пожалуйста, делайте так"}, "groups": [
+  {"id": "do", "items": [
+   {"id": "d_name", "pic": 6522, "en": "Say my name before you talk to me.", "fr": "Dites mon prénom avant de me parler.", "uk": "Назвіть мене на ім’я, перш ніж щось казати.", "ru": "Назовите меня по имени, прежде чем что-то говорить."},
+   {"id": "d_simple", "pic": 6517, "en": "Use simple words and short sentences.", "fr": "Utilisez des mots simples et des phrases courtes.", "uk": "Говоріть простими словами й короткими реченнями.", "ru": "Говорите простыми словами и короткими фразами."},
+   {"id": "d_time", "pic": 8109, "en": "Give me time to answer.", "fr": "Laissez-moi le temps de répondre.", "uk": "Дайте мені час відповісти.", "ru": "Дайте мне время ответить."},
+   {"id": "d_pics", "pic": 6222, "en": "Show me pictures or real objects.", "fr": "Montrez-moi des images ou de vrais objets.", "uk": "Показуйте мені картинки або справжні предмети.", "ru": "Показывайте мне картинки или настоящие предметы."},
+   {"id": "d_show", "pic": 6564, "en": "Show me what to do, don’t only tell me.", "fr": "Montrez-moi quoi faire, ne faites pas que me le dire.", "uk": "Показуйте, що робити, а не лише кажіть.", "ru": "Показывайте, что делать, а не только говорите."},
+   {"id": "d_next", "pic": 32749, "en": "Tell me what will happen next.", "fr": "Dites-moi ce qui va se passer ensuite.", "uk": "Кажіть мені, що буде далі.", "ru": "Говорите мне, что будет дальше."},
+   {"id": "d_one", "pic": 6517, "en": "Give one instruction at a time.", "fr": "Donnez une seule consigne à la fois.", "uk": "Кажіть, що робити, по одному кроку.", "ru": "Говорите, что делать, по одному шагу."},
+   {"id": "d_calm", "pic": 38050, "en": "Speak calmly and quietly.", "fr": "Parlez calmement et doucement.", "uk": "Говоріть спокійно й тихо.", "ru": "Говорите спокойно и тихо."},
+   {"id": "d_choice", "pic": 6483, "en": "Offer me two choices.", "fr": "Proposez-moi deux choix.", "uk": "Пропонуйте мені вибрати з двох варіантів.", "ru": "Предлагайте мне выбор из двух вариантов."},
+   {"id": "d_warn", "pic": 7157, "en": "Warn me before loud noises or changes.", "fr": "Prévenez-moi avant un bruit fort ou un changement.", "uk": "Попереджайте мене перед гучними звуками чи змінами.", "ru": "Предупреждайте меня перед громкими звуками или изменениями."},
+   {"id": "d_knock", "pic": 6522, "en": "Knock and say who you are when you come in.", "fr": "Frappez et dites qui vous êtes en entrant.", "uk": "Стукайте й кажіть, хто ви, коли заходите.", "ru": "Стучите и говорите, кто вы, когда входите."},
+   {"id": "d_keep", "pic": 4945, "en": "Let me keep my favourite thing with me.", "fr": "Laissez-moi garder mon objet préféré avec moi.", "uk": "Дозвольте мені тримати при собі улюблену річ.", "ru": "Разрешите мне держать при себе любимую вещь."},
+   {"id": "d_family", "pic": 2392, "en": "Talk to my family. They know me best.", "fr": "Parlez avec ma famille : elle me connaît le mieux.", "uk": "Поговоріть із моїми рідними: вони знають мене найкраще.", "ru": "Поговорите с моими близкими: они знают меня лучше всех."}
+  ]}
+ ]},
+ {"id": "dont", "pic": 5526, "t": {"en": "Please don’t", "fr": "À éviter", "uk": "Будь ласка, не робіть так", "ru": "Пожалуйста, не делайте так"}, "groups": [
+  {"id": "dont", "items": [
+   {"id": "x_touch", "pic": 11595, "en": "Don’t touch me without telling me first.", "fr": "Ne me touchez pas sans me prévenir.", "uk": "Не торкайтеся мене без попередження.", "ru": "Не трогайте меня без предупреждения."},
+   {"id": "x_behind", "pic": 11595, "en": "Don’t come up behind me.", "fr": "N’arrivez pas derrière moi par surprise.", "uk": "Не підходьте до мене ззаду.", "ru": "Не подходите ко мне сзади."},
+   {"id": "x_many", "pic": 6517, "en": "Don’t ask me many questions at once.", "fr": "Ne me posez pas plusieurs questions à la fois.", "uk": "Не ставте мені багато запитань одразу.", "ru": "Не задавайте мне много вопросов сразу."},
+   {"id": "x_about", "pic": 6517, "en": "Don’t talk about me as if I am not there.", "fr": "Ne parlez pas de moi comme si je n’étais pas là.", "uk": "Не говоріть про мене так, ніби мене тут немає.", "ru": "Не говорите обо мне так, будто меня здесь нет."},
+   {"id": "x_loud", "pic": 7157, "en": "Don’t raise your voice.", "fr": "N’élevez pas la voix.", "uk": "Не підвищуйте голос.", "ru": "Не повышайте голос."},
+   {"id": "x_eyes", "pic": 6573, "en": "Don’t make me look you in the eye.", "fr": "Ne m’obligez pas à vous regarder dans les yeux.", "uk": "Не змушуйте мене дивитися вам в очі.", "ru": "Не заставляйте меня смотреть вам в глаза."},
+   {"id": "x_crowd", "pic": 38445, "en": "Don’t crowd around me.", "fr": "Ne vous mettez pas à plusieurs autour de moi.", "uk": "Не обступайте мене гуртом.", "ru": "Не обступайте меня толпой."},
+   {"id": "x_hurt", "pic": 2367, "en": "Don’t tell me it won’t hurt. Tell me honestly what I will feel.", "fr": "Ne me dites pas que ça ne fera pas mal. Dites-moi honnêtement ce que je vais sentir.", "uk": "Не кажіть, що не буде боляче. Чесно скажіть, що я відчую.", "ru": "Не говорите, что не будет больно. Честно скажите, что я почувствую."},
+   {"id": "x_change", "pic": 32488, "en": "Don’t change plans without telling me.", "fr": "Ne changez pas le programme sans me prévenir.", "uk": "Не змінюйте планів, не попередивши мене.", "ru": "Не меняйте планы, не предупредив меня."},
+   {"id": "x_move", "pic": 8651, "en": "Don’t stop me from moving (rocking, flapping my hands) if it is safe.", "fr": "Ne m’empêchez pas de bouger (me balancer, battre des mains) si c’est sans danger.", "uk": "Не заважайте мені рухатися (розгойдуватися, махати руками), якщо це безпечно.", "ru": "Не мешайте мне двигаться (раскачиваться, махать руками), если это безопасно."},
+   {"id": "x_take", "pic": 4945, "en": "Don’t take away my favourite thing.", "fr": "Ne m’enlevez pas mon objet préféré.", "uk": "Не забирайте мою улюблену річ.", "ru": "Не забирайте мою любимую вещь."}
+  ]}
+ ]},
+ {"id": "health", "pic": 2855, "t": {"en": "Health", "fr": "Santé", "uk": "Здоров’я", "ru": "Здоровье"}, "groups": []},
+ {"id": "sos", "pic": 26479, "t": {"en": "Emergency contacts", "fr": "Contacts en cas d’urgence", "uk": "Екстрені контакти", "ru": "Экстренные контакты"}, "groups": []}
+]
+}

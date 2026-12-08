@@ -1,0 +1,1643 @@
+<style>
+/* "All about me" passport. The sheet is laid out in millimetres once, then drawn twice:
+   as SVG for the live preview and onto a canvas for the PDF (so Cyrillic needs no font embedding). */
+body.tool-about-me .am-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;margin:-1px;padding:0;border:0}
+body.tool-about-me .am-app{display:grid;grid-template-columns:minmax(340px,450px) minmax(0,1fr);grid-template-areas:"modes modes" "ctrl side";gap:18px 32px;align-items:start}
+
+/* what to print */
+body.tool-about-me .am-modes{grid-area:modes;margin:0;padding:6px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);min-inline-size:0}
+body.tool-about-me .am-mode-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+body.tool-about-me .am-mode{position:relative;display:block;cursor:pointer}
+body.tool-about-me .am-mode input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+body.tool-about-me .am-mode>span{display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:10px;align-items:center;height:100%;padding:9px 12px;border-radius:7px;color:var(--ink)}
+body.tool-about-me .am-mode svg{grid-row:1/3;width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+body.tool-about-me .am-mode b{font-weight:650;font-size:16px;line-height:1.2}
+body.tool-about-me .am-mode small{font-size:13.5px;line-height:1.3;color:var(--muted)}
+body.tool-about-me .am-mode:hover>span{background:var(--cream)}
+body.tool-about-me .am-mode input:checked+span{background:var(--ink);color:#fff}
+body.tool-about-me .am-mode input:checked+span small{color:#cdd5d1}
+body.tool-about-me .am-mode input:focus-visible+span{outline:2px solid var(--red);outline-offset:2px}
+body.tool-about-me .am-mdesc{display:none;margin:8px 6px 4px;font-size:15px;line-height:1.4}
+
+/* preview column */
+body.tool-about-me .am-side{grid-area:side;position:sticky;top:12px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
+body.tool-about-me .am-bar{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px}
+body.tool-about-me .am-bar .btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body.tool-about-me .status.ok{color:var(--green-2)}
+body.tool-about-me .am-fit{width:100%;margin:0;font-size:14px;color:var(--ink)}
+body.tool-about-me .am-fit:empty{display:none}
+body.tool-about-me .am-preview{flex:1 1 auto;overflow:auto;background:var(--cream);border:1px solid var(--line);border-radius:var(--radius);padding:22px;display:flex;flex-direction:column;align-items:center;gap:22px;min-height:320px;overscroll-behavior:contain}
+body.tool-about-me .am-page{margin:0;width:min(100%,calc((100vh - 190px) * var(--ar)));width:min(100%,calc((100dvh - 190px) * var(--ar)));flex:none}
+body.tool-about-me .am-page .sheet{width:100%;height:auto}
+body.tool-about-me .am-pno{font-size:14px;color:var(--muted);margin:0 0 6px;font-weight:550}
+body.tool-about-me .am-wait{margin:auto;color:var(--muted);font-size:15px;text-align:center;max-width:36ch}
+
+/* controls */
+body.tool-about-me .am-ctrl{grid-area:ctrl;display:grid;gap:16px}
+body.tool-about-me .am-ctrl .panel h2{font-size:18px;margin:0 0 12px}
+body.tool-about-me .am-two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+body.tool-about-me .am-set .seg span{padding:8px 6px}
+body.tool-about-me .am-set hr,body.tool-about-me .am-ctrl hr{border:0;border-top:1px solid var(--line);margin:6px 0 16px}
+body.tool-about-me .am-pk{margin:0 0 12px}
+body.tool-about-me .am-pk legend{font-weight:600;font-size:15px;margin:0 0 6px}
+body.tool-about-me .am-pk .check{font-size:15px}
+body.tool-about-me .am-mt{margin-top:14px}
+body.tool-about-me .am-note{margin:10px 0 0;font-size:15px}
+
+/* example banner */
+body.tool-about-me .am-ex{background:#fff7e0;border:1px solid #e4cf8f;border-radius:var(--radius);padding:14px 16px}
+body.tool-about-me .am-ex p{margin:0 0 10px;font-size:15.5px}
+body.tool-about-me .am-ex div{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+
+/* the answers */
+body.tool-about-me .am-sec{border-top:1px solid var(--line)}
+body.tool-about-me .am-sec:last-child{border-bottom:1px solid var(--line)}
+body.tool-about-me .am-sec>summary{display:flex;align-items:center;gap:12px;min-height:56px;padding:6px 4px;cursor:pointer;list-style:none;font-weight:650;font-size:16.5px;line-height:1.25;border-radius:8px}
+body.tool-about-me .am-sec>summary::-webkit-details-marker{display:none}
+body.tool-about-me .am-sec>summary:hover{background:var(--cream)}
+body.tool-about-me .am-sec>summary::after{content:"";flex:none;width:9px;height:9px;margin:0 6px 0 4px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-3px)}
+body.tool-about-me .am-sec[open]>summary::after{transform:rotate(-135deg) translate(-2px,-1px)}
+body.tool-about-me .am-sec>summary img{width:40px;height:40px;object-fit:contain;flex:none}
+body.tool-about-me .am-st{flex:1 1 auto}
+body.tool-about-me .am-cnt{font-size:14px;color:var(--muted);font-weight:500;white-space:nowrap}
+body.tool-about-me .am-sb{padding:6px 0 18px}
+body.tool-about-me .am-grp{border:0;margin:0 0 10px;padding:0;min-inline-size:0}
+body.tool-about-me .am-gt{font-weight:650;font-size:15px;margin:12px 0 6px;padding:0}
+body.tool-about-me .am-phs{list-style:none;margin:0;padding:0;display:grid;gap:3px}
+body.tool-about-me .am-ph{display:grid;grid-template-columns:20px 40px minmax(0,1fr);gap:10px;align-items:center;padding:4px 8px;border-radius:8px;cursor:pointer;font-size:15.5px;line-height:1.35;min-height:48px}
+body.tool-about-me .am-ph:hover{background:var(--cream)}
+body.tool-about-me .am-ph input{width:20px;height:20px;margin:0;accent-color:var(--red)}
+body.tool-about-me .am-ph img{width:40px;height:40px;object-fit:contain;display:block}
+body.tool-about-me .am-ph:has(input:checked){background:#edf4ef}
+body.tool-about-me .am-tr{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
+body.tool-about-me .am-sb textarea{min-height:64px}
+body.tool-about-me .am-sb .field{margin-bottom:14px}
+body.tool-about-me .am-lrow{margin:0 0 12px}
+body.tool-about-me .am-lrow .label{margin-bottom:6px}
+body.tool-about-me .am-photo{display:grid;grid-template-columns:72px minmax(0,1fr);gap:6px 14px;align-items:center;margin:0 0 16px}
+body.tool-about-me .am-pthumb{width:72px;height:90px;border:1px solid var(--line-2);border-radius:8px;background:#fff;display:grid;place-items:center;overflow:hidden;color:var(--muted)}
+body.tool-about-me .am-pthumb img{width:100%;height:100%;object-fit:cover;display:block}
+body.tool-about-me .am-pthumb svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.6}
+body.tool-about-me .am-pbtns{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+body.tool-about-me .am-photo .hint{grid-column:1/-1;margin:0}
+body.tool-about-me .am-ct{border:1px solid var(--line);border-radius:8px;padding:12px 12px 4px;margin:0 0 12px;min-inline-size:0}
+body.tool-about-me .am-ct legend{font-weight:650;font-size:15px;padding:0 4px}
+body.tool-about-me .am-ct .link-btn{margin:-6px 0 8px}
+body.tool-about-me .am-ro{margin-top:6px}
+body.tool-about-me .am-sb .check{margin-top:4px}
+
+/* privacy */
+body.tool-about-me .am-priv ul{margin:0 0 14px;padding-left:20px;font-size:15.5px}
+body.tool-about-me .am-priv li{margin:0 0 6px}
+body.tool-about-me .am-files{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 6px}
+body.tool-about-me .am-files .btn{flex:1 1 auto;white-space:normal;text-align:center}
+body.tool-about-me .am-del{margin-top:16px;padding-top:16px;border-top:1px solid var(--line)}
+body.tool-about-me .am-del>.btn{width:100%;white-space:normal}
+body.tool-about-me .am-delbox{margin-top:10px;background:#fdecea;border:1px solid #efbdb7;border-radius:8px;padding:12px 14px}
+body.tool-about-me .am-delbox p{margin:0 0 10px;font-size:15.5px}
+body.tool-about-me .am-delbox div{display:flex;flex-wrap:wrap;gap:8px}
+body.tool-about-me .am-ink{background:var(--ink);color:#fff}
+body.tool-about-me .am-ink:hover{background:#000;color:#fff}
+body.tool-about-me .am-priv .status{margin-top:10px}
+
+@media(max-width:1099px){
+  body.tool-about-me .am-mode>span{grid-template-columns:1fr;justify-items:center;text-align:center;row-gap:4px;padding:9px 6px}
+  body.tool-about-me .am-mode svg{grid-row:auto;width:30px;height:30px}
+  body.tool-about-me .am-mode b{font-size:15px}
+  body.tool-about-me .am-mode small{display:none}
+  body.tool-about-me .am-mdesc{display:block}
+}
+@media(max-width:899px){
+  body.tool-about-me .am-app{display:flex;flex-direction:column;align-items:stretch;gap:16px}
+  body.tool-about-me .am-side{display:contents}
+  body.tool-about-me .am-modes{order:1}
+  body.tool-about-me .am-preview{order:2;padding:14px;min-height:0;overflow:visible;max-height:none}
+  body.tool-about-me .am-ctrl{order:3}
+  body.tool-about-me .am-bar{order:4;border:0;border-radius:0}
+  body.tool-about-me .am-bar .count{display:none}
+  body.tool-about-me .am-bar .btn{flex:1 1 auto;padding:11px 12px}
+  body.tool-about-me .am-page{width:100%}
+  body.tool-about-me .am-preview.multi{flex-direction:row;align-items:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px}
+  body.tool-about-me .am-preview.multi .am-page{flex:0 0 88%;scroll-snap-align:center}
+}
+@media(max-width:599px){
+  body.tool-about-me .am-mode-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body.tool-about-me .am-mode>span{grid-template-columns:28px minmax(0,1fr);justify-items:start;text-align:left;column-gap:8px}
+  body.tool-about-me .am-mode svg{width:26px;height:26px}
+  body.tool-about-me .panel{padding:16px 14px}
+  body.tool-about-me .am-two{grid-template-columns:1fr}
+  body.tool-about-me .am-seg4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  body.tool-about-me .am-ph{grid-template-columns:20px 34px minmax(0,1fr);gap:8px;padding:4px 4px}
+  body.tool-about-me .am-ph img{width:34px;height:34px}
+  body.tool-about-me .am-bar .btn-ghost{flex:none;width:48px;padding:0}
+  body.tool-about-me .am-bar .btn-ghost .t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+@media(forced-colors:active){
+  body.tool-about-me .am-mode input:checked+span{forced-color-adjust:none;background:Highlight;color:HighlightText}
+  body.tool-about-me .am-mode input:checked+span small{color:HighlightText}
+}
+@media print{
+  body.tool-about-me .am-modes,body.tool-about-me .am-ctrl,body.tool-about-me .am-bar,body.tool-about-me .am-pno{display:none!important}
+  body.tool-about-me main,body.tool-about-me .stage,body.tool-about-me .stage .wrap{padding:0!important;margin:0!important;max-width:none!important}
+  body.tool-about-me .am-app,body.tool-about-me .am-side,body.tool-about-me .am-preview{display:block!important;position:static!important;max-height:none!important;overflow:visible!important;background:none!important;border:0!important;padding:0!important;margin:0!important}
+  body.tool-about-me .am-page{width:auto!important;margin:0!important;break-after:page;page-break-after:always}
+  body.tool-about-me .am-page:last-child{break-after:auto;page-break-after:auto}
+  body.tool-about-me .sheet{box-shadow:none!important;border-radius:0!important;display:block}
+}
+</style>
+<style id="am-pagecss"></style>
+
+<section class="hero"><div class="wrap">
+  <h1 data-i="h1">All about me</h1>
+  <p class="lede" data-i="lede">.</p>
+  <!--HELP-LINKS-->
+</div></section>
+
+<div class="stage"><div class="wrap">
+<div class="am-app" id="app">
+
+  <fieldset class="am-modes">
+    <legend class="am-sr" data-i="outLegend">What to print</legend>
+    <div class="am-mode-row">
+      <label class="am-mode"><input type="radio" name="out" value="pass" checked><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="2.5" width="14" height="19" rx="1.8"/><circle cx="12" cy="9.5" r="2.6"/><path d="M8 16.5c1-2.2 2.4-3.3 4-3.3s3 1.1 4 3.3"/></svg><b data-i="o_pass">.</b><small data-i="od_pass">.</small></span></label>
+      <label class="am-mode"><input type="radio" name="out" value="poster"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="2.5" width="16" height="19" rx="1.5"/><circle cx="9" cy="8" r="2.2"/><path d="M13.5 7h3.5M13.5 9.6h2.5M7.5 14h9M7.5 17.5h9"/></svg><b data-i="o_poster">.</b><small data-i="od_poster">.</small></span></label>
+      <label class="am-mode"><input type="radio" name="out" value="card"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="6" width="19" height="12" rx="2"/><rect x="5" y="9" width="4.5" height="5.6" rx=".8"/><path d="M12 10.2h6.5M12 13.4h4.5"/></svg><b data-i="o_card">.</b><small data-i="od_card">.</small></span></label>
+      <label class="am-mode"><input type="radio" name="out" value="interp"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4.5h10.5a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1H8.5l-3 2.5v-2.5H3a1 1 0 0 1-1-1v-6a1 1 0 0 1 1-1z"/><path d="M17.5 8.5H21a1 1 0 0 1 1 1v6a1 1 0 0 1-1 1h-1.5V19l-3-2.5H12a1 1 0 0 1-1-1V14.5"/></svg><b data-i="o_interp">.</b><small data-i="od_interp">.</small></span></label>
+    </div>
+    <p class="am-mdesc" id="mdesc" data-i="oInfo_pass">.</p>
+  </fieldset>
+
+  <div class="am-side">
+    <div class="bar sticky am-bar">
+      <button class="btn btn-primary" id="pdf" type="button" data-i="pdf">Download PDF</button>
+      <button class="btn btn-ghost" id="print" type="button" data-i-attr="title:print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3.5h10V9M7 17H4.5V9h15v8H17"/><path d="M7 13.5h10V20.5H7z"/></svg><span class="t" data-i="print">Print</span></button>
+      <span class="count" id="count"></span>
+      <p class="am-fit" id="fit" aria-live="polite"></p>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </div>
+    <div class="am-preview" id="pages" role="region" data-i-attr="aria-label:previewAria"><p class="am-wait" id="wait" data-i="loading">…</p></div>
+  </div>
+
+  <div class="am-ctrl">
+
+    <section class="panel am-set" aria-labelledby="h-set">
+      <h2 id="h-set" data-i="setH">Printing</h2>
+      <fieldset class="field" data-for="pass poster card">
+        <legend data-i="pl">Print in</legend>
+        <div class="seg am-seg4"><label><input type="radio" name="pl" value="en"><span lang="en">English</span></label><label><input type="radio" name="pl" value="fr"><span lang="fr">Français</span></label><label><input type="radio" name="pl" value="uk"><span lang="uk">Українська</span></label><label><input type="radio" name="pl" value="ru"><span lang="ru">Русский</span></label></div>
+      </fieldset>
+      <div class="field" data-for="pass poster card">
+        <div class="label-row"><label for="p2" data-i="p2">Second line</label><button type="button" class="tip" aria-expanded="false" aria-controls="tipP2" data-i-attr="aria-label:tipP2Q">?</button></div>
+        <p class="tip-body" id="tipP2" data-i="tipP2" hidden>.</p>
+        <select id="p2"></select>
+      </div>
+      <div class="am-two">
+        <fieldset class="field">
+          <legend data-i="paper">Paper</legend>
+          <div class="seg"><label><input type="radio" name="paper" value="letter"><span data-i="pLetter">Letter</span></label><label><input type="radio" name="paper" value="a4"><span>A4</span></label></div>
+        </fieldset>
+        <fieldset class="field" data-for="pass">
+          <legend data-i="tsz">Text size</legend>
+          <div class="seg"><label><input type="radio" name="tsz" value="m"><span data-i="tsz_m">.</span></label><label><input type="radio" name="tsz" value="l"><span data-i="tsz_l">.</span></label></div>
+        </fieldset>
+        <fieldset class="field" data-for="card" hidden>
+          <legend data-i="copies">Cards</legend>
+          <div class="seg"><label><input type="radio" name="copies" value="1"><span>1</span></label><label><input type="radio" name="copies" value="2"><span>2</span></label><label><input type="radio" name="copies" value="3"><span>3</span></label><label><input type="radio" name="copies" value="4"><span>4</span></label></div>
+        </fieldset>
+      </div>
+      <div data-for="pass"><label class="check"><input type="checkbox" id="pi"><span data-i="pi">.</span></label></div>
+      <div data-for="poster card" hidden>
+        <hr>
+        <div class="label-row"><p class="label" id="pk-l" data-i="picksH">.</p><button type="button" class="tip" aria-expanded="false" aria-controls="tipPk" data-i-attr="aria-label:tipPkQ">?</button></div>
+        <p class="tip-body" id="tipPk" data-i="picksHint" hidden>.</p>
+        <div id="picks"></div>
+      </div>
+      <div data-for="interp" hidden>
+        <div id="icBox"></div>
+        <p class="hint am-note" data-i="icNote">.</p>
+      </div>
+    </section>
+
+    <div class="am-ex" id="exBox" role="note" hidden>
+      <p data-i="exText">.</p>
+      <div><button type="button" class="btn btn-ghost" id="exBlank" data-i="exBlank">.</button><button type="button" class="link-btn" id="exKeep" data-i="exKeep">.</button></div>
+    </div>
+
+    <section class="panel am-ans" aria-labelledby="h-ans">
+      <h2 id="h-ans" data-i="ansH">About your child</h2>
+      <p class="hint" data-i="ansHint" style="margin:-4px 0 14px">.</p>
+      <div class="field">
+        <div class="label-row"><label for="tl" data-i="tl">Notes language</label><button type="button" class="tip" aria-expanded="false" aria-controls="tipTl" data-i-attr="aria-label:tipTlQ">?</button></div>
+        <p class="tip-body" id="tipTl" data-i="tipTl" hidden>.</p>
+        <select id="tl"></select>
+      </div>
+      <div id="secs"></div>
+      <input type="file" id="photo" accept="image/*" hidden>
+    </section>
+
+    <section class="panel am-priv" aria-labelledby="h-priv">
+      <h2 id="h-priv" data-i="privH">Saved only on this device</h2>
+      <ul><li data-i="priv1">.</li><li data-i="priv2">.</li><li data-i="priv3">.</li></ul>
+      <div class="am-files">
+        <button type="button" class="btn btn-ghost" id="saveFile" data-i="saveFile">.</button>
+        <button type="button" class="btn btn-ghost" id="openFile" data-i="openFile">.</button>
+        <input type="file" id="file" accept=".json,application/json" hidden>
+      </div>
+      <p class="hint" data-i="fileHint">.</p>
+      <div class="am-del">
+        <button type="button" class="btn btn-ghost" id="del" aria-expanded="false" aria-controls="delBox" data-i="del">Delete everything on this device</button>
+        <div class="am-delbox" id="delBox" role="group" aria-labelledby="delQ" hidden>
+          <p id="delQ" data-i="delQ">.</p>
+          <div><button type="button" class="btn am-ink" id="delYes" data-i="delYes">.</button><button type="button" class="btn btn-ghost" id="delNo" data-i="delNo">.</button></div>
+        </div>
+      </div>
+      <p class="status" id="privStatus" role="status" aria-live="polite"></p>
+    </section>
+
+  </div>
+</div>
+</div></div>
+
+<section class="help" aria-labelledby="help-h"><div class="wrap">
+  <h2 id="help-h" data-i="helpTitle">.</h2>
+  <div class="cols">
+    <div data-i-html="helpA"></div>
+    <div data-i-html="helpB"></div>
+  </div>
+</div></section>
+
+<script type="application/json" id="i18n">
+{
+"en": {
+"h1": "All about me: a passport for your child",
+"lede": "A short profile for doctors, nurses, teachers and carers: how your child communicates, what upsets them and what helps. Write it in your language, print it in theirs. Free, no sign-up, saved only on your device.",
+"outLegend": "What to print",
+"o_pass": "Passport",
+"od_pass": "1–2 pages",
+"o_poster": "Door poster",
+"od_poster": "door or bedside",
+"o_card": "Wallet card",
+"od_card": "card size, 2 sides",
+"o_interp": "Interpreter card",
+"od_interp": "ask for an interpreter",
+"oInfo_pass": "Passport: everything you ticked and wrote, on one or two pages, for the hospital, school or daycare.",
+"oInfo_poster": "Door poster: big pictures and a few key points for the hospital room door or above the bed.",
+"oInfo_card": "Wallet card: credit-card size, front and back, for a wallet, backpack or lanyard.",
+"oInfo_interp": "Interpreter card: asks staff, in English and French, to call an interpreter for your language.",
+"pdf": "Download PDF",
+"print": "Print",
+"previewAria": "Preview of the printed pages",
+"loading": "Loading…",
+"libFail": "Couldn’t load the list of phrases. Check your connection and reload the page.",
+"setH": "Printing",
+"pl": "Print in",
+"p2": "Second line under each phrase",
+"p2None": "None",
+"tipP2Q": "What is the second line?",
+"tipP2": "Each ready-made phrase is printed in the main language with the same phrase in a second language under it, for example English with Ukrainian. Staff read the first line, and you can check the second. What you type yourself is printed once, as you wrote it.",
+"paper": "Paper",
+"pLetter": "Letter",
+"tsz": "Text size",
+"tsz_m": "Standard",
+"tsz_l": "Large",
+"pi": "Small pictures next to each line",
+"copies": "Cards on the page",
+"picksH": "Most important (poster and card)",
+"tipPkQ": "How are these chosen?",
+"picksHint": "Choose up to 3 in each list. If you choose none, the first ones you ticked are used. Only ticked answers appear here.",
+"pkNone": "Tick some answers in this section first.",
+"icLangs": "Languages on the card",
+"icStaff": "Staff languages",
+"icAdd": "Add another language",
+"icNote": "This card helps you ask for an interpreter. It does not replace one. Children should not interpret for their family, even if they speak English or French well.",
+"icNone": "Choose at least one language for the card.",
+"exText": "This is an example, so you can see how it works. Change the answers below, or start with a blank form.",
+"exBlank": "Start with a blank form",
+"exKeep": "Keep the example and change it",
+"ansH": "About your child",
+"ansHint": "Tick what is true for your child, and only what matters. Ready-made phrases print translated; what you type prints exactly as you typed it.",
+"tl": "I type my own notes in",
+"tipTlQ": "Why does this matter?",
+"tipTl": "Your own notes can’t be translated here. The printout says which language they are in, so staff know to ask for help reading them.",
+"nTicked": {
+"one": "{n} item",
+"other": "{n} items"
+},
+"other": "Something else",
+"otherHint": "Printed exactly as you type it, not translated.",
+"name": "Child’s name",
+"nameHint": "Write it as on the health card or school papers.",
+"call": "What I like to be called",
+"callPh": "for example, a nickname",
+"age": "Age",
+"agePh": "for example, 6",
+"photoAdd": "Add a photo",
+"photoChange": "Change the photo",
+"photoRemove": "Remove the photo",
+"photoHint": "The photo stays on this device. It is cropped to a portrait.",
+"photoErr": "Couldn’t open this file as a picture.",
+"photoAlt": "Photo of the child",
+"lg_sp": "Speaks",
+"lg_un": "Understands",
+"lg_fam": "The family speaks",
+"xlAdd": "Add another language",
+"xlPh": "Choose a language…",
+"foodsYes": "Foods I eat",
+"foodsNo": "Foods I don’t eat",
+"eatHint": "Write allergies in the Health section.",
+"toiletWord": "My word for the toilet",
+"allergies": "Allergies",
+"conditions": "Diagnoses and conditions",
+"medicines": "Medicines",
+"healthHint": "Only what you type. It is never translated, and the printout says it was written by the parent. Check medicine names against the label. Empty boxes print as lines to fill in by hand.",
+"hs": "Print the health section",
+"cs": "Print emergency contacts",
+"contactN": "Contact {n}",
+"cName": "Name",
+"cRel": "Relationship",
+"cRelOther": "Other (type it)",
+"cPhone": "Phone",
+"cLang": "Speaks",
+"cAdd": "Add a contact",
+"cRemove": "Remove this contact",
+"cDoc": "Family doctor or clinic",
+"cDocName": "Name",
+"sosHint": "Empty fields print as lines to fill in by hand.",
+"privH": "Saved only on this device",
+"priv1": "Your answers and the photo are saved in this browser on this device. They are not sent anywhere and are never put in a link.",
+"priv2": "Printed copies and PDFs contain personal and health information. Give them only to people who need them, and shred old copies.",
+"priv3": "On a shared or public computer, delete everything when you finish.",
+"saveFile": "Save my answers to a file",
+"openFile": "Open a saved file",
+"fileHint": "Useful to move your answers to another device or keep a copy. The file is not protected: keep it private.",
+"fileOk": "Opened “{f}”.",
+"fileErr": "This file couldn’t be opened. Choose a file saved from this page.",
+"fileSaved": "Saved “{f}”.",
+"del": "Delete everything on this device",
+"delQ": "Delete all answers and the photo saved by this page on this device? This can’t be undone. Printed copies and downloaded files are not affected.",
+"delYes": "Yes, delete everything",
+"delNo": "Cancel",
+"deleted": "Everything was deleted from this device.",
+"storeErr": "This browser isn’t saving your answers (private browsing or full storage). Save them to a file before you close the page.",
+"prep": "Preparing page {n} of {m}…",
+"saved": "Saved “{f}”. When printing, choose Actual size (100%), not Fit to page.",
+"printTip": "In the print window choose Actual size (100%), not Fit to page, so the cards come out the right size.",
+"eLib": "Couldn’t load the PDF module. Check your connection and try again.",
+"eGen": "Couldn’t make the PDF. Please try again.",
+"eImg": "Some pictures didn’t load and are missing. Check your connection and try again.",
+"nPages": {
+"one": "{n} page",
+"other": "{n} pages"
+},
+"long": "The passport is {p}. Shorter is easier to read: keep what matters most.",
+"cardFit": "Some lines didn’t fit on the card. Choose fewer or shorter ones under “Most important”.",
+"sheetAria": "Page {n} of {m}",
+"pageNo": "Page {n} of {m}",
+"exName": "Sasha",
+"exAge": "6",
+"exFoods": "pasta, bananas, apple juice",
+"fn_pass": "All about me",
+"fn_poster": "Door poster",
+"fn_card": "Wallet card",
+"fn_interp": "Interpreter card",
+"helpTitle": "How to use the “all about me” passport",
+"helpA": "<h3>What it is for</h3><p>An “all about me” passport (also called a hospital passport or communication passport) is a short profile for people who don’t know your child yet: emergency and hospital staff, a new doctor, a teacher, a daycare educator, a camp counsellor or a babysitter. Written in the first person, it says how your child communicates, what upsets them, what helps and what to avoid, so the first hours go better for everyone.</p><p>The ready-made phrases are written in English, French, Ukrainian and Russian. Fill in the form in your language and print it in the language of the people caring for your child, with your language under each line if you like.</p><h3 id=\"help-how\">How to use it</h3><ol><li>At the top, choose the print language, and a second line if you want to check the wording.</li><li>Open each section and tick what is true for your child. Skip sections that don’t apply.</li><li>Add a few words of your own where it matters: favourite topics, foods, allergies, medicines.</li><li>Look at the preview, then download the PDF or print. Make the door poster, wallet card and interpreter card from the same answers.</li></ol><h3>Keep it short and up to date</h3><ul><li>Staff read it quickly. Keep the points that would change what they do, not everything that is true.</li><li>Look it over every few months and after big changes: a new school, a new diagnosis, a new medicine. The date at the top shows when you last changed it.</li><li>Hand it over at admission or at the triage desk, on the first day of school or daycare, and to each new person who cares for your child. Ask for it to be kept in the file or near the bed.</li></ul>",
+"helpB": "<h3 id=\"help-print\">Printing tips</h3><ul><li>Print at Actual size (100%), not “Fit to page”, especially the wallet card: it is the size of a credit card.</li><li>For the cards, cut along the dashed line, fold in the middle and glue the two halves together, or laminate them. Card stock lasts longer.</li><li>Put the door poster up at eye level, or ask the nurses where it can go.</li><li>Black and white printing works well.</li></ul><h3 id=\"help-faq\">Questions</h3><details><summary>Where is my information kept?</summary><p>Only in this browser on this device. Nothing is sent to a server and nothing goes into the page address, so there is no link to share. Use “Save my answers to a file” to move to another device, and “Delete everything on this device” when you finish on a shared computer.</p></details><details><summary>Why isn’t my own text translated?</summary><p>Translating it would mean sending your child’s details to an online service. Instead, the printout shows your words as you typed them and says which language they are in. For allergies and medicines, ask the care team to check them with you.</p></details><details><summary>Is this a medical document?</summary><p>No. It is a communication aid written by the family. The hospital’s or doctor’s records always come first. This site gives no medical advice.</p></details><details><summary>Does the interpreter card replace an interpreter?</summary><p>No. It helps you ask for one. Children should not interpret for their family, even when they speak the language well: ask the care team or the school for a professional interpreter.</p></details><details><summary>Is it free?</summary><p>Yes, with no sign-up and no ads. The pictograms are by Sergio Palao for ARASAAC under a CC BY-NC-SA licence; keep the credit line at the bottom of each page.</p></details><details><summary>Who wrote the translations?</summary><p>The phrases were written for this site in each language and are being reviewed. If a phrase sounds wrong in your language, please tell us on <a href=\"https://github.com/almerico/almerico-site/issues\">GitHub</a>.</p></details>"
+},
+"fr": {
+"h1": "Tout sur moi : une fiche pour présenter votre enfant",
+"lede": "Un court portrait pour les médecins, le personnel infirmier, les enseignants et les éducateurs : comment votre enfant communique, ce qui lui pose problème et ce qui l’aide. Remplissez-la dans votre langue, imprimez-la dans la leur. Gratuit, sans inscription, enregistré seulement sur votre appareil.",
+"outLegend": "Quoi imprimer",
+"o_pass": "Fiche",
+"od_pass": "1 ou 2 pages",
+"o_poster": "Affiche",
+"od_poster": "porte ou chevet",
+"o_card": "Carte de poche",
+"od_card": "format carte, 2 côtés",
+"o_interp": "Carte interprète",
+"od_interp": "demander un interprète",
+"oInfo_pass": "Fiche : tout ce que vous avez coché et écrit, sur une ou deux pages, pour l’hôpital, l’école ou la garderie.",
+"oInfo_poster": "Affiche : de grandes images et quelques points clés pour la porte de la chambre ou au-dessus du lit.",
+"oInfo_card": "Carte de poche : format carte de crédit, recto verso, pour le portefeuille, le sac à dos ou un cordon.",
+"oInfo_interp": "Carte interprète : demande au personnel, en anglais et en français, d’appeler un interprète dans votre langue.",
+"pdf": "Télécharger le PDF",
+"print": "Imprimer",
+"previewAria": "Aperçu des pages à imprimer",
+"loading": "Chargement…",
+"libFail": "Impossible de charger la liste des phrases. Vérifiez votre connexion et rechargez la page.",
+"setH": "Impression",
+"pl": "Imprimer en",
+"p2": "Deuxième ligne sous chaque phrase",
+"p2None": "Aucune",
+"tipP2Q": "Qu’est-ce que la deuxième ligne ?",
+"tipP2": "Chaque phrase toute faite est imprimée dans la langue principale, avec la même phrase dans une deuxième langue en dessous, par exemple en anglais avec l’ukrainien. Le personnel lit la première ligne, et vous pouvez vérifier la deuxième. Ce que vous tapez vous-même est imprimé une seule fois, tel quel.",
+"paper": "Papier",
+"pLetter": "Lettre",
+"tsz": "Taille du texte",
+"tsz_m": "Normale",
+"tsz_l": "Grande",
+"pi": "Petites images à côté de chaque ligne",
+"copies": "Cartes sur la page",
+"picksH": "Le plus important (affiche et carte)",
+"tipPkQ": "Comment sont-ils choisis ?",
+"picksHint": "Choisissez jusqu’à 3 éléments par liste. Sans choix, les premiers éléments cochés sont utilisés. Seules les réponses cochées apparaissent ici.",
+"pkNone": "Cochez d’abord quelques réponses dans cette section.",
+"icLangs": "Langues sur la carte",
+"icStaff": "Langues du personnel",
+"icAdd": "Ajouter une autre langue",
+"icNote": "Cette carte vous aide à demander un interprète. Elle ne le remplace pas. Les enfants ne devraient pas servir d’interprètes pour leur famille, même s’ils parlent bien l’anglais ou le français.",
+"icNone": "Choisissez au moins une langue pour la carte.",
+"exText": "Voici un exemple pour montrer le fonctionnement. Modifiez les réponses ci-dessous, ou commencez avec une fiche vide.",
+"exBlank": "Commencer avec une fiche vide",
+"exKeep": "Garder l’exemple et le modifier",
+"ansH": "Votre enfant",
+"ansHint": "Cochez ce qui est vrai pour votre enfant, et seulement ce qui compte. Les phrases toutes faites sont imprimées traduites ; ce que vous tapez est imprimé tel quel.",
+"tl": "J’écris mes notes en",
+"tipTlQ": "Pourquoi est-ce important ?",
+"tipTl": "Vos propres notes ne peuvent pas être traduites ici. La fiche imprimée indique dans quelle langue elles sont écrites, pour que le personnel sache qu’il faut demander de l’aide pour les lire.",
+"nTicked": {
+"one": "{n} élément",
+"other": "{n} éléments"
+},
+"other": "Autre chose",
+"otherHint": "Imprimé exactement comme vous l’écrivez, sans traduction.",
+"name": "Nom de l’enfant",
+"nameHint": "Écrivez-le comme sur la carte d’assurance maladie ou les papiers de l’école.",
+"call": "Comment j’aime qu’on m’appelle",
+"callPh": "par exemple, un surnom",
+"age": "Âge",
+"agePh": "par exemple, 6 ans",
+"photoAdd": "Ajouter une photo",
+"photoChange": "Changer la photo",
+"photoRemove": "Retirer la photo",
+"photoHint": "La photo reste sur cet appareil. Elle est recadrée en format portrait.",
+"photoErr": "Impossible d’ouvrir ce fichier comme une image.",
+"photoAlt": "Photo de l’enfant",
+"lg_sp": "Parle",
+"lg_un": "Comprend",
+"lg_fam": "La famille parle",
+"xlAdd": "Ajouter une autre langue",
+"xlPh": "Choisir une langue…",
+"foodsYes": "Ce que je mange",
+"foodsNo": "Ce que je ne mange pas",
+"eatHint": "Indiquez les allergies dans la section Santé.",
+"toiletWord": "Mon mot pour les toilettes",
+"allergies": "Allergies",
+"conditions": "Diagnostics et problèmes de santé",
+"medicines": "Médicaments",
+"healthHint": "Seulement ce que vous tapez. Ce n’est jamais traduit, et la fiche indique que c’est écrit par le parent. Vérifiez le nom des médicaments sur l’étiquette. Les cases vides s’impriment comme des lignes à remplir à la main.",
+"hs": "Imprimer la section Santé",
+"cs": "Imprimer les contacts en cas d’urgence",
+"contactN": "Contact {n}",
+"cName": "Nom",
+"cRel": "Lien",
+"cRelOther": "Autre (à écrire)",
+"cPhone": "Téléphone",
+"cLang": "Langue",
+"cAdd": "Ajouter un contact",
+"cRemove": "Retirer ce contact",
+"cDoc": "Médecin de famille ou clinique",
+"cDocName": "Nom",
+"sosHint": "Les champs vides s’impriment comme des lignes à remplir à la main.",
+"privH": "Enregistré seulement sur cet appareil",
+"priv1": "Vos réponses et la photo sont enregistrées dans ce navigateur, sur cet appareil. Elles ne sont envoyées nulle part et ne sont jamais mises dans un lien.",
+"priv2": "Les copies imprimées et les PDF contiennent des renseignements personnels et de santé. Ne les donnez qu’aux personnes qui en ont besoin, et détruisez les anciennes copies.",
+"priv3": "Sur un ordinateur partagé ou public, supprimez tout quand vous avez terminé.",
+"saveFile": "Enregistrer mes réponses dans un fichier",
+"openFile": "Ouvrir un fichier enregistré",
+"fileHint": "Pratique pour passer à un autre appareil ou garder une copie. Le fichier n’est pas protégé : gardez-le en lieu sûr.",
+"fileOk": "Fichier « {f} » ouvert.",
+"fileErr": "Impossible d’ouvrir ce fichier. Choisissez un fichier enregistré depuis cette page.",
+"fileSaved": "Enregistré : « {f} ».",
+"del": "Tout supprimer sur cet appareil",
+"delQ": "Supprimer toutes les réponses et la photo enregistrées par cette page sur cet appareil ? C’est définitif. Les copies imprimées et les fichiers téléchargés ne sont pas touchés.",
+"delYes": "Oui, tout supprimer",
+"delNo": "Annuler",
+"deleted": "Tout a été supprimé de cet appareil.",
+"storeErr": "Ce navigateur n’enregistre pas vos réponses (navigation privée ou mémoire pleine). Enregistrez-les dans un fichier avant de fermer la page.",
+"prep": "Préparation de la page {n} sur {m}…",
+"saved": "Enregistré : « {f} ». À l’impression, choisissez « Taille réelle » (100 %), et non « Ajuster à la page ».",
+"printTip": "Dans la fenêtre d’impression, choisissez « Taille réelle » (100 %), et non « Ajuster à la page », pour que les cartes aient la bonne taille.",
+"eLib": "Impossible de charger le module PDF. Vérifiez votre connexion et réessayez.",
+"eGen": "Impossible de créer le PDF. Réessayez.",
+"eImg": "Certaines images ne se sont pas chargées et manquent. Vérifiez votre connexion et réessayez.",
+"nPages": {
+"one": "{n} page",
+"other": "{n} pages"
+},
+"long": "La fiche fait {p}. Plus court, c’est plus facile à lire : gardez ce qui compte le plus.",
+"cardFit": "Certaines lignes ne tiennent pas sur la carte. Choisissez-en moins, ou des plus courtes, sous « Le plus important ».",
+"sheetAria": "Page {n} sur {m}",
+"pageNo": "Page {n} sur {m}",
+"exName": "Sacha",
+"exAge": "6",
+"exFoods": "pâtes, bananes, jus de pomme",
+"fn_pass": "Tout sur moi",
+"fn_poster": "Affiche",
+"fn_card": "Carte de poche",
+"fn_interp": "Carte interprète",
+"helpTitle": "Comment utiliser la fiche « tout sur moi »",
+"helpA": "<h3>À quoi ça sert</h3><p>Une fiche « tout sur moi » (on parle aussi de passeport santé, de passeport hospitalier ou de passeport de communication) est un court portrait pour les personnes qui ne connaissent pas encore votre enfant : le personnel de l’hôpital, un nouveau médecin, l’école, la garderie, un camp ou une gardienne. Écrite à la première personne, elle explique comment l’enfant communique, ce qui lui pose problème, ce qui l’aide et ce qu’il vaut mieux éviter.</p><p>Les phrases toutes faites sont écrites en français, en anglais, en ukrainien et en russe. Remplissez la fiche dans votre langue et imprimez-la dans celle des personnes qui s’occupent de votre enfant, avec votre langue sous chaque ligne si vous le souhaitez.</p><h3 id=\"help-how\">Mode d’emploi</h3><ol><li>En haut, choisissez la langue d’impression et, pour vérifier les phrases, une deuxième ligne.</li><li>Ouvrez chaque section et cochez ce qui est vrai pour votre enfant. Passez les sections qui ne s’appliquent pas.</li><li>Ajoutez quelques mots à vous là où c’est utile : sujets préférés, aliments, allergies, médicaments.</li><li>Téléchargez le PDF ou imprimez. L’affiche, la carte de poche et la carte interprète se font à partir des mêmes réponses.</li></ol><h3>Courte et à jour</h3><ul><li>Le personnel la lit vite. Gardez ce qui changerait sa façon d’agir, pas tout ce qui est vrai.</li><li>Relisez-la tous les quelques mois et après un grand changement : nouvelle école, nouveau diagnostic, nouveau médicament. La date en haut indique la dernière modification.</li><li>Remettez-la à l’admission ou au triage, le premier jour d’école ou de garderie, et à chaque nouvelle personne qui s’occupe de votre enfant. Demandez qu’elle soit gardée au dossier ou près du lit.</li></ul>",
+"helpB": "<h3 id=\"help-print\">Conseils d’impression</h3><ul><li>Imprimez en « Taille réelle » (100 %), et non « Ajuster à la page », surtout la carte de poche : elle a le format d’une carte de crédit.</li><li>Pour les cartes, découpez le long du pointillé, pliez au milieu et collez les deux moitiés, ou plastifiez-les.</li><li>Fixez l’affiche à hauteur des yeux, ou demandez au personnel où la mettre.</li><li>L’impression en noir et blanc convient très bien.</li></ul><h3 id=\"help-faq\">Questions</h3><details><summary>Où sont gardés mes renseignements ?</summary><p>Seulement dans ce navigateur, sur cet appareil. Rien n’est envoyé ni mis dans l’adresse de la page : il n’y a pas de lien à partager. Utilisez « Enregistrer mes réponses dans un fichier » pour passer à un autre appareil, et « Tout supprimer sur cet appareil » quand vous avez fini sur un ordinateur partagé.</p></details><details><summary>Pourquoi mon propre texte n’est-il pas traduit ?</summary><p>Pour le traduire, il faudrait envoyer les renseignements de votre enfant à un service en ligne. La fiche montre donc vos mots tels quels et indique leur langue. Pour les allergies et les médicaments, demandez à l’équipe soignante de les vérifier avec vous.</p></details><details><summary>Est-ce un document médical ?</summary><p>Non. C’est un outil de communication rédigé par la famille. Le dossier de l’hôpital ou du médecin a toujours priorité. Ce site ne donne aucun conseil médical.</p></details><details><summary>La carte interprète remplace-t-elle un interprète ?</summary><p>Non. Elle aide à en demander un. Les enfants ne devraient pas servir d’interprètes pour leur famille, même s’ils parlent bien la langue : demandez un interprète professionnel à l’équipe soignante ou à l’école.</p></details><details><summary>Est-ce gratuit ?</summary><p>Oui, sans inscription et sans publicité. Les pictogrammes sont de Sergio Palao pour ARASAAC, sous licence CC BY-NC-SA ; gardez la ligne de crédit au bas de chaque page.</p></details><details><summary>Qui a écrit les traductions ?</summary><p>Les phrases ont été rédigées pour ce site dans chaque langue et sont en cours de relecture. Si une phrase sonne faux dans votre langue, dites-le-nous sur <a href=\"https://github.com/almerico/almerico-site/issues\">GitHub</a>.</p></details>"
+},
+"uk": {
+"h1": "Усе про мене: паспорт вашої дитини",
+"lede": "Коротка анкета для лікарів, медсестер, учителів і вихователів: як ваша дитина спілкується, що її засмучує і що допомагає. Заповнюйте своєю мовою, друкуйте їхньою. Безкоштовно, без реєстрації, зберігається лише на вашому пристрої.",
+"outLegend": "Що надрукувати",
+"o_pass": "Паспорт",
+"od_pass": "1–2 сторінки",
+"o_poster": "Плакат",
+"od_poster": "на двері чи біля ліжка",
+"o_card": "Картка",
+"od_card": "як банківська, 2 боки",
+"o_interp": "Перекладач",
+"od_interp": "попросити перекладача",
+"oInfo_pass": "Паспорт: усе, що ви позначили й написали, на одній-двох сторінках, для лікарні, школи чи садочка.",
+"oInfo_poster": "Плакат: великі картинки й кілька головних пунктів на двері палати або над ліжком.",
+"oInfo_card": "Картка: розміром з банківську, з двох боків, для гаманця, рюкзака або шнурка.",
+"oInfo_interp": "Картка «Потрібен перекладач»: англійською та французькою просить персонал покликати перекладача з вашої мови.",
+"pdf": "Завантажити PDF",
+"print": "Друк",
+"previewAria": "Попередній перегляд сторінок",
+"loading": "Завантаження…",
+"libFail": "Не вдалося завантажити список фраз. Перевірте інтернет і оновіть сторінку.",
+"setH": "Друк",
+"pl": "Мова друку",
+"p2": "Другий рядок під кожною фразою",
+"p2None": "Не потрібен",
+"tipP2Q": "Що таке другий рядок?",
+"tipP2": "Кожна готова фраза друкується основною мовою, а під нею та сама фраза другою мовою, наприклад англійською й українською. Персонал читає перший рядок, а ви можете перевірити другий. Те, що ви пишете самі, друкується один раз, так, як ви написали.",
+"paper": "Папір",
+"pLetter": "Letter",
+"tsz": "Розмір тексту",
+"tsz_m": "Звичайний",
+"tsz_l": "Великий",
+"pi": "Маленькі картинки біля кожного рядка",
+"copies": "Карток на аркуші",
+"picksH": "Найважливіше (плакат і картка)",
+"tipPkQ": "Як це вибирається?",
+"picksHint": "Виберіть до 3 пунктів у кожному списку. Якщо нічого не вибрати, буде взято перші позначені. Тут показано лише позначені відповіді.",
+"pkNone": "Спершу позначте щось у цьому розділі.",
+"icLangs": "Мови на картці",
+"icStaff": "Мови персоналу",
+"icAdd": "Додати іншу мову",
+"icNote": "Ця картка допомагає попросити перекладача, але не замінює його. Діти не повинні перекладати для своєї родини, навіть якщо добре знають англійську чи французьку.",
+"icNone": "Виберіть хоча б одну мову для картки.",
+"exText": "Це приклад, щоб ви побачили, як усе працює. Змініть відповіді нижче або почніть з порожньої анкети.",
+"exBlank": "Почати з порожньої анкети",
+"exKeep": "Залишити приклад і змінити",
+"ansH": "Про вашу дитину",
+"ansHint": "Позначайте те, що правда про вашу дитину, і лише важливе. Готові фрази друкуються в перекладі, а те, що ви пишете самі, друкується як є.",
+"tl": "Мова моїх нотаток",
+"tipTlQ": "Навіщо це?",
+"tipTl": "Ваші власні нотатки тут не перекладаються. На роздруківці буде вказано, якою мовою вони написані, щоб персонал знав, що потрібна допомога з читанням.",
+"nTicked": {
+"one": "{n} пункт",
+"few": "{n} пункти",
+"many": "{n} пунктів",
+"other": "{n} пункту"
+},
+"other": "Щось інше",
+"otherHint": "Друкується точно так, як ви напишете, без перекладу.",
+"name": "Ім’я дитини",
+"nameHint": "Пишіть так, як у медичних чи шкільних документах (часто латиницею).",
+"call": "Як мене називати",
+"callPh": "наприклад, зменшене ім’я",
+"age": "Вік",
+"agePh": "наприклад, 6 років",
+"photoAdd": "Додати фото",
+"photoChange": "Змінити фото",
+"photoRemove": "Прибрати фото",
+"photoHint": "Фото залишається на цьому пристрої. Воно обрізається до портретного формату.",
+"photoErr": "Не вдалося відкрити цей файл як картинку.",
+"photoAlt": "Фото дитини",
+"lg_sp": "Говорить",
+"lg_un": "Розуміє",
+"lg_fam": "Мова родини",
+"xlAdd": "Додати іншу мову",
+"xlPh": "Виберіть мову…",
+"foodsYes": "Що я їм",
+"foodsNo": "Чого я не їм",
+"eatHint": "Алергії запишіть у розділі «Здоров’я».",
+"toiletWord": "Як я називаю туалет",
+"allergies": "Алергії",
+"conditions": "Діагнози і стан здоров’я",
+"medicines": "Ліки",
+"healthHint": "Лише те, що ви напишете. Це ніколи не перекладається, і на роздруківці вказано, що це написали батьки. Назви ліків звіряйте з упаковкою. Порожні поля друкуються як рядки, щоб заповнити від руки.",
+"hs": "Друкувати розділ «Здоров’я»",
+"cs": "Друкувати екстрені контакти",
+"contactN": "Контакт {n}",
+"cName": "Ім’я",
+"cRel": "Хто це",
+"cRelOther": "Інше (напишіть)",
+"cPhone": "Телефон",
+"cLang": "Мова",
+"cAdd": "Додати контакт",
+"cRemove": "Прибрати цей контакт",
+"cDoc": "Сімейний лікар або клініка",
+"cDocName": "Ім’я або назва",
+"sosHint": "Порожні поля друкуються як рядки, щоб заповнити від руки.",
+"privH": "Зберігається лише на цьому пристрої",
+"priv1": "Ваші відповіді й фото зберігаються в цьому браузері на цьому пристрої. Вони нікуди не надсилаються і ніколи не потрапляють у посилання.",
+"priv2": "Роздруківки й PDF містять особисті дані та відомості про здоров’я. Давайте їх лише тим, кому вони потрібні, а старі копії знищуйте.",
+"priv3": "На спільному чи публічному комп’ютері видаліть усе, коли закінчите.",
+"saveFile": "Зберегти відповіді у файл",
+"openFile": "Відкрити збережений файл",
+"fileHint": "Зручно, щоб перенести відповіді на інший пристрій або мати копію. Файл не захищений: зберігайте його в надійному місці.",
+"fileOk": "Відкрито «{f}».",
+"fileErr": "Не вдалося відкрити цей файл. Виберіть файл, збережений з цієї сторінки.",
+"fileSaved": "Збережено «{f}».",
+"del": "Видалити все з цього пристрою",
+"delQ": "Видалити всі відповіді й фото, які ця сторінка зберегла на цьому пристрої? Скасувати це не можна. Роздруківок і завантажених файлів це не стосується.",
+"delYes": "Так, видалити все",
+"delNo": "Скасувати",
+"deleted": "Усе видалено з цього пристрою.",
+"storeErr": "Цей браузер не зберігає ваші відповіді (приватний режим або заповнена пам’ять). Збережіть їх у файл, перш ніж закрити сторінку.",
+"prep": "Готуємо сторінку {n} з {m}…",
+"saved": "Збережено «{f}». Під час друку виберіть «Фактичний розмір» (100%), а не «За розміром сторінки».",
+"printTip": "У вікні друку виберіть «Фактичний розмір» (100%), а не «За розміром сторінки», щоб картки вийшли потрібного розміру.",
+"eLib": "Не вдалося завантажити модуль PDF. Перевірте інтернет і спробуйте ще раз.",
+"eGen": "Не вдалося створити PDF. Спробуйте ще раз.",
+"eImg": "Частина картинок не завантажилася. Перевірте інтернет і спробуйте ще раз.",
+"nPages": {
+"one": "{n} сторінка",
+"few": "{n} сторінки",
+"many": "{n} сторінок",
+"other": "{n} сторінки"
+},
+"long": "Паспорт займає {p}. Коротший легше прочитати: залиште найважливіше.",
+"cardFit": "Частина рядків не вміщається на картці. Виберіть менше або коротші пункти в розділі «Найважливіше».",
+"sheetAria": "Сторінка {n} з {m}",
+"pageNo": "Сторінка {n} з {m}",
+"exName": "Sasha",
+"exAge": "6",
+"exFoods": "макарони, банани, яблучний сік",
+"fn_pass": "Усе про мене",
+"fn_poster": "Плакат",
+"fn_card": "Картка",
+"fn_interp": "Перекладач",
+"helpTitle": "Як користуватися паспортом «Усе про мене»",
+"helpA": "<h3>Для чого це</h3><p>Паспорт «Усе про мене» (його ще називають паспортом пацієнта, лікарняним або комунікативним паспортом) — це коротка анкета для людей, які ще не знають вашу дитину: персоналу невідкладної допомоги й лікарні, нового лікаря, учительки, вихователя в садочку, вожатого в таборі чи няні. Від першої особи вона розповідає, як дитина спілкується, що її засмучує, що допомагає і чого краще уникати, щоб перші години минули легше для всіх.</p><p>Готові фрази написані українською, російською, англійською та французькою. Заповнюйте анкету своєю мовою, а друкуйте мовою тих, хто доглядає дитину, за бажання — з вашою мовою під кожним рядком.</p><h3 id=\"help-how\">Як користуватися</h3><ol><li>Угорі виберіть мову друку, а якщо хочете перевіряти фрази, ще й другий рядок.</li><li>Відкривайте розділи й позначайте те, що правда про вашу дитину. Розділи, які вас не стосуються, пропускайте.</li><li>Допишіть кілька власних слів там, де це важливо: улюблені теми, їжа, алергії, ліки.</li><li>Перегляньте сторінки, завантажте PDF або надрукуйте. Плакат, картку для гаманця й картку «Потрібен перекладач» можна зробити з тих самих відповідей.</li></ol><h3>Коротко й актуально</h3><ul><li>Персонал читає швидко. Залиште те, що змінить їхні дії, а не все, що є правдою.</li><li>Переглядайте паспорт раз на кілька місяців і після великих змін: нова школа, новий діагноз, нові ліки. Дата вгорі показує, коли ви востаннє його змінювали.</li><li>Віддавайте його під час госпіталізації чи в приймальному відділенні, у перший день у школі або садочку і кожній новій людині, яка доглядає дитину. Попросіть зберігати його в медичній картці або біля ліжка.</li></ul>",
+"helpB": "<h3 id=\"help-print\">Поради щодо друку</h3><ul><li>Друкуйте в масштабі 100% («Фактичний розмір»), а не «За розміром сторінки», особливо картку: вона розміром з банківську.</li><li>Картки виріжте по пунктиру, складіть навпіл і склейте половинки або заламінуйте. Щільний папір прослужить довше.</li><li>Плакат приклейте на рівні очей або запитайте в персоналу, де його можна повісити.</li><li>Чорно-білий друк цілком підходить.</li></ul><h3 id=\"help-faq\">Запитання</h3><details><summary>Де зберігаються мої дані?</summary><p>Лише в цьому браузері на цьому пристрої. Нічого не надсилається на сервер і нічого не потрапляє в адресу сторінки, тож посилання, яким можна поділитися, немає. Щоб перенести відповіді на інший пристрій, натисніть «Зберегти відповіді у файл», а на спільному комп’ютері наприкінці натисніть «Видалити все з цього пристрою».</p></details><details><summary>Чому мій власний текст не перекладається?</summary><p>Щоб його перекласти, довелося б надіслати дані вашої дитини онлайн-сервісу. Тому анкета показує ваші слова як є і вказує, якою мовою вони написані. Алергії та ліки попросіть медичну команду перевірити разом з вами.</p></details><details><summary>Це медичний документ?</summary><p>Ні. Це засіб спілкування, який заповнює родина. Записи лікарні чи лікаря завжди мають перевагу. Цей сайт не дає медичних порад.</p></details><details><summary>Чи замінює картка перекладача?</summary><p>Ні. Вона допомагає його попросити. Діти не повинні перекладати для своєї родини, навіть якщо добре знають мову: попросіть професійного перекладача в медичної команди або в школі.</p></details><details><summary>Це безкоштовно?</summary><p>Так, без реєстрації і реклами. Піктограми намалював Серхіо Палао для ARASAAC, ліцензія CC BY-NC-SA; рядок з авторством унизу кожної сторінки треба залишати.</p></details><details><summary>Хто писав переклади?</summary><p>Фрази написали для цього сайту кожною мовою, і зараз їх перевіряють. Якщо якась фраза звучить неприродно вашою мовою, напишіть нам на <a href=\"https://github.com/almerico/almerico-site/issues\">GitHub</a>.</p></details>"
+},
+"ru": {
+"h1": "Всё обо мне: паспорт вашего ребёнка",
+"lede": "Короткая анкета для врачей, медсестёр, учителей и воспитателей: как ваш ребёнок общается, что его расстраивает и что помогает. Заполняйте на своём языке, печатайте на их языке. Бесплатно, без регистрации, хранится только на вашем устройстве.",
+"outLegend": "Что напечатать",
+"o_pass": "Паспорт",
+"od_pass": "1–2 страницы",
+"o_poster": "Плакат",
+"od_poster": "на дверь или у кровати",
+"o_card": "Карточка",
+"od_card": "как банковская, 2 стороны",
+"o_interp": "Переводчик",
+"od_interp": "попросить переводчика",
+"oInfo_pass": "Паспорт: всё, что вы отметили и написали, на одной-двух страницах, для больницы, школы или садика.",
+"oInfo_poster": "Плакат: крупные картинки и несколько главных пунктов на дверь палаты или над кроватью.",
+"oInfo_card": "Карточка: размером с банковскую, с двух сторон, для кошелька, рюкзака или шнурка.",
+"oInfo_interp": "Карточка «Нужен переводчик»: по-английски и по-французски просит персонал позвать переводчика с вашего языка.",
+"pdf": "Скачать PDF",
+"print": "Печать",
+"previewAria": "Предпросмотр страниц",
+"loading": "Загрузка…",
+"libFail": "Не удалось загрузить список фраз. Проверьте интернет и обновите страницу.",
+"setH": "Печать",
+"pl": "Язык печати",
+"p2": "Вторая строка под каждой фразой",
+"p2None": "Не нужна",
+"tipP2Q": "Что такое вторая строка?",
+"tipP2": "Каждая готовая фраза печатается на основном языке, а под ней та же фраза на втором языке, например на английском и русском. Персонал читает первую строку, а вы можете проверить вторую. То, что вы пишете сами, печатается один раз, так, как вы написали.",
+"paper": "Бумага",
+"pLetter": "Letter",
+"tsz": "Размер текста",
+"tsz_m": "Обычный",
+"tsz_l": "Крупный",
+"pi": "Маленькие картинки у каждой строки",
+"copies": "Карточек на листе",
+"picksH": "Самое важное (плакат и карточка)",
+"tipPkQ": "Как это выбирается?",
+"picksHint": "Выберите до 3 пунктов в каждом списке. Если ничего не выбрать, возьмутся первые отмеченные. Здесь показаны только отмеченные ответы.",
+"pkNone": "Сначала отметьте что-нибудь в этом разделе.",
+"icLangs": "Языки на карточке",
+"icStaff": "Языки персонала",
+"icAdd": "Добавить другой язык",
+"icNote": "Эта карточка помогает попросить переводчика, но не заменяет его. Дети не должны переводить для своей семьи, даже если хорошо знают английский или французский.",
+"icNone": "Выберите хотя бы один язык для карточки.",
+"exText": "Это пример, чтобы вы увидели, как всё работает. Измените ответы ниже или начните с пустой анкеты.",
+"exBlank": "Начать с пустой анкеты",
+"exKeep": "Оставить пример и изменить",
+"ansH": "О вашем ребёнке",
+"ansHint": "Отмечайте то, что верно для вашего ребёнка, и только важное. Готовые фразы печатаются в переводе, а то, что вы пишете сами, печатается как есть.",
+"tl": "Язык моих заметок",
+"tipTlQ": "Зачем это?",
+"tipTl": "Ваши собственные заметки здесь не переводятся. На распечатке будет указано, на каком языке они написаны, чтобы персонал знал, что нужна помощь с чтением.",
+"nTicked": {
+"one": "{n} пункт",
+"few": "{n} пункта",
+"many": "{n} пунктов",
+"other": "{n} пункта"
+},
+"other": "Что-то ещё",
+"otherHint": "Печатается точно так, как вы напишете, без перевода.",
+"name": "Имя ребёнка",
+"nameHint": "Пишите так, как в медицинских или школьных документах (часто латиницей).",
+"call": "Как меня называть",
+"callPh": "например, уменьшительное имя",
+"age": "Возраст",
+"agePh": "например, 6 лет",
+"photoAdd": "Добавить фото",
+"photoChange": "Сменить фото",
+"photoRemove": "Убрать фото",
+"photoHint": "Фото остаётся на этом устройстве. Оно обрезается до портретного формата.",
+"photoErr": "Не получилось открыть этот файл как картинку.",
+"photoAlt": "Фото ребёнка",
+"lg_sp": "Говорит",
+"lg_un": "Понимает",
+"lg_fam": "Язык семьи",
+"xlAdd": "Добавить другой язык",
+"xlPh": "Выберите язык…",
+"foodsYes": "Что я ем",
+"foodsNo": "Чего я не ем",
+"eatHint": "Аллергии запишите в разделе «Здоровье».",
+"toiletWord": "Как я называю туалет",
+"allergies": "Аллергии",
+"conditions": "Диагнозы и состояние здоровья",
+"medicines": "Лекарства",
+"healthHint": "Только то, что вы напишете. Это никогда не переводится, и на распечатке указано, что это написали родители. Названия лекарств сверяйте с упаковкой. Пустые поля печатаются как строки, чтобы заполнить от руки.",
+"hs": "Печатать раздел «Здоровье»",
+"cs": "Печатать экстренные контакты",
+"contactN": "Контакт {n}",
+"cName": "Имя",
+"cRel": "Кем приходится",
+"cRelOther": "Другое (напишите)",
+"cPhone": "Телефон",
+"cLang": "Язык",
+"cAdd": "Добавить контакт",
+"cRemove": "Убрать этот контакт",
+"cDoc": "Семейный врач или клиника",
+"cDocName": "Имя или название",
+"sosHint": "Пустые поля печатаются как строки, чтобы заполнить от руки.",
+"privH": "Хранится только на этом устройстве",
+"priv1": "Ваши ответы и фото хранятся в этом браузере на этом устройстве. Они никуда не отправляются и никогда не попадают в ссылку.",
+"priv2": "Распечатки и PDF содержат личные данные и сведения о здоровье. Давайте их только тем, кому они нужны, а старые копии уничтожайте.",
+"priv3": "На общем или публичном компьютере удалите всё, когда закончите.",
+"saveFile": "Сохранить ответы в файл",
+"openFile": "Открыть сохранённый файл",
+"fileHint": "Удобно, чтобы перенести ответы на другое устройство или иметь копию. Файл не защищён: храните его в надёжном месте.",
+"fileOk": "Открыт «{f}».",
+"fileErr": "Не получилось открыть этот файл. Выберите файл, сохранённый с этой страницы.",
+"fileSaved": "Сохранено «{f}».",
+"del": "Удалить всё с этого устройства",
+"delQ": "Удалить все ответы и фото, которые эта страница сохранила на этом устройстве? Отменить это нельзя. Распечаток и скачанных файлов это не касается.",
+"delYes": "Да, удалить всё",
+"delNo": "Отмена",
+"deleted": "Всё удалено с этого устройства.",
+"storeErr": "Этот браузер не сохраняет ваши ответы (приватный режим или переполненная память). Сохраните их в файл, прежде чем закрыть страницу.",
+"prep": "Готовим страницу {n} из {m}…",
+"saved": "Сохранено «{f}». При печати выберите «Фактический размер» (100%), а не «Подогнать по размеру страницы».",
+"printTip": "В окне печати выберите «Фактический размер» (100%), а не «Подогнать по размеру страницы», чтобы карточки получились нужного размера.",
+"eLib": "Не удалось загрузить модуль PDF. Проверьте интернет и попробуйте ещё раз.",
+"eGen": "Не получилось сделать PDF. Попробуйте ещё раз.",
+"eImg": "Часть картинок не загрузилась. Проверьте интернет и попробуйте ещё раз.",
+"nPages": {
+"one": "{n} страница",
+"few": "{n} страницы",
+"many": "{n} страниц",
+"other": "{n} страницы"
+},
+"long": "Паспорт занимает {p}. Короткий легче прочитать: оставьте самое важное.",
+"cardFit": "Часть строк не помещается на карточке. Выберите меньше или более короткие пункты в разделе «Самое важное».",
+"sheetAria": "Страница {n} из {m}",
+"pageNo": "Страница {n} из {m}",
+"exName": "Sasha",
+"exAge": "6",
+"exFoods": "макароны, бананы, яблочный сок",
+"fn_pass": "Всё обо мне",
+"fn_poster": "Плакат",
+"fn_card": "Карточка",
+"fn_interp": "Переводчик",
+"helpTitle": "Как пользоваться паспортом «Всё обо мне»",
+"helpA": "<h3>Зачем это нужно</h3><p>Паспорт «Всё обо мне» (его ещё называют паспортом пациента, больничным или коммуникативным паспортом) — это короткая анкета для людей, которые ещё не знают вашего ребёнка: персонала скорой помощи и больницы, нового врача, учителя, воспитателя в садике, вожатого в лагере или няни. От первого лица она рассказывает, как ребёнок общается, что его расстраивает, что помогает и чего лучше избегать, чтобы первые часы прошли легче для всех.</p><p>Готовые фразы написаны на русском, украинском, английском и французском. Заполняйте анкету на своём языке, а печатайте на языке тех, кто заботится о ребёнке, при желании — с вашим языком под каждой строкой.</p><h3 id=\"help-how\">Как пользоваться</h3><ol><li>Вверху выберите язык печати, а если хотите проверять фразы, ещё и вторую строку.</li><li>Открывайте разделы и отмечайте то, что верно для вашего ребёнка. Разделы, которые вам не подходят, пропускайте.</li><li>Допишите несколько своих слов там, где это важно: любимые темы, еда, аллергии, лекарства.</li><li>Посмотрите страницы, скачайте PDF или распечатайте. Плакат, карточку для кошелька и карточку «Нужен переводчик» можно сделать из тех же ответов.</li></ol><h3>Коротко и актуально</h3><ul><li>Персонал читает быстро. Оставьте то, что изменит их действия, а не всё, что верно.</li><li>Пересматривайте паспорт раз в несколько месяцев и после больших перемен: новая школа, новый диагноз, новые лекарства. Дата вверху показывает, когда вы меняли его в последний раз.</li><li>Отдавайте его при госпитализации или в приёмном отделении, в первый день в школе или садике и каждому новому человеку, который присматривает за ребёнком. Попросите хранить его в медицинской карте или у кровати.</li></ul>",
+"helpB": "<h3 id=\"help-print\">Советы по печати</h3><ul><li>Печатайте в масштабе 100% («Фактический размер»), а не «Подогнать по размеру страницы», особенно карточку: она размером с банковскую.</li><li>Карточки вырежьте по пунктиру, сложите пополам и склейте половинки или заламинируйте. Плотная бумага прослужит дольше.</li><li>Плакат повесьте на уровне глаз или спросите у персонала, куда его можно повесить.</li><li>Чёрно-белая печать вполне подходит.</li></ul><h3 id=\"help-faq\">Вопросы</h3><details><summary>Где хранятся мои данные?</summary><p>Только в этом браузере на этом устройстве. Ничего не отправляется на сервер и ничего не попадает в адрес страницы, поэтому ссылки, которой можно поделиться, нет. Чтобы перенести ответы на другое устройство, нажмите «Сохранить ответы в файл», а на общем компьютере в конце нажмите «Удалить всё с этого устройства».</p></details><details><summary>Почему мой собственный текст не переводится?</summary><p>Чтобы его перевести, пришлось бы отправить данные вашего ребёнка онлайн-сервису. Поэтому анкета показывает ваши слова как есть и указывает, на каком языке они написаны. Аллергии и лекарства попросите медицинскую команду проверить вместе с вами.</p></details><details><summary>Это медицинский документ?</summary><p>Нет. Это средство общения, которое заполняет семья. Записи больницы или врача всегда в приоритете. Этот сайт не даёт медицинских советов.</p></details><details><summary>Заменяет ли карточка переводчика?</summary><p>Нет. Она помогает его попросить. Дети не должны переводить для своей семьи, даже если хорошо знают язык: попросите профессионального переводчика у медицинской команды или в школе.</p></details><details><summary>Это бесплатно?</summary><p>Да, без регистрации и рекламы. Пиктограммы нарисовал Серхио Палао для ARASAAC, лицензия CC BY-NC-SA; строку об авторстве внизу каждой страницы нужно оставлять.</p></details><details><summary>Кто писал переводы?</summary><p>Фразы написаны для этого сайта на каждом языке, и сейчас их проверяют. Если какая-то фраза звучит неестественно на вашем языке, напишите нам на <a href=\"https://github.com/almerico/almerico-site/issues\">GitHub</a>.</p></details>"
+}
+}
+</script>
+<script>{
+const L=JSON.parse(document.getElementById('i18n').textContent),LANG=document.documentElement.lang;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+/* Personal and health data: localStorage on this device only. Nothing goes into the URL. */
+const KEY='almerico:about-me',PKEY=KEY+':photo';
+const LANGS=['en','fr','uk','ru'],OUTS=['pass','poster','card','interp'];
+const ENDO={en:'English',fr:'Français',uk:'Українська',ru:'Русский'};
+const IMG=(id,s)=>`https://static.arasaac.org/pictograms/${id}/${id}_${s||500}.png`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(s,o)=>String(s).replace(/\{(\w+)\}/g,(m,k)=>k in o?o[k]:m);
+const PR=new Intl.PluralRules(LANG);
+const plu=(f,n)=>fmt(f[PR.select(n)]||f.other,{n:n.toLocaleString(LANG)});
+const f2=n=>+n.toFixed(2);
+const PT=25.4/72;
+const cyr=LANG==='uk'||LANG==='ru';
+
+/* ---------- languages ---------- */
+// extra languages a family can add (names come from Intl.DisplayNames); sign languages have their own names
+const XL=['ar','zh','es','pa','tl','fa','ur','hi','bn','ta','gu','pt','it','de','pl','ro','tr','he','hy','ka','az','kk','uz','ky','tg','be','so','ti','am','sw','ht','vi','ko','ja','sr','hr','bg','ase','fcs'];
+const SIGN={ase:{en:'American Sign Language (ASL)',fr:'langue des signes américaine (ASL)',uk:'американська мова жестів (ASL)',ru:'американский жестовый язык (ASL)'},
+ fcs:{en:'Quebec Sign Language (LSQ)',fr:'langue des signes québécoise (LSQ)',uk:'квебекська мова жестів (LSQ)',ru:'квебекский жестовый язык (LSQ)'}};
+const DN={};
+function lname(c,l){
+  if(SIGN[c])return SIGN[c][l];
+  try{const n=(DN[l]||(DN[l]=new Intl.DisplayNames([l],{type:'language'}))).of(c);if(n&&n!==c)return n}catch(e){}
+  return c;
+}
+const cap=(s,l)=>s?s.charAt(0).toLocaleUpperCase(l)+s.slice(1):s;
+const cname=c=>cap(lname(c,LANG),LANG);
+function endo(c){
+  if(ENDO[c])return ENDO[c];if(SIGN[c])return SIGN[c].en;
+  try{const n=new Intl.DisplayNames([c],{type:'language'}).of(c);if(n&&n!==c)return cap(n,c)}catch(e){}
+  return cap(lname(c,'en'),'en');
+}
+const listOf=(names,l,type)=>{try{return new Intl.ListFormat(l,{type:type||'conjunction'}).format(names)}catch(e){return names.join(', ')}};
+
+/* ---------- phrase bank (loaded from phrases.json: every phrase in all four languages) ---------- */
+let B=null,READY=false;
+const BY=Object.create(null),SEC=Object.create(null),REL=Object.create(null);
+const SH=l=>B.sheet[l];
+const FX=['foodsYes','foodsNo','toiletWord','allergies','conditions','medicines'];
+const FMAX={toiletWord:40,allergies:500,conditions:500,medicines:500};
+const PK={com:2,do:3,dont:3,like:2};
+const EX_T='aut words under time pics y_nod n_push l_cars l_music l_bubbles u_noise u_touch u_wait s_ears p_tell c_quiet c_ear c_toy se_hear e_few t_help sl_hard pr_lap pr_tell pr_toy pr_done d_simple d_pics d_time x_touch x_many'.split(' ');
+
+/* ---------- state ---------- */
+const PAPER={letter:{w:215.9,h:279.4},a4:{w:210,h:297}};
+const defPaper=()=>{try{return /^America\//.test(Intl.DateTimeFormat().resolvedOptions().timeZone)?'letter':'a4'}catch(e){return 'a4'}};
+const newCt=()=>({n:'',r:'',ro:'',p:'',l:''});
+function blank(){return {v:1,ex:false,out:'pass',pl:cyr?'en':LANG,p2:cyr?LANG:'',paper:defPaper(),tsz:'m',pi:false,copies:2,tl:LANG,
+  name:'',call:'',age:'',t:[],f:{},lg:{sp:[],un:[],fam:[]},xl:[],ic:cyr?[LANG]:[],st:['en','fr'],
+  ct:[newCt(),newCt()],doc:{n:'',p:''},pk:{},hs:true,cs:true,upd:0}}
+function example(){
+  const s=blank();s.ex=true;s.name=L.exName;s.age=L.exAge;
+  s.t=EX_T.concat(cyr?['learn_en','interp']:[]).filter(id=>BY[id]);
+  s.f.foodsYes=L.exFoods;
+  s.lg=LANG==='uk'?{sp:['uk'],un:['ru'],fam:['uk','ru']}:LANG==='ru'?{sp:['ru'],un:[],fam:['ru']}:{sp:[LANG],un:[],fam:[LANG]};
+  s.ic=cyr?[LANG]:['uk'];
+  return s;
+}
+const str=(v,n)=>typeof v==='string'?v.replace(/[\u0000-\u0009\u000b-\u001f\u007f]/g,' ').slice(0,n):'';
+const okLang=c=>LANGS.includes(c)||XL.includes(c);
+const lc=(a,n)=>Array.isArray(a)?[...new Set(a.filter(okLang))].slice(0,n||12):[];
+function cleanState(x){
+  if(!x||typeof x!=='object'||x.v!==1)return null;
+  const o=blank();
+  o.ex=x.ex===true;
+  if(OUTS.includes(x.out))o.out=x.out;
+  if(LANGS.includes(x.pl))o.pl=x.pl;
+  o.p2=LANGS.includes(x.p2)&&x.p2!==o.pl?x.p2:'';
+  if(x.paper==='letter'||x.paper==='a4')o.paper=x.paper;
+  if(x.tsz==='m'||x.tsz==='l')o.tsz=x.tsz;
+  o.pi=x.pi===true;
+  if([1,2,3,4].includes(x.copies))o.copies=x.copies;
+  if(LANGS.includes(x.tl))o.tl=x.tl;
+  o.name=str(x.name,60);o.call=str(x.call,40);o.age=str(x.age,20);
+  o.t=Array.isArray(x.t)?[...new Set(x.t.filter(id=>typeof id==='string'&&BY[id]))]:[];
+  if(x.f&&typeof x.f==='object')for(const k of [...Object.keys(SEC),...FX])if(typeof x.f[k]==='string'&&x.f[k])o.f[k]=str(x.f[k],FMAX[k]||300);
+  const g=x.lg&&typeof x.lg==='object'?x.lg:{};
+  o.lg={sp:lc(g.sp),un:lc(g.un),fam:lc(g.fam)};
+  o.xl=lc(x.xl,40).filter(c=>!LANGS.includes(c));
+  for(const k of ['sp','un','fam'])for(const c of o.lg[k])if(!LANGS.includes(c)&&!o.xl.includes(c))o.xl.push(c);
+  o.ic=lc(x.ic,6).filter(c=>!SIGN[c]);
+  for(const c of o.ic)if(!LANGS.includes(c)&&!o.xl.includes(c))o.xl.push(c);
+  if(Array.isArray(x.st)){o.st=['en','fr'].filter(c=>x.st.includes(c));if(!o.st.length)o.st=['en']}
+  if(Array.isArray(x.ct)&&x.ct.length)o.ct=x.ct.slice(0,3).map(c=>{c=c&&typeof c==='object'?c:{};
+    const l=okLang(c.l)?c.l:'';if(l&&!LANGS.includes(l)&&!o.xl.includes(l))o.xl.push(l);
+    return {n:str(c.n,60),r:REL[c.r]||c.r==='o'?c.r:'',ro:str(c.ro,30),p:str(c.p,30),l}});
+  if(x.doc&&typeof x.doc==='object')o.doc={n:str(x.doc.n,60),p:str(x.doc.p,30)};
+  if(x.pk&&typeof x.pk==='object')for(const k of Object.keys(PK))if(Array.isArray(x.pk[k]))o.pk[k]=x.pk[k].filter(id=>BY[id]&&BY[id].s.id===k).slice(0,3);
+  o.hs=x.hs!==false;o.cs=x.cs!==false;
+  o.upd=typeof x.upd==='number'&&x.upd>0&&x.upd<4e12?x.upd:0;
+  return o;
+}
+let S=null,TICK=new Set(),PHOTO=null,PURL='',DIRTY=false,STORE_OK=true;
+const okPhoto=d=>typeof d==='string'&&d.length<1.5e6&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(d);
+function load(){
+  let x=null,ph=null;
+  try{x=JSON.parse(localStorage.getItem(KEY)||'null');ph=localStorage.getItem(PKEY)}catch(e){}
+  const c=x&&cleanState(x);
+  if(c){S=c;DIRTY=true;PHOTO=okPhoto(ph)?ph:null}else{S=example();PHOTO=null}
+  TICK=new Set(S.t);setPURL();
+}
+let PT_=0;
+function persist(){
+  clearTimeout(PT_);if(!DIRTY)return;
+  try{localStorage.setItem(KEY,JSON.stringify(S));STORE_OK=true}catch(e){storeWarn()}
+}
+function savePhoto(){try{if(PHOTO)localStorage.setItem(PKEY,PHOTO);else localStorage.removeItem(PKEY)}catch(e){storeWarn()}}
+function storeWarn(){if(STORE_OK){STORE_OK=false;privStatus(L.storeErr)}}
+function changed(){DIRTY=true;S.upd=Date.now();clearTimeout(PT_);PT_=setTimeout(persist,300);update()}
+addEventListener('pagehide',persist);
+function setPURL(){
+  if(PURL){URL.revokeObjectURL(PURL);PURL=''}
+  if(!PHOTO)return;
+  try{const [h,b]=PHOTO.split(','),bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);PURL=URL.createObjectURL(new Blob([u],{type:h.slice(5,h.indexOf(';'))}))}catch(e){PURL=PHOTO}
+}
+
+/* ---------- text measuring and wrapping (millimetres) ---------- */
+const FONT='Golos Text',LH=1.27,BASE=.93;
+const mc=document.createElement('canvas').getContext('2d'),WC=new Map();
+function tw(s,wt){const k=wt+'|'+s;let w=WC.get(k);if(w==null){mc.font=`${wt} 100px "${FONT}",sans-serif`;w=mc.measureText(s).width/100;WC.set(k,w)}return w}
+const SHORT=/^[а-яёіїєґ’]{1,2}$/i;
+function wrap(text,wt,fs,maxW,lang){
+  const out=[],cy=lang==='uk'||lang==='ru';
+  for(const para of String(text||'').split('\n')){
+    const raw=para.split(' ').filter(Boolean);if(!raw.length)continue;
+    // keep one- and two-letter Cyrillic words (в, і, з, до…) with the next word
+    const toks=[];let glue=false;
+    for(const w of raw){if(glue&&toks.length)toks[toks.length-1]+=' '+w;else toks.push(w);glue=cy&&SHORT.test(w)}
+    let line='';
+    for(let t of toks){
+      const cand=line?line+' '+t:t;
+      if(tw(cand,wt)*fs<=maxW){line=cand;continue}
+      if(line)out.push(line);line='';
+      while(t.length>1&&tw(t,wt)*fs>maxW){let i=t.length-1;while(i>1&&tw(t.slice(0,i),wt)*fs>maxW)i--;out.push(t.slice(0,i));t=t.slice(i)}
+      line=t;
+    }
+    if(line)out.push(line);
+  }
+  return out;
+}
+const LHf=(n,fs)=>n*fs*LH;
+function TL(p,lines,x,y,fs,wt,fill,lang,a){lines.forEach((s,i)=>p.ops.push({k:'t',x,y:y+i*fs*LH+fs*BASE,s,fs,wt,fill,a:a||'start',lang}))}
+function T1(p,x,y,s,fs,wt,fill,lang,a){p.ops.push({k:'t',x,y,s,fs,wt,fill,a:a||'start',lang})}
+function rrc(x,y,w,h,tl,tr,br,bl){
+  const a=(r,ex,ey)=>r?`A${f2(r)} ${f2(r)} 0 0 1 ${f2(ex)} ${f2(ey)}`:'';
+  return `M${f2(x+tl)} ${f2(y)}H${f2(x+w-tr)}${a(tr,x+w,y+tr)}V${f2(y+h-br)}${a(br,x+w-br,y+h)}H${f2(x+bl)}${a(bl,x,y+h-bl)}V${f2(y+tl)}${a(tl,x+tl,y)}Z`;
+}
+
+/* ---------- sheet constants ---------- */
+const M=12,CW=85.6,CH=53.98;
+const C={ink:'#1d2522',ink2:'#2f3a36',muted:'#57625d',band:'#f1ece0',green:'#2b6a54',rule:'#9a9384',line:'#b9b2a2',cut:'#8b9490',bar:'#b9c9bf',foot:'#67706c'};
+const newPage=()=>({ops:[]});
+const Z=()=>{const k=S.tsz==='l'?1.22:1;return {body:10.5*PT*k,sec:9*PT*k,head:12.5*PT*k,gt:9.6*PT*k,name:22*PT*k,small:8.2*PT*k,icon:8.6*k,pic:7*k,ig:1.4*k,gap:4.2*k}};
+const lab2=k=>SH(S.pl)[k]+(S.p2?' / '+SH(S.p2)[k]:'');
+const colon=l=>l==='fr'?'\u00a0: ':': ';
+function marks(){
+  const o=[];
+  if(S.tl!==S.pl)o.push([fmt(SH(S.pl).by,{l:SH(S.pl).byL[S.tl]}),S.pl]);
+  if(S.p2&&S.p2!==S.tl)o.push([fmt(SH(S.p2).by,{l:SH(S.p2).byL[S.tl]}),S.p2]);
+  return o;
+}
+const relText=(c,l)=>c.r==='o'?c.ro.trim():REL[c.r]?REL[c.r][l]:'';
+const filled=c=>!!(c.n.trim()||c.p.trim());
+const mainItems=k=>SEC[k].groups[0].items.filter(it=>TICK.has(it.id));
+function picks(k){
+  const main=mainItems(k),sel=S.pk[k];
+  if(Array.isArray(sel)){const s=new Set(sel),r=main.filter(it=>s.has(it.id)).slice(0,3);if(r.length||!sel.length)return r}
+  return main.slice(0,PK[k]);
+}
+const stampS=()=>(SH(S.pl).example+(S.p2?' · '+SH(S.p2).example:'')).toLocaleUpperCase(S.pl);
+const stampW=fs=>tw(stampS(),700)*fs+fs*1.6;
+function stamp(p,xr,y,fs){
+  const s=stampS(),w=stampW(fs);
+  p.ops.push({k:'r',x:xr-w,y,w,h:fs*1.7,r:fs*.4,stroke:C.muted,sw:.3});
+  T1(p,xr-w/2,y+fs*1.22,s,fs,700,C.muted,S.pl,'middle');
+}
+
+/* ---------- passport: blocks that flow into two columns ---------- */
+function headB(sec,w,z){
+  const ic=z.icon,tx=ic+2.6,tW=w-tx-1.5;
+  const l1=wrap(sec.t[S.pl],700,z.head,tW,S.pl),l2=S.p2?wrap(sec.t[S.p2],400,z.sec,tW,S.p2):[];
+  const th=LHf(l1.length,z.head)+LHf(l2.length,z.sec),h=Math.max(ic,th)+2;
+  return {h,mt:z.gap,keep:true,draw(p,x,y){
+    p.ops.push({k:'r',x,y,w,h,r:1.6,fill:C.band});
+    p.ops.push({k:'i',x:x+1,y:y+(h-ic)/2,w:ic,h:ic,src:{t:'a',id:sec.pic}});
+    const ty=y+(h-th)/2;TL(p,l1,x+tx,ty,z.head,700,C.ink,S.pl);TL(p,l2,x+tx,ty+LHf(l1.length,z.head),z.sec,400,C.muted,S.p2);
+  }};
+}
+function groupB(t,w,z){
+  const ls=wrap(t[S.pl]+(S.p2?' / '+t[S.p2]:''),700,z.gt,w,S.pl);
+  return {h:LHf(ls.length,z.gt),mt:z.ig*2.4,keep:true,draw(p,x,y){TL(p,ls,x,y,z.gt,700,C.green,S.pl)}};
+}
+function phraseB(it,w,z){
+  const pic=S.pi?it.pic:0,ind=pic?z.pic+2.2:3.4,iw=w-ind;
+  const l1=wrap(it[S.pl],400,z.body,iw,S.pl),l2=S.p2?wrap(it[S.p2],400,z.sec,iw,S.p2):[];
+  const h1=LHf(l1.length,z.body),th=h1+LHf(l2.length,z.sec),h=Math.max(th,pic?z.pic:0);
+  return {h,mt:z.ig,draw(p,x,y){
+    const ty=y+Math.max(0,(h-th)/2);
+    if(pic)p.ops.push({k:'i',x,y:y+(h-z.pic)/2,w:z.pic,h:z.pic,src:{t:'a',id:pic}});
+    else p.ops.push({k:'c',cx:x+1.2,cy:ty+z.body*(BASE-.29),r:z.body*.13,fill:C.ink});
+    TL(p,l1,x+ind,ty,z.body,400,C.ink,S.pl);TL(p,l2,x+ind,ty+h1,z.sec,400,C.muted,S.p2);
+  }};
+}
+function freeB(text,w,z,label,noMark){
+  const ind=3.4,iw=w-ind;
+  const lab=label?wrap(label,700,z.gt,w,S.pl):[];
+  const ls=wrap(text,400,z.body,iw,S.tl);
+  const mk=noMark?[]:marks().map(([s,l])=>({ls:wrap(s,400,z.small,iw,l),l}));
+  const hl=LHf(lab.length,z.gt),ht=LHf(ls.length,z.body),hm=mk.reduce((a,m)=>a+LHf(m.ls.length,z.small),0);
+  return {h:hl+ht+hm,mt:z.ig*1.8,draw(p,x,y){
+    TL(p,lab,x,y,z.gt,700,C.ink2,S.pl);let yy=y+hl;
+    p.ops.push({k:'r',x:x+.5,y:yy+z.body*.2,w:.9,h:Math.max(1,ht+hm-z.body*.3),fill:C.bar});
+    TL(p,ls,x+ind,yy,z.body,400,C.ink,S.tl);yy+=ht;
+    for(const m of mk){TL(p,m.ls,x+ind,yy,z.small,400,C.muted,m.l);yy+=LHf(m.ls.length,z.small)}
+  }};
+}
+function blankB(label,w,z,n){
+  const lab=wrap(label,700,z.gt,w,S.pl),hl=LHf(lab.length,z.gt),rh=z.body*1.75;
+  return {h:hl+n*rh,mt:z.ig*1.8,draw(p,x,y){
+    TL(p,lab,x,y,z.gt,700,C.ink2,S.pl);
+    for(let i=1;i<=n;i++){const ly=y+hl+i*rh-.5;p.ops.push({k:'l',x1:x,y1:ly,x2:x+w,y2:ly,stroke:C.rule,sw:.25})}
+  }};
+}
+function lvB(label,v1,v2,w,z){
+  const lab=wrap(label,700,z.gt,w,S.pl),l1=wrap(v1,400,z.body,w,S.pl),l2=v2?wrap(v2,400,z.sec,w,S.p2):[];
+  const hl=LHf(lab.length,z.gt),h1=LHf(l1.length,z.body);
+  return {h:hl+h1+LHf(l2.length,z.sec),mt:z.ig*1.8,draw(p,x,y){TL(p,lab,x,y,z.gt,700,C.ink2,S.pl);TL(p,l1,x,y+hl,z.body,400,C.ink,S.pl);TL(p,l2,x,y+hl+h1,z.sec,400,C.muted,S.p2)}};
+}
+function noteB(pairs,w,z){
+  const ls=pairs.filter(q=>q&&q[0]).map(([s,l])=>({ls:wrap(s,400,z.small,w,l),l}));
+  return {h:ls.reduce((a,m)=>a+LHf(m.ls.length,z.small),0),mt:z.ig*1.8,draw(p,x,y){let yy=y;for(const m of ls){TL(p,m.ls,x,yy,z.small,400,C.muted,m.l);yy+=LHf(m.ls.length,z.small)}}};
+}
+function contactB(c,w,z,i){
+  if(!filled(c)){
+    const a=blankB(`${i+1}. ${lab2('cName')}`,w,z,1),b=blankB(lab2('cPhone'),w,z,1);
+    return {h:a.h+b.h+z.ig,mt:z.ig*2.2,draw(p,x,y){a.draw(p,x,y);b.draw(p,x,y+a.h+z.ig)}};
+  }
+  const r1=relText(c,S.pl),r2=S.p2?relText(c,S.p2):'';
+  const head=`${i+1}. `+[c.n.trim(),r1?'('+r1+(r2&&r2!==r1?' / '+r2:'')+')':''].filter(Boolean).join(' ');
+  const l1=wrap(head,700,z.body,w,S.tl),l2=c.p.trim()?wrap(c.p.trim(),400,z.body,w-3.4,null):[];
+  const sp=c.l?wrap(SH(S.pl).cLang+colon(S.pl)+lname(c.l,S.pl)+(S.p2?' / '+SH(S.p2).cLang+colon(S.p2)+lname(c.l,S.p2):''),400,z.sec,w-3.4,S.pl):[];
+  const h1=LHf(l1.length,z.body),h2=LHf(l2.length,z.body);
+  return {h:h1+h2+LHf(sp.length,z.sec),mt:z.ig*2.2,draw(p,x,y){
+    TL(p,l1,x,y,z.body,700,C.ink,S.tl);TL(p,l2,x+3.4,y+h1,z.body,400,C.ink,null);TL(p,sp,x+3.4,y+h1+h2,z.sec,400,C.muted,S.pl);
+  }};
+}
+function sectionRows(s,w,z){
+  const body=[],F=S.f;
+  if(s.id==='me')return body;
+  if(s.id==='lang'){
+    for(const k of ['sp','un','fam']){
+      const cs=S.lg[k];if(!cs.length)continue;
+      const lb=SH(S.pl)[k][cs.length>1?'many':'one']+(S.p2?' / '+SH(S.p2)[k][cs.length>1?'many':'one']:'');
+      body.push(lvB(lb,cap(listOf(cs.map(c=>lname(c,S.pl)),S.pl),S.pl),S.p2?cap(listOf(cs.map(c=>lname(c,S.p2)),S.p2),S.p2):'',w,z));
+    }
+  }
+  if(s.id==='health'){
+    if(!S.hs)return body;
+    body.push(noteB([[SH(S.pl).healthNote,S.pl],S.p2?[SH(S.p2).healthNote,S.p2]:null,...marks()],w,z));
+    for(const k of ['allergies','conditions','medicines']){const v=(F[k]||'').trim();body.push(v?freeB(v,w,z,lab2(k),true):blankB(lab2(k),w,z,2))}
+  }
+  if(s.id==='sos'){
+    if(!S.cs)return body;
+    S.ct.forEach((c,i)=>body.push(contactB(c,w,z,i)));
+    const d=S.doc;
+    if(d.n.trim()||d.p.trim())body.push(freeB([d.n.trim(),d.p.trim()].filter(Boolean).join('\n'),w,z,lab2('cDoc'),true));
+    else body.push(blankB(lab2('cDoc'),w,z,1));
+  }
+  for(const g of s.groups){
+    const its=g.items.filter(it=>TICK.has(it.id));if(!its.length)continue;
+    if(g.t)body.push(groupB(g.t,w,z));
+    for(const it of its)body.push(phraseB(it,w,z));
+  }
+  if(s.id==='eat')for(const k of ['foodsYes','foodsNo']){const v=(F[k]||'').trim();if(v)body.push(freeB(v,w,z,lab2(k)))}
+  if(s.id==='toilet'){const v=(F.toiletWord||'').trim();if(v)body.push(freeB(v,w,z,lab2('toiletWord')))}
+  const o=(F[s.id]||'').trim();if(o)body.push(freeB(o,w,z));
+  if(s.id==='proc'&&body.length)body.push(noteB([[SH(S.pl).procNote,S.pl],S.p2?[SH(S.p2).procNote,S.p2]:null],w,z));
+  if(body.length)body.unshift(headB(s,w,z));
+  return body;
+}
+function headerOps(p,W,z){
+  const s1=SH(S.pl),s2=S.p2?SH(S.p2):null;let y=M;
+  T1(p,M,y+z.small*BASE,(s1.doc+(s2?' · '+s2.doc:'')).toLocaleUpperCase(S.pl),z.small*1.05,700,C.green,S.pl);
+  const d=new Intl.DateTimeFormat(S.pl,{year:'numeric',month:'long',day:'numeric'}).format(new Date(S.upd||Date.now()));
+  T1(p,W-M,y+z.small*BASE,s1.updated+' '+d,z.small,400,C.muted,S.pl,'end');
+  y+=z.small*2;
+  if(S.ex)stamp(p,W-M,y,z.small);
+  const ph=!!PHOTO,pw=ph?30:0,phh=pw*1.25,x0=M+(ph?pw+6:0),tW=W-M-x0-(S.ex?stampW(z.small)+4:0);
+  if(ph){p.ops.push({k:'i',x:M,y,w:pw,h:phh,src:{t:'p'}});p.ops.push({k:'r',x:M,y,w:pw,h:phh,r:1.5,stroke:C.line,sw:.3})}
+  let ty=y;
+  const nm=S.name.trim();
+  if(nm){let fs=z.name;const w1=tw(nm,700);if(w1*fs>tW)fs=Math.max(z.name*.62,tW/w1);const ls=wrap(nm,700,fs,tW,S.tl).slice(0,2);TL(p,ls,x0,ty,fs,700,C.ink,null);ty+=LHf(ls.length,fs)+1}
+  else{const b=blankB(lab2('cName'),tW,z,1);b.draw(p,x0,ty);ty+=b.h+2}
+  const kv=(k,v)=>{const ls=wrap(lab2(k)+colon(S.p2||S.pl)+v,400,z.body,W-M-x0,S.pl);TL(p,ls,x0,ty,z.body,400,C.ink,S.pl);ty+=LHf(ls.length,z.body)+.4};
+  if(S.call.trim()&&S.call.trim()!==nm)kv('callMe',S.call.trim());
+  if(S.age.trim())kv('age',S.age.trim());
+  const rest=[];
+  for(const it of mainItems('me'))rest.push(phraseB(it,W-M-x0,z));
+  const o=(S.f.me||'').trim();if(o)rest.push(freeB(o,W-M-x0,z));
+  for(const r of rest){ty+=r.mt;r.draw(p,x0,ty);ty+=r.h}
+  const yb=Math.max(ty,y+phh)+3;
+  p.ops.push({k:'l',x1:M,y1:yb,x2:W-M,y2:yb,stroke:C.line,sw:.35});
+  return yb;
+}
+function layPassport(W,H){
+  const z=Z(),gap=7,cw=(W-2*M-gap)/2,yB=H-M-3;
+  const rows=[];for(const s of B.sections)rows.push(...sectionRows(s,cw,z));
+  const pages=[];let p=newPage();pages.push(p);
+  let colTop=headerOps(p,W,z)+2,y=colTop,col=0;
+  const next=()=>{
+    if(col===0){col=1;y=colTop;return}
+    p=newPage();pages.push(p);col=0;
+    const s=(SH(S.pl).doc+(S.name.trim()?': '+S.name.trim():'')).toLocaleUpperCase(S.pl);
+    T1(p,M,M+z.small*BASE,s,z.small*1.05,700,C.green,S.pl);
+    colTop=y=M+z.small*2.4;
+  };
+  for(let i=0;i<rows.length;i++){
+    const r=rows[i];let mt=y===colTop?0:r.mt;
+    let need=mt+r.h;if(r.keep&&rows[i+1])need+=rows[i+1].mt+rows[i+1].h;
+    if(y+need>yB&&y>colTop){next();mt=0}
+    y+=mt;r.draw(p,M+col*(cw+gap),y);y+=r.h;
+  }
+  return pages;
+}
+
+/* ---------- door poster: one page, big pictures, auto-scaled to fit ---------- */
+function layPoster(W,H){
+  const s1=SH(S.pl),s2=S.p2?SH(S.p2):null,yB=H-M-3,aw=W-2*M;
+  const blocks=['com','do','dont','like'].map(k=>({s:SEC[k],its:picks(k)})).filter(b=>b.its.length);
+  const build=sc=>{
+    const p=newPage();let y=M;
+    const ph=!!PHOTO,pw=ph?48*sc:0,phh=pw*1.25,sw_=S.ex?stampW(3)+4:0,tW=aw-(ph?pw+7*sc:sw_);
+    if(ph){p.ops.push({k:'i',x:W-M-pw,y,w:pw,h:phh,src:{t:'p'}});p.ops.push({k:'r',x:W-M-pw,y,w:pw,h:phh,r:2,stroke:C.line,sw:.35})}
+    if(S.ex)stamp(p,ph?W-M-pw-4:W-M,M,3);
+    const hf=7.4*sc,hf2=5.4*sc;
+    let l=wrap(s1.hi,400,hf,tW-(ph?sw_:0),S.pl);TL(p,l,M,y,hf,400,C.ink,S.pl);y+=LHf(l.length,hf);
+    if(s2){l=wrap(s2.hi,400,hf2,tW,S.p2);TL(p,l,M,y,hf2,400,C.muted,S.p2);y+=LHf(l.length,hf2)}
+    y+=1.5*sc;
+    const nm=S.name.trim();
+    if(nm){let fs=25*sc;const w1=tw(nm,700);if(w1*fs>tW)fs=Math.max(11*sc,tW/w1);l=wrap(nm,700,fs,tW,S.tl).slice(0,2);TL(p,l,M,y,fs,700,C.ink,null);y+=LHf(l.length,fs)}
+    else{y+=17*sc;p.ops.push({k:'l',x1:M,y1:y,x2:M+tW,y2:y,stroke:C.rule,sw:.35});y+=3*sc}
+    const cl=S.call.trim();
+    if(cl&&cl!==nm){l=wrap(lab2('callMe')+colon(S.p2||S.pl)+cl,400,6.2*sc,tW,S.pl);y+=1*sc;TL(p,l,M,y,6.2*sc,400,C.ink,S.pl);y+=LHf(l.length,6.2*sc)}
+    y=Math.max(y,M+phh)+7*sc;
+    for(const b of blocks){
+      const ic=12*sc,tf=7.4*sc,tf2=5.4*sc,tx=M+ic+5*sc,tw2=W-M-tx-2;
+      const t1=wrap(b.s.t[S.pl],700,tf,tw2,S.pl),t2=s2?wrap(b.s.t[S.p2],400,tf2,tw2,S.p2):[];
+      const th=LHf(t1.length,tf)+LHf(t2.length,tf2),hh=Math.max(ic,th)+3.4*sc;
+      p.ops.push({k:'r',x:M,y,w:aw,h:hh,r:2.6,fill:C.band});
+      p.ops.push({k:'i',x:M+2*sc,y:y+(hh-ic)/2,w:ic,h:ic,src:{t:'a',id:b.s.pic}});
+      const ty=y+(hh-th)/2;TL(p,t1,tx,ty,tf,700,C.ink,S.pl);TL(p,t2,tx,ty+LHf(t1.length,tf),tf2,400,C.muted,S.p2);
+      y+=hh+3.5*sc;
+      for(const it of b.its){
+        const pc=17*sc,ix=M+2*sc,itx=ix+pc+5*sc,iw=W-M-itx,bf=6.8*sc,bf2=5*sc;
+        const a=wrap(it[S.pl],400,bf,iw,S.pl),c=s2?wrap(it[S.p2],400,bf2,iw,S.p2):[];
+        const th2=LHf(a.length,bf)+LHf(c.length,bf2),rh=Math.max(pc,th2);
+        p.ops.push({k:'i',x:ix,y:y+(rh-pc)/2,w:pc,h:pc,src:{t:'a',id:it.pic}});
+        const ty2=y+(rh-th2)/2;TL(p,a,itx,ty2,bf,400,C.ink,S.pl);TL(p,c,itx,ty2+LHf(a.length,bf),bf2,400,C.muted,S.p2);
+        y+=rh+3.2*sc;
+      }
+      y+=4.5*sc;
+    }
+    return {p,y};
+  };
+  let r=build(1);
+  if(r.y>yB){let lo=.3,hi=1;for(let i=0;i<10;i++){const m=(lo+hi)/2;if(build(m).y<=yB)lo=m;else hi=m}r=build(lo)}
+  return [r.p];
+}
+
+/* ---------- wallet card: front and back side by side, cut out and fold ---------- */
+let CUT=false;
+function bullets(p,its,x,y,w,sc){
+  for(const it of its){
+    const f1=2.75*sc,f2_=2.3*sc,a=wrap(it[S.pl],400,f1,w-2.2,S.pl),c=S.p2?wrap(it[S.p2],400,f2_,w-2.2,S.p2):[];
+    p.ops.push({k:'c',cx:x+.8,cy:y+f1*(BASE-.29),r:.34,fill:C.ink});
+    TL(p,a,x+2.2,y,f1,400,C.ink,S.pl);TL(p,c,x+2.2,y+LHf(a.length,f1),f2_,400,C.muted,S.p2);
+    y+=LHf(a.length,f1)+LHf(c.length,f2_)+.8*sc;
+  }
+  return y;
+}
+function band(p,x,y,s,front,lang,ex){
+  const bh=8.2,ex_=front&&(ex===undefined?S.ex:ex);lang=lang||S.pl;
+  p.ops.push({k:'path',d:front?rrc(x,y,CW,bh,3,0,0,0):rrc(x,y,CW,bh,0,3,0,0),fill:C.green});
+  const room=CW-7-(ex_?16:0);let fs=2.8;const w1=tw(s,700);if(w1*fs>room)fs=Math.max(1.9,room/w1);
+  T1(p,x+3.5,y+bh/2+fs*.36,s,fs,700,'#fff',lang);
+  if(ex_)T1(p,x+CW-3.5,y+bh/2+.7,SH(S.pl).example.toLocaleUpperCase(S.pl),1.9,700,'#fff',S.pl,'end');
+  return bh;
+}
+function cardFront(p,x,y,sc,its){
+  const s1=SH(S.pl),s2=S.p2?SH(S.p2):null;
+  let ty=y+band(p,x,y,(s1.doc+(s2?' · '+s2.doc:'')).toLocaleUpperCase(S.pl),true)+2.4;
+  const ph=!!PHOTO,pw=15.5,phh=pw*1.25;
+  if(ph){p.ops.push({k:'i',x:x+3,y:ty,w:pw,h:phh,src:{t:'p'}});p.ops.push({k:'r',x:x+3,y:ty,w:pw,h:phh,r:1,stroke:C.line,sw:.25})}
+  const tx=x+(ph?3+pw+2.6:3.5),tW=x+CW-3.2-tx;
+  const nm=S.name.trim();
+  if(nm){let fs=4.5*sc;const w1=tw(nm,700);if(w1*fs>tW)fs=Math.max(3*sc,tW/w1);const l=wrap(nm,700,fs,tW,S.tl).slice(0,2);TL(p,l,tx,ty,fs,700,C.ink,null);ty+=LHf(l.length,fs)+.8}
+  else{ty+=5;p.ops.push({k:'l',x1:tx,y1:ty,x2:tx+tW,y2:ty,stroke:C.rule,sw:.25});ty+=1.6}
+  return bullets(p,its,tx,ty,tW,sc)-y;
+}
+function cardBack(p,x,y,sc,its){
+  const s1=SH(S.pl),s2=S.p2?SH(S.p2):null;
+  const ty=y+band(p,x,y,(SEC.do.t[S.pl]+(s2?' · '+SEC.do.t[S.p2]:'')).toLocaleUpperCase(S.pl),false)+2.4;
+  let bottom=y+CH-2.6;
+  if(S.cs){
+    const c=S.ct.find(filled),ef=2.25*sc,el=wrap(s1.emerg+(s2?' / '+s2.emerg:''),700,ef,CW-7,S.pl);
+    const val=c?[c.n.trim(),c.p.trim()].filter(Boolean).join(' · '):'',vf=3.1*sc,vl=val?wrap(val,700,vf,CW-7,S.tl):[];
+    const eh=LHf(el.length,ef)+(vl.length?LHf(vl.length,vf):5.2),ey=bottom-eh;
+    p.ops.push({k:'l',x1:x+3.5,y1:ey-1.3,x2:x+CW-3.5,y2:ey-1.3,stroke:C.line,sw:.2});
+    TL(p,el,x+3.5,ey,ef,700,C.ink2,S.pl);
+    if(vl.length)TL(p,vl,x+3.5,ey+LHf(el.length,ef),vf,700,C.ink,S.tl);
+    else{const ly=ey+LHf(el.length,ef)+4.6;p.ops.push({k:'l',x1:x+3.5,y1:ly,x2:x+CW-3.5,y2:ly,stroke:C.rule,sw:.25})}
+    bottom=ey-2.6;
+  }
+  const end=bullets(p,its,x+3.5,ty,CW-7,sc);
+  return end<=bottom?CH-2.6:CH+99;
+}
+function fitSide(items,fn){
+  for(let n=items.length;n>=0;n--){
+    for(const sc of [1.4,1.3,1.2,1.1,1,.93,.86,.8]){if(fn(newPage(),0,0,sc,items.slice(0,n))<=CH-2.6){if(n<items.length)CUT=true;return {sc,its:items.slice(0,n)}}}
+  }
+  CUT=true;return {sc:.8,its:[]};
+}
+function cutPair(p,x,y){
+  p.ops.push({k:'path',d:rrc(x,y,2*CW,CH,3,3,3,3),stroke:C.cut,sw:.3,dash:[2,1.4]});
+  p.ops.push({k:'l',x1:x+CW,y1:y,x2:x+CW,y2:y+CH,stroke:C.cut,sw:.25,dash:[.6,1.2]});
+  T1(p,x+CW,y-1.3,SH(S.pl).fold,1.9,400,C.muted,S.pl,'middle');
+}
+function cutNote(p,W,y,own){
+  const l1=own?LANG:S.pl,fs=8*PT,l=wrap(SH(l1).cutFold,400,fs,W-2*M,l1);TL(p,l,M,y,fs,400,C.muted,l1);y+=LHf(l.length,fs);
+  if(S.p2&&!own){const l2=wrap(SH(S.p2).cutFold,400,fs*.9,W-2*M,S.p2);TL(p,l2,M,y,fs*.9,400,C.muted,S.p2);y+=LHf(l2.length,fs*.9)}
+  return y;
+}
+function layCard(W,H){
+  const p=newPage();let y=cutNote(p,W,M)+5;
+  const F=fitSide([...mainItems('me').slice(0,2),...picks('com')],cardFront),Bk=fitSide(picks('do'),cardBack);
+  const x0=(W-2*CW)/2;
+  for(let i=0;i<S.copies;i++){
+    const yy=y+i*(CH+8);
+    cardFront(p,x0,yy,F.sc,F.its);cardBack(p,x0+CW,yy,Bk.sc,Bk.its);cutPair(p,x0,yy);
+  }
+  return [p];
+}
+
+/* ---------- interpreter card: a big sign for the desk, plus two wallet cards ---------- */
+function layInterp(W,H){
+  const p=newPage(),codes=S.ic;
+  let staff=S.st.filter(c=>!codes.includes(c));if(!staff.length)staff=S.st.slice();
+  const names=sl=>codes.length?listOf(codes.map(c=>lname(c,sl)),sl,'disjunction'):'__________';
+  const staffL=staff.map(sl=>({s:fmt(SH(sl).iSpeak,{l:names(sl)})+' '+SH(sl).iCall,l:sl}));
+  const selfL=codes.filter(c=>B.sheet[c]&&!staff.includes(c)).map(c=>({s:SH(c).iSelf+' '+SH(c).iCall,l:c}));
+  const childL=staff.map(sl=>({s:SH(sl).iChild,l:sl}));
+  const endoS=codes.length?codes.map(c=>endo(c).toLocaleUpperCase(c)).join(' · '):'';
+  const fsN=8*PT,pairsH=2*CH+8+12;
+  const sy=M,sh=H-M-3-pairsH-sy-4,sx=M,sw=W-2*M,pad=8;
+  p.ops.push({k:'r',x:sx,y:sy,w:sw,h:sh,r:4,stroke:C.ink,sw:.6});
+  const blocks=(sc,iw)=>{
+    const out=[];
+    if(endoS)out.push({ls:wrap(endoS,700,13*sc,iw,null),fs:13*sc,wt:700,fill:C.green,l:null,gap:5*sc});
+    for(const x of staffL)out.push({ls:wrap(x.s,700,7.6*sc,iw,x.l),fs:7.6*sc,wt:700,fill:C.ink,l:x.l,gap:3.5*sc});
+    if(selfL.length)out.push({rule:true,gap:4*sc});
+    for(const x of selfL)out.push({ls:wrap(x.s,400,6.6*sc,iw,x.l),fs:6.6*sc,wt:400,fill:C.ink,l:x.l,gap:3*sc});
+    out.push({gap:2*sc});
+    for(const x of childL)out.push({ls:wrap(x.s,400,4.6*sc,iw,x.l),fs:4.6*sc,wt:400,fill:C.muted,l:x.l,gap:1.6*sc});
+    return out;
+  };
+  const hOf=bs=>bs.reduce((a,b)=>a+(b.ls?LHf(b.ls.length,b.fs):0)+b.gap,0);
+  const iw=sw-2*pad;let sc=1;
+  if(hOf(blocks(1,iw))>sh-2*pad){let lo=.3,hi=1;for(let i=0;i<10;i++){const m=(lo+hi)/2;if(hOf(blocks(m,iw))<=sh-2*pad)lo=m;else hi=m}sc=lo}
+  const bs=blocks(sc,iw);let y=sy+pad+Math.max(0,(sh-2*pad-hOf(bs))/2);
+  for(const b of bs){
+    if(b.rule){p.ops.push({k:'l',x1:sx+pad,y1:y+b.gap/2,x2:sx+sw-pad,y2:y+b.gap/2,stroke:C.line,sw:.3});y+=b.gap;continue}
+    if(b.ls){TL(p,b.ls,sx+pad,y,b.fs,b.wt,b.fill,b.l);y+=LHf(b.ls.length,b.fs)}
+    y+=b.gap;
+  }
+  // wallet cards
+  let cy=sy+sh+6;cy=cutNote(p,W,cy,true)+5;
+  const tFront=staff.map(sl=>SH(sl).iTitle).join(' · ').toLocaleUpperCase(staff[0]);
+  const tBack=(selfL.length?selfL.map(v=>v.l):staff).map(c=>SH(c).iTitle).join(' · ').toLocaleUpperCase(selfL.length?selfL[0].l:staff[0]);
+  const side=(q,x,yy,sc2,back)=>{
+    const iw2=CW-7;let ty=yy+band(q,x,yy,back?tBack:tFront,!back,back?(selfL[0]||{}).l:staff[0],false)+2.6;
+    const parts=back?[...selfL.map(v=>({...v,fs:3.1*sc2,wt:400,fill:C.ink})),...childL.map(v=>({...v,fs:2.5*sc2,wt:400,fill:C.muted}))]
+      :[...(endoS?[{s:endoS,l:null,fs:4.6*sc2,wt:700,fill:C.green}]:[]),...staffL.map(v=>({...v,fs:3.2*sc2,wt:700,fill:C.ink}))];
+    for(const v of parts){const ls=wrap(v.s,v.wt,v.fs,iw2,v.l);TL(q,ls,x+3.5,ty,v.fs,v.wt,v.fill,v.l);ty+=LHf(ls.length,v.fs)+1.6*sc2}
+    return ty-yy;
+  };
+  const fitS=back=>{for(let sc2=1.8;sc2>.4;sc2-=.05)if(side(newPage(),0,0,sc2,back)<=CH-3)return sc2;CUT=true;return .4};
+  const scF=fitS(false),scB=fitS(true),x0=(W-2*CW)/2;
+  for(let i=0;i<2;i++){const yy=cy+i*(CH+8);side(p,x0,yy,scF,false);side(p,x0+CW,yy,scB,true);cutPair(p,x0,yy)}
+  return [p];
+}
+
+function footOps(p,W,H,i,n){
+  const pic=p.ops.some(o=>o.k==='i'&&o.src.t==='a');
+  const s=(pic?SH(S.pl).credit+' · ':'')+'almerico.org'+(n>1?` · ${i+1} / ${n}`:'');
+  let fs=6.4*PT;const w=tw(s,400)*fs,mw=W-2*M;if(w>mw)fs*=mw/w;
+  T1(p,W/2,H-8.5,s,fs,400,C.foot,S.pl,'middle');
+}
+function layout(){
+  const P=PAPER[S.paper],W=P.w,H=P.h;CUT=false;
+  const pages=({pass:layPassport,poster:layPoster,card:layCard,interp:layInterp})[S.out](W,H);
+  pages.forEach((p,i)=>footOps(p,W,H,i,pages.length));
+  return {W,H,pages,cut:CUT};
+}
+
+/* ---------- renderers: SVG preview and canvas for the PDF ---------- */
+function svgOf(p,W,H,aria){
+  let s=`<svg class="sheet" viewBox="0 0 ${f2(W)} ${f2(H)}" role="img" aria-label="${esc(aria)}" xmlns="http://www.w3.org/2000/svg"><rect width="${f2(W)}" height="${f2(H)}" fill="#fff"/>`;
+  const paint=o=>`fill="${o.fill||'none'}"${o.stroke?` stroke="${o.stroke}" stroke-width="${f2(o.sw)}"`:''}${o.dash?` stroke-dasharray="${o.dash.join(' ')}"`:''}`;
+  for(const o of p.ops){
+    if(o.k==='r')s+=`<rect x="${f2(o.x)}" y="${f2(o.y)}" width="${f2(o.w)}" height="${f2(o.h)}" rx="${f2(o.r||0)}" ${paint(o)}/>`;
+    else if(o.k==='path')s+=`<path d="${o.d}" ${paint(o)}/>`;
+    else if(o.k==='l')s+=`<line x1="${f2(o.x1)}" y1="${f2(o.y1)}" x2="${f2(o.x2)}" y2="${f2(o.y2)}" ${paint({...o,fill:null})}/>`;
+    else if(o.k==='c')s+=`<circle cx="${f2(o.cx)}" cy="${f2(o.cy)}" r="${f2(o.r)}" ${paint(o)}/>`;
+    else if(o.k==='i'){const u=o.src.t==='a'?IMG(o.src.id,300):PURL;if(u)s+=`<image href="${esc(u)}" x="${f2(o.x)}" y="${f2(o.y)}" width="${f2(o.w)}" height="${f2(o.h)}" preserveAspectRatio="xMidYMid meet"/>`}
+    else if(o.k==='t')s+=`<text x="${f2(o.x)}" y="${f2(o.y)}" font-family="'Golos Text',sans-serif" font-weight="${o.wt}" font-size="${+o.fs.toFixed(3)}" fill="${o.fill}"${o.a==='middle'?' text-anchor="middle"':o.a==='end'?' text-anchor="end"':''}${o.lang?` lang="${o.lang}"`:''}>${esc(o.s)}</text>`;
+  }
+  return s+'</svg>';
+}
+const skey=src=>src.t==='a'?'a'+src.id:'p';
+function drawPage(ctx,p,k,imgs){
+  const c=ctx.canvas;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  const stroke=o=>{ctx.lineWidth=o.sw;ctx.strokeStyle=o.stroke;ctx.setLineDash(o.dash||[]);ctx.lineCap='butt';ctx.lineJoin='miter'};
+  for(const o of p.ops){
+    ctx.setTransform(k,0,0,k,0,0);
+    if(o.k==='r'||o.k==='path'||o.k==='c'){
+      let path;
+      if(o.k==='c'){path=new Path2D();path.arc(o.cx,o.cy,o.r,0,Math.PI*2)}
+      else path=new Path2D(o.k==='r'?rrc(o.x,o.y,o.w,o.h,o.r||0,o.r||0,o.r||0,o.r||0):o.d);
+      if(o.fill&&o.fill!=='none'){ctx.fillStyle=o.fill;ctx.fill(path)}
+      if(o.stroke){stroke(o);ctx.stroke(path)}
+    }else if(o.k==='l'){stroke(o);ctx.beginPath();ctx.moveTo(o.x1,o.y1);ctx.lineTo(o.x2,o.y2);ctx.stroke()}
+    else if(o.k==='i'){
+      const im=imgs.get(skey(o.src));if(!im)continue;
+      const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,q=Math.min(o.w/iw,o.h/ih),dw=iw*q,dh=ih*q;
+      ctx.drawImage(im,o.x+(o.w-dw)/2,o.y+(o.h-dh)/2,dw,dh);
+    }else if(o.k==='t'){
+      ctx.setTransform(1,0,0,1,0,0);ctx.font=`${o.wt} ${o.fs*k}px "${FONT}",sans-serif`;
+      ctx.textAlign=o.a==='middle'?'center':o.a==='end'?'right':'left';ctx.textBaseline='alphabetic';ctx.fillStyle=o.fill;ctx.fillText(o.s,o.x*k,o.y*k);
+    }
+  }
+}
+const ICACHE=new Map();
+function loadSrc(src){
+  const key=src.t==='a'?'a'+src.id:'p'+PHOTO.length+PHOTO.slice(-24);if(ICACHE.has(key))return ICACHE.get(key);
+  const pr=(async()=>{
+    const im=new Image();im.decoding='async';
+    if(src.t==='a'){
+      try{const r=await fetch(IMG(src.id,500),{mode:'cors',credentials:'omit'});if(!r.ok)throw new Error('img');im.src=URL.createObjectURL(await r.blob())}
+      catch(e){im.crossOrigin='anonymous';im.src=IMG(src.id,500)}
+    }else im.src=PHOTO;
+    await im.decode();return im;
+  })().catch(()=>{ICACHE.delete(key);return null});
+  ICACHE.set(key,pr);return pr;
+}
+
+/* ---------- preview ---------- */
+let LAST=null,RAF=0,PREV=[];
+function update(){if(RAF)return;RAF=requestAnimationFrame(()=>{RAF=0;draw()})}
+function draw(){
+  if(!READY)return;
+  const Lo=LAST=layout(),n=Lo.pages.length,box=$('#pages');
+  const html=Lo.pages.map((p,i)=>`<figure class="am-page" style="--ar:${f2(Lo.W/Lo.H)}">${n>1?`<figcaption class="am-pno">${esc(fmt(L.pageNo,{n:i+1,m:n}))}</figcaption>`:''}${svgOf(p,Lo.W,Lo.H,fmt(L.sheetAria,{n:i+1,m:n}))}</figure>`);
+  if(html.length!==PREV.length||box.querySelector('.am-wait'))box.innerHTML=html.join('');
+  else html.forEach((h,i)=>{if(h!==PREV[i]){const t=document.createElement('template');t.innerHTML=h;box.children[i].replaceWith(t.content.firstChild)}});
+  PREV=html;box.classList.toggle('multi',n>1);
+  $('#count').textContent=`${plu(L.nPages,n)} · ${S.paper==='letter'?L.pLetter:'A4'}`;
+  const fit=S.out==='pass'&&n>2?fmt(L.long,{p:plu(L.nPages,n)}):(S.out==='card'||S.out==='interp')&&Lo.cut?L.cardFit:'';
+  if($('#fit').textContent!==fit)$('#fit').textContent=fit;
+  $('#am-pagecss').textContent=`@page{size:${f2(Lo.W)}mm ${f2(Lo.H)}mm;margin:0}@media print{body.tool-about-me .am-page .sheet{width:${f2(Lo.W)}mm!important;height:${f2(Lo.H-.6)}mm!important}}`;
+}
+
+/* ---------- the form ---------- */
+const OPEN=new Set(['me']);
+const ICON_PHOTO='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="3.6"/><path d="M5 20c1.4-3.6 4-5.4 7-5.4s5.6 1.8 7 5.4"/></svg>';
+const fld=(id,label,inner,hint)=>`<div class="field"><label for="${id}">${esc(label)}</label>${inner}${hint?`<p class="hint" id="${id}-h">${esc(hint)}</p>`:''}</div>`;
+const inp=(id,k,val,max,ph,desc)=>`<input id="${id}" type="text" data-k="${k}" maxlength="${max}" autocomplete="off" value="${esc(val)}"${ph?` placeholder="${esc(ph)}"`:''}${desc?` aria-describedby="${id}-h"`:''}>`;
+const ta=(id,k,val,max,desc)=>`<textarea id="${id}" data-k="${k}" maxlength="${max}" rows="2" lang="${S.tl}"${desc?` aria-describedby="${desc}"`:''}>${esc(val)}</textarea>`;
+const chip=(kind,k,code,on)=>`<button type="button" class="chip" data-${kind}="${k}" data-code="${code}" aria-pressed="${on}">${esc(cname(code))}</button>`;
+const langCodes=()=>[...LANGS,...S.xl];
+function xlSelect(id,label){
+  const opts=XL.filter(c=>!S.xl.includes(c)).map(c=>[c,cname(c)]).sort((a,b)=>a[1].localeCompare(b[1],LANG));
+  return `<div class="field"><label for="${id}">${esc(label)}</label><select id="${id}" data-xl="1"><option value="">${esc(L.xlPh)}</option>${opts.map(([c,n])=>`<option value="${c}">${esc(n)}</option>`).join('')}</select></div>`;
+}
+function phHTML(it){
+  const tr=S.pl!==LANG?`<small class="am-tr" lang="${S.pl}">${esc(it[S.pl])}</small>`:'';
+  return `<li><label class="am-ph"><input type="checkbox" data-ph="${it.id}"${TICK.has(it.id)?' checked':''}><img src="${IMG(it.pic,300)}" alt="" width="40" height="40" loading="lazy"><span>${esc(it[LANG])}${tr}</span></label></li>`;
+}
+function ctHTML(){
+  const relOpts=c=>`<option value="">—</option>`+B.rel.map(r=>`<option value="${r.id}"${c.r===r.id?' selected':''}>${esc(r[LANG])}</option>`).join('')+`<option value="o"${c.r==='o'?' selected':''}>${esc(L.cRelOther)}</option>`;
+  const lOpts=c=>`<option value="">—</option>`+langCodes().map(x=>`<option value="${x}"${c.l===x?' selected':''}>${esc(cname(x))}</option>`).join('');
+  return S.ct.map((c,i)=>`<fieldset class="am-ct"><legend>${esc(fmt(L.contactN,{n:i+1}))}</legend><div class="am-two">`
+    +fld(`ct${i}n`,L.cName,`<input id="ct${i}n" type="text" data-ct="${i}" data-cf="n" maxlength="60" autocomplete="off" value="${esc(c.n)}">`)
+    +fld(`ct${i}p`,L.cPhone,`<input id="ct${i}p" type="text" inputmode="tel" data-ct="${i}" data-cf="p" maxlength="30" autocomplete="off" value="${esc(c.p)}">`)
+    +`</div><div class="am-two">`
+    +fld(`ct${i}r`,L.cRel,`<select id="ct${i}r" data-ct="${i}" data-cf="r">${relOpts(c)}</select>`+(c.r==='o'?`<input type="text" class="am-ro" data-ct="${i}" data-cf="ro" maxlength="30" autocomplete="off" aria-label="${esc(L.cRelOther)}" value="${esc(c.ro)}">`:''))
+    +fld(`ct${i}l`,L.cLang,`<select id="ct${i}l" data-ct="${i}" data-cf="l">${lOpts(c)}</select>`)
+    +`</div>${S.ct.length>1?`<button type="button" class="link-btn" data-ctdel="${i}">${esc(L.cRemove)}</button>`:''}</fieldset>`).join('')
+    +(S.ct.length<3?`<p><button type="button" class="link-btn" id="ctAdd">${esc(L.cAdd)}</button></p>`:'')
+    +`<fieldset class="am-ct"><legend>${esc(L.cDoc)}</legend><div class="am-two">`
+    +fld('docn',L.cDocName,`<input id="docn" type="text" data-doc="n" maxlength="60" autocomplete="off" value="${esc(S.doc.n)}">`)
+    +fld('docp',L.cPhone,`<input id="docp" type="text" inputmode="tel" data-doc="p" maxlength="30" autocomplete="off" value="${esc(S.doc.p)}">`)
+    +`</div></fieldset>`;
+}
+function special(id,where){
+  const F=S.f;
+  if(where==='top'&&id==='me')return fld('f_name',L.name,inp('f_name','name',S.name,60,'',1),L.nameHint)
+    +`<div class="am-two">${fld('f_call',L.call,inp('f_call','call',S.call,40,L.callPh))}${fld('f_age',L.age,inp('f_age','age',S.age,20,L.agePh))}</div>`
+    +`<div class="am-photo"><div class="am-pthumb" id="pthumb"></div><div class="am-pbtns"><button type="button" class="btn btn-ghost" id="photoBtn"></button><button type="button" class="link-btn" id="photoDel">${esc(L.photoRemove)}</button></div><p class="hint">${esc(L.photoHint)}</p></div>`;
+  if(where==='top'&&id==='lang')return ['sp','un','fam'].map(k=>`<div class="am-lrow"><p class="label" id="lg-${k}">${esc(L['lg_'+k])}</p><div class="chips" role="group" aria-labelledby="lg-${k}">${langCodes().map(c=>chip('lg',k,c,S.lg[k].includes(c))).join('')}</div></div>`).join('')+xlSelect('xl',L.xlAdd);
+  if(where==='top'&&id==='health')return ['allergies','conditions','medicines'].map(k=>fld('ft_'+k,L[k],ta('ft_'+k,'f.'+k,F[k]||'',FMAX[k],'health-h'))).join('')
+    +`<p class="hint" id="health-h">${esc(L.healthHint)}</p><label class="check"><input type="checkbox" id="hs"${S.hs?' checked':''}><span>${esc(L.hs)}</span></label>`;
+  if(where==='top'&&id==='sos')return `<div id="ctBox">${ctHTML()}</div><p class="hint">${esc(L.sosHint)}</p><label class="check"><input type="checkbox" id="cs"${S.cs?' checked':''}><span>${esc(L.cs)}</span></label>`;
+  if(where==='bot'&&id==='eat')return fld('ft_foodsYes',L.foodsYes,ta('ft_foodsYes','f.foodsYes',F.foodsYes||'',300,'eat-h'))+fld('ft_foodsNo',L.foodsNo,ta('ft_foodsNo','f.foodsNo',F.foodsNo||'',300,'eat-h'))+`<p class="hint" id="eat-h" style="margin:-8px 0 14px">${esc(L.eatHint)}</p>`;
+  if(where==='bot'&&id==='toilet')return fld('ft_toiletWord',L.toiletWord,`<input id="ft_toiletWord" type="text" data-k="f.toiletWord" maxlength="40" autocomplete="off" lang="${S.tl}" value="${esc(F.toiletWord||'')}">`);
+  return '';
+}
+function secHTML(s){
+  let h=`<details class="am-sec" data-sec="${s.id}"${OPEN.has(s.id)?' open':''}><summary><img src="${IMG(s.pic,300)}" alt="" width="40" height="40" loading="lazy"><span class="am-st">${esc(s.t[LANG])}</span><span class="am-cnt" data-cnt="${s.id}"></span></summary><div class="am-sb">`;
+  h+=special(s.id,'top');
+  for(const g of s.groups)h+=`<fieldset class="am-grp"><legend class="${g.t?'am-gt':'am-sr'}">${esc((g.t||s.t)[LANG])}</legend><ul class="am-phs">${g.items.map(phHTML).join('')}</ul></fieldset>`;
+  h+=special(s.id,'bot');
+  if(s.groups.length)h+=fld('ft_'+s.id,L.other,ta('ft_'+s.id,'f.'+s.id,S.f[s.id]||'',300,'ft_'+s.id+'-h'),L.otherHint);
+  return h+`</div></details>`;
+}
+function renderForm(){
+  const a=document.activeElement,fid=a&&a.id;
+  $('#secs').innerHTML=B.sections.map(secHTML).join('');
+  syncPhoto();counts();
+  if(fid&&$('#'+fid))$('#'+fid).focus();
+}
+function counts(){
+  const F=S.f,v=k=>(F[k]||'').trim()?1:0;
+  for(const s of B.sections){
+    const el=$(`[data-cnt="${s.id}"]`);if(!el)continue;
+    let n=v(s.id);for(const g of s.groups)for(const it of g.items)if(TICK.has(it.id))n++;
+    if(s.id==='me')n+=[S.name,S.call,S.age].filter(x=>x.trim()).length+(PHOTO?1:0);
+    if(s.id==='lang')n+=S.lg.sp.length+S.lg.un.length+S.lg.fam.length;
+    if(s.id==='eat')n+=v('foodsYes')+v('foodsNo');
+    if(s.id==='toilet')n+=v('toiletWord');
+    if(s.id==='health')n+=v('allergies')+v('conditions')+v('medicines');
+    if(s.id==='sos')n+=S.ct.filter(filled).length+(S.doc.n.trim()||S.doc.p.trim()?1:0);
+    el.textContent=n?plu(L.nTicked,n):'';
+  }
+}
+function syncPhoto(){
+  const t=$('#pthumb');if(!t)return;
+  t.innerHTML=PHOTO?`<img src="${esc(PURL)}" alt="${esc(L.photoAlt)}">`:ICON_PHOTO;
+  $('#photoBtn').textContent=PHOTO?L.photoChange:L.photoAdd;$('#photoDel').hidden=!PHOTO;
+}
+const setRadio=(name,v)=>$$(`input[name="${name}"]`).forEach(r=>{r.checked=r.value===String(v)});
+function renderPicks(){
+  const box=$('#picks');if(S.out!=='poster'&&S.out!=='card'){box.innerHTML='';return}
+  box.innerHTML=(S.out==='card'?['com','do']:['com','do','dont','like']).map(k=>{
+    const main=mainItems(k),cur=new Set(picks(k).map(it=>it.id));
+    const body=main.length?main.map(it=>`<label class="check"><input type="checkbox" data-pk="${k}" value="${it.id}"${cur.has(it.id)?' checked':''}${!cur.has(it.id)&&cur.size>=3?' disabled':''}><span>${esc(it[LANG])}</span></label>`).join(''):`<p class="hint" style="margin:0">${esc(L.pkNone)}</p>`;
+    return `<fieldset class="field am-pk"><legend>${esc(SEC[k].t[LANG])}</legend>${body}</fieldset>`;
+  }).join('');
+}
+function renderIC(){
+  const box=$('#icBox');if(S.out!=='interp'){box.innerHTML='';return}
+  box.innerHTML=`<p class="label" id="ic-l">${esc(L.icLangs)}</p><div class="chips" role="group" aria-labelledby="ic-l">${langCodes().filter(c=>!SIGN[c]).map(c=>chip('ic','1',c,S.ic.includes(c))).join('')}</div>`
+    +(S.ic.length?'':`<p class="hint">${esc(L.icNone)}</p>`)
+    +`<div class="am-mt">${xlSelect('xl2',L.icAdd)}</div>`
+    +`<p class="label" id="st-l">${esc(L.icStaff)}</p><div class="chips" role="group" aria-labelledby="st-l">${['en','fr'].map(c=>chip('st','1',c,S.st.includes(c))).join('')}</div>`;
+}
+function syncSettings(){
+  setRadio('out',S.out);$('#mdesc').textContent=L['oInfo_'+S.out];
+  setRadio('pl',S.pl);
+  $('#p2').innerHTML=`<option value="">${esc(L.p2None)}</option>`+LANGS.filter(l=>l!==S.pl).map(l=>`<option value="${l}" lang="${l}"${l===S.p2?' selected':''}>${ENDO[l]}</option>`).join('');
+  $('#tl').innerHTML=LANGS.map(l=>`<option value="${l}" lang="${l}"${l===S.tl?' selected':''}>${ENDO[l]}</option>`).join('');
+  setRadio('paper',S.paper);setRadio('tsz',S.tsz);setRadio('copies',S.copies);$('#pi').checked=S.pi;
+  $$('[data-for]').forEach(el=>{el.hidden=!el.dataset.for.split(' ').includes(S.out)});
+  $('#exBox').hidden=!S.ex;
+  renderPicks();renderIC();
+}
+function renderAll(){syncSettings();renderForm();update()}
+
+/* ---------- events ---------- */
+const app=$('#app');
+function toggleArr(a,v,on){const i=a.indexOf(v);if(on&&i<0)a.push(v);if(!on&&i>=0)a.splice(i,1)}
+app.addEventListener('change',e=>{
+  const t=e.target,d=t.dataset;
+  if(d.ph){toggleArr(S.t,d.ph,t.checked);TICK=new Set(S.t);counts();renderPicks();changed();return}
+  if(d.pk){S.pk[d.pk]=$$(`input[data-pk="${d.pk}"]:checked`).map(x=>x.value).slice(0,3);renderPicks();const f=$(`input[data-pk="${d.pk}"][value="${t.value}"]`);if(f)f.focus();changed();return}
+  if(d.xl){const c=t.value;if(!c||!XL.includes(c))return;if(!S.xl.includes(c))S.xl.push(c);
+    if(t.id==='xl2'&&!S.ic.includes(c))S.ic.push(c);renderAll();const back=$('#'+t.id);if(back)back.focus();changed();return}
+  if(d.ct!=null&&d.cf){const c=S.ct[+d.ct];if(!c)return;c[d.cf]=t.value;if(d.cf==='r'){$('#ctBox').innerHTML=ctHTML();const f=$(`#ct${d.ct}r`);if(f)f.focus()}counts();changed();return}
+  switch(t.name||t.id){
+    case 'out':S.out=t.value;syncSettings();break;
+    case 'pl':S.pl=t.value;if(S.p2===S.pl)S.p2='';syncSettings();renderForm();break;
+    case 'p2':S.p2=t.value;break;
+    case 'paper':S.paper=t.value;break;
+    case 'tsz':S.tsz=t.value;break;
+    case 'copies':S.copies=+t.value;break;
+    case 'pi':S.pi=t.checked;break;
+    case 'tl':S.tl=t.value;$$('#secs textarea,#ft_toiletWord').forEach(x=>{x.lang=S.tl});break;
+    case 'hs':S.hs=t.checked;break;
+    case 'cs':S.cs=t.checked;break;
+    case 'photo':return addPhoto(t);
+    default:return;
+  }
+  changed();
+});
+app.addEventListener('input',e=>{
+  const t=e.target,d=t.dataset;
+  if(d.k){if(d.k.startsWith('f.')){const k=d.k.slice(2);if(t.value)S.f[k]=t.value;else delete S.f[k]}else S[d.k]=t.value;counts();changed();return}
+  if(d.ct!=null&&(d.cf==='n'||d.cf==='p'||d.cf==='ro')){const c=S.ct[+d.ct];if(c){c[d.cf]=t.value;counts();changed()}return}
+  if(d.doc){S.doc[d.doc]=t.value;counts();changed()}
+});
+app.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  const on=b.getAttribute('aria-pressed')!=='true',c=d.code;
+  if(d.lg&&c&&S.lg[d.lg]){toggleArr(S.lg[d.lg],c,on);b.setAttribute('aria-pressed',String(on));counts();changed();return}
+  if(d.ic&&c){toggleArr(S.ic,c,on);renderIC();const f=$(`[data-ic][data-code="${c}"]`);if(f)f.focus();changed();return}
+  if(d.st&&c){if(!on&&S.st.length<2)return;toggleArr(S.st,c,on);S.st=['en','fr'].filter(x=>S.st.includes(x));b.setAttribute('aria-pressed',String(on));changed();return}
+  if(d.ctdel!=null){S.ct.splice(+d.ctdel,1);$('#ctBox').innerHTML=ctHTML();$('#ct0n').focus();counts();changed();return}
+  switch(b.id){
+    case 'ctAdd':if(S.ct.length<3){S.ct.push(newCt());$('#ctBox').innerHTML=ctHTML();$(`#ct${S.ct.length-1}n`).focus();changed()}return;
+    case 'photoBtn':$('#photo').click();return;
+    case 'photoDel':PHOTO=null;setPURL();savePhoto();syncPhoto();counts();$('#photoBtn').focus();changed();return;
+    case 'exKeep':S.ex=false;$('#exBox').hidden=true;$('#f_name')&&$('#f_name').focus();changed();return;
+    case 'exBlank':{const keep={out:S.out,pl:S.pl,p2:S.p2,paper:S.paper,tsz:S.tsz,tl:S.tl};S={...blank(),...keep};TICK=new Set();PHOTO=null;setPURL();savePhoto();OPEN.clear();OPEN.add('me');renderAll();$('#f_name').focus();changed();return}
+  }
+});
+$('#secs').addEventListener('toggle',e=>{const d=e.target;if(d.matches&&d.matches('details.am-sec')){if(d.open)OPEN.add(d.dataset.sec);else OPEN.delete(d.dataset.sec)}},true);
+
+/* ---------- photo: cropped to a 4:5 portrait, kept as a data URL in localStorage ---------- */
+function shrink(file){
+  return new Promise(res=>{
+    if(!file||!/^image\//.test(file.type||'image/'))return res(null);
+    const u=URL.createObjectURL(file),im=new Image();
+    im.onload=()=>{try{
+      const W=480,H=600,iw=im.naturalWidth,ih=im.naturalHeight;let sw=iw,sh=iw*H/W;if(sh>ih){sh=ih;sw=ih*W/H}
+      const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);
+      x.drawImage(im,(iw-sw)/2,(ih-sh)*.35,sw,sh,0,0,W,H);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.85));
+    }catch(err){URL.revokeObjectURL(u);res(null)}};
+    im.onerror=()=>{URL.revokeObjectURL(u);res(null)};im.src=u;
+  });
+}
+async function addPhoto(t){
+  const f=t.files&&t.files[0];t.value='';if(!f)return;
+  const url=await shrink(f);if(!url){privStatus(L.photoErr);return}
+  PHOTO=url;setPURL();ICACHE.clear();DIRTY=true;savePhoto();syncPhoto();counts();$('#photoBtn').focus();changed();
+}
+
+/* ---------- status ---------- */
+let STT=0;
+function status(msg,ok,keep){const s=$('#status');clearTimeout(STT);s.textContent=msg||'';s.classList.toggle('ok',!!ok);if(ok&&!keep)STT=setTimeout(()=>{s.textContent=''},7000)}
+function privStatus(msg,ok){const s=$('#privStatus');s.textContent=msg||'';s.classList.toggle('ok',!!ok)}
+
+/* ---------- save to a file, open a file ---------- */
+const safeName=(base,ext)=>(base.replace(/[^\p{L}\p{N} ._-]/gu,' ').replace(/\s+/g,' ').trim().slice(0,60)||'almerico')+'.'+ext;
+const fileName=ext=>safeName(`${L['fn_'+(ext==='json'?'pass':S.out)]} ${S.name}`,ext);
+function download(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000)}
+$('#saveFile').onclick=()=>{const n=fileName('json');download(new Blob([JSON.stringify({app:'almerico-about-me',v:1,state:S,photo:PHOTO||null})],{type:'application/json'}),n);privStatus(fmt(L.fileSaved,{f:n}),true)};
+$('#openFile').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  try{
+    if(f.size>3e6)throw 0;const j=JSON.parse(await f.text());
+    if(!j||j.app!=='almerico-about-me')throw 0;const c=cleanState(j.state);if(!c)throw 0;
+    S=c;S.ex=false;TICK=new Set(S.t);PHOTO=okPhoto(j.photo)?j.photo:null;setPURL();ICACHE.clear();DIRTY=true;
+    persist();savePhoto();renderAll();privStatus(fmt(L.fileOk,{f:f.name}),true);
+  }catch(err){privStatus(L.fileErr)}
+};
+
+/* ---------- delete everything (confirmation built into the page) ---------- */
+const delBox=$('#delBox'),delBtn=$('#del');
+const delOpen=o=>{delBox.hidden=!o;delBtn.setAttribute('aria-expanded',String(o))};
+delBtn.onclick=()=>{delOpen(delBox.hidden);if(!delBox.hidden)$('#delNo').focus()};
+$('#delNo').onclick=()=>{delOpen(false);delBtn.focus()};
+$('#delYes').onclick=()=>{
+  clearTimeout(PT_);
+  try{for(const k of Object.keys(localStorage))if(k===KEY||k.startsWith(KEY+':'))localStorage.removeItem(k)}catch(e){}
+  S=blank();TICK=new Set();PHOTO=null;setPURL();ICACHE.clear();DIRTY=false;OPEN.clear();OPEN.add('me');
+  delOpen(false);renderAll();privStatus(L.deleted,true);delBtn.focus();
+};
+
+/* ---------- PDF and print ---------- */
+let JSP=null;
+const jspdf=()=>JSP||(JSP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.async=true;
+  s.onload=()=>window.jspdf?res(window.jspdf):rej(new Error('lib'));s.onerror=()=>{JSP=null;s.remove();rej(new Error('lib'))};document.head.appendChild(s)}));
+$('#pdf').onclick=async()=>{
+  if(!LAST)return;const b=$('#pdf');b.disabled=true;status('');
+  try{
+    const {jsPDF}=await jspdf(),{W,H,pages}=LAST,k=200/25.4;
+    const srcs=new Map();pages.forEach(p=>p.ops.forEach(o=>{if(o.k==='i'&&(o.src.t==='a'||PHOTO))srcs.set(skey(o.src),o.src)}));
+    const imgs=new Map();let miss=0;
+    await Promise.all([...srcs].map(async([key,src])=>{const im=await loadSrc(src);if(im)imgs.set(key,im);else miss++}));
+    const doc=new jsPDF({unit:'mm',format:[W,H],orientation:'portrait',compress:true});
+    const cv=document.createElement('canvas');cv.width=Math.round(W*k);cv.height=Math.round(H*k);const ctx=cv.getContext('2d');
+    for(let i=0;i<pages.length;i++){
+      b.textContent=fmt(L.prep,{n:i+1,m:pages.length});await new Promise(r=>setTimeout(r,0));
+      drawPage(ctx,pages[i],k,imgs);if(i)doc.addPage([W,H],'portrait');
+      const photo=pages[i].ops.some(o=>o.k==='i'&&o.src.t==='p');
+      doc.addImage(cv.toDataURL(photo?'image/jpeg':'image/png',.92),photo?'JPEG':'PNG',0,0,W,H,undefined,'FAST');
+    }
+    const n=fileName('pdf');
+    doc.setProperties({title:n.replace(/\.pdf$/,''),subject:document.title,author:'almerico.org',creator:'almerico.org'});
+    try{doc.setLanguage(S.pl)}catch(e){}
+    download(doc.output('blob'),n);
+    if(miss)status(L.eImg);else status(fmt(L.saved,{f:n}),true,1);
+  }catch(e){status(e&&e.message==='lib'?L.eLib:L.eGen)}
+  finally{b.disabled=false;b.textContent=L.pdf}
+};
+$('#print').onclick=()=>{status(L.printTip,true,1);window.print()};
+
+/* ---------- start ---------- */
+const fontsReady=()=>Promise.race([Promise.all([`700 40px "${FONT}"`,`400 40px "${FONT}"`].map(f=>document.fonts?document.fonts.load(f,'AaЯяЇїÉé’'):0)).catch(()=>{}),new Promise(r=>setTimeout(r,3000))]);
+Promise.all([fetch('/assets/about-me/phrases.json').then(r=>{if(!r.ok)throw new Error('lib');return r.json()}),fontsReady()]).then(([j])=>{
+  B=j;for(const s of B.sections){SEC[s.id]=s;for(const g of s.groups)for(const it of g.items)BY[it.id]={it,s,g}}
+  for(const r of B.rel)REL[r.id]=r;
+  load();READY=true;WC.clear();renderAll();
+}).catch(()=>{$('#pages').innerHTML=`<p class="am-wait">${esc(L.libFail)}</p>`});
+if(document.fonts)document.fonts.addEventListener('loadingdone',()=>{if(READY){WC.clear();PREV=[];update()}});
+}</script>

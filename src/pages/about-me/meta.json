@@ -1,0 +1,31 @@
+{
+  "kind": "tool",
+  "group": "support",
+  "order": 70,
+  "slug": { "ru": "pasport-rebenka", "uk": "pasport-dytyny", "en": "all-about-me", "fr": "fiche-de-presentation" },
+  "nav": { "ru": "Паспорт", "uk": "Паспорт", "en": "About me", "fr": "Passeport" },
+  "title": {
+    "ru": "Паспорт ребёнка «Всё обо мне» для больницы и школы",
+    "uk": "Паспорт дитини «Усе про мене» для лікарні й школи",
+    "en": "All About Me Passport for Kids: Hospital & Autism",
+    "fr": "Fiche de présentation de l’enfant et passeport santé"
+  },
+  "description": {
+    "ru": "Анкета «Всё обо мне» для врача, школы или садика: как ребёнок общается, что его расстраивает, что помогает. Заполните по-русски, печатайте по-английски.",
+    "uk": "Анкета «Усе про мене» для лікаря, школи чи садочка: як дитина спілкується, що її засмучує, що допомагає. Заповніть українською, друкуйте англійською.",
+    "en": "Free “all about me” passport for your child: how they communicate, what upsets them, what helps. Print it in English, French, Ukrainian or Russian.",
+    "fr": "Fiche « tout sur moi » gratuite : comment votre enfant communique, ce qui le perturbe, ce qui l’aide. À imprimer en français, anglais, ukrainien ou russe."
+  },
+  "card": {
+    "ru": "Паспорт «Всё обо мне» для врачей, учителей и воспитателей, напечатанный на их языке.",
+    "uk": "Паспорт «Усе про мене» для лікарів, учителів і вихователів, надрукований їхньою мовою.",
+    "en": "An “all about me” passport for doctors, teachers and carers, printed in their language.",
+    "fr": "Une fiche « tout sur moi » pour les médecins, enseignants et éducateurs, imprimée dans leur langue."
+  },
+  "credits": {
+    "ru": "Пиктограммы: Серхио Палао. Источник: ARASAAC (<a href=\"https://arasaac.org\">https://arasaac.org</a>). Лицензия: <a href=\"https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ru\">CC BY-NC-SA</a>. Владелец: Правительство Арагона (Испания).",
+    "uk": "Піктограми: Серхіо Палао. Джерело: ARASAAC (<a href=\"https://arasaac.org\">https://arasaac.org</a>). Ліцензія: <a href=\"https://creativecommons.org/licenses/by-nc-sa/4.0/deed.uk\">CC BY-NC-SA</a>. Власник: Уряд Арагону (Іспанія).",
+    "en": "Pictograms: Sergio Palao. Origin: ARASAAC (<a href=\"https://arasaac.org\">https://arasaac.org</a>). Licence: <a href=\"https://creativecommons.org/licenses/by-nc-sa/4.0/\">CC BY-NC-SA</a>. Owner: Government of Aragón (Spain).",
+    "fr": "Pictogrammes&nbsp;: Sergio Palao. Origine&nbsp;: ARASAAC (<a href=\"https://arasaac.org\">https://arasaac.org</a>). Licence&nbsp;: <a href=\"https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr\">CC BY-NC-SA</a>. Propriétaire&nbsp;: Gouvernement d’Aragon (Espagne)."
+  }
+}
