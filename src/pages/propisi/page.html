@@ -237,10 +237,12 @@ body.tool-propisi .pp-bar .status.ok{color:var(--green)}
 </div></div>
 
 <section class="help"><div class="wrap">
+  <!--VARIANT-INTRO-->
   <div class="cols">
     <div data-i-html="helpA"></div>
     <div data-i-html="helpB"></div>
   </div>
+  <!--VARIANT-LINKS-->
 </div></section>
 
 <script type="application/json" id="i18n">{
@@ -722,11 +724,23 @@ const AMER=/^America\//.test(tz);
 /* default ruling for a handwriting: French cursive gets Seyès in France and elsewhere,
    but three lines in the Americas, where Quebec and French immersion classes use them */
 const ruleOf=s=>s==='fr'&&AMER?'school':SCRIPTS[s].rule;
+/* variant pages (alphabet, numbers, cursive…) ship their own defaults: {script, preset or text, rows, size…};
+   the build puts them in #page-variant. A hash in the URL still wins over them. */
+const VD=(()=>{try{const v=JSON.parse($('#page-variant')?.textContent||'null');return v&&v.defaults&&typeof v.defaults==='object'?v.defaults:null}catch(e){return null}})();
 /* English opens with print letters: most children who trace their name are not writing cursive yet */
-const DEF_SCRIPT=LANG==='en'?'print':LANG;
+const DEF_SCRIPT=VD&&SCRIPTS[VD.script]?VD.script:LANG==='en'?'print':LANG;
 /* French cursive on three lines is tall: medium letters keep the example on one sheet */
-const DEF=()=>({kind:'text',text:EX[LANG],ltr:UP[LANG][0],script:DEF_SCRIPT,rule:ruleOf(DEF_SCRIPT),size:LANG==='fr'&&AMER?'m':'l',paper:AMER?'letter':'a4',
-  rows:LANG==='fr'?3:4,lrows:2,look:'gray',mode:'trace',model:true,free:true,header:true,draw:false,one:false});
+const DEF=()=>{
+  const d={kind:'text',text:EX[LANG],ltr:UP[LANG][0],script:DEF_SCRIPT,rule:ruleOf(DEF_SCRIPT),size:LANG==='fr'&&AMER?'m':'l',paper:AMER?'letter':'a4',
+    rows:LANG==='fr'?3:4,lrows:2,look:'gray',mode:'trace',model:true,free:true,header:true,draw:false,one:false};
+  if(VD){
+    for(const k in d)if(k!=='script'&&typeof VD[k]===typeof d[k])d[k]=VD[k];
+    const w=wlOf(d.script);
+    if(VD.preset)d.text=presetText(VD.preset,w)??d.text;else if(typeof VD.text!=='string')d.text=EX[w];
+    if(typeof VD.ltr!=='string')d.ltr=UP[w][0];
+  }
+  return d;
+};
 function clean(o){
   const D=DEF(),r={...D};
   for(const k in D){
@@ -749,7 +763,7 @@ function clean(o){
 const SKEY='almerico:propisi';
 const KEYS={kind:'k',text:'t',ltr:'c',script:'s',rule:'r',size:'z',paper:'p',rows:'n',lrows:'nl',look:'v',mode:'m',model:'b',free:'e',header:'h',draw:'d',one:'o'};
 function readStore(){try{return JSON.parse(localStorage.getItem(SKEY)||'null')||{}}catch(e){return {}}}
-function save(){try{const st=readStore();st[LANG]=S;st.paper=S.paper;localStorage.setItem(SKEY,JSON.stringify(st))}catch(e){}}
+function save(){try{const st=readStore();if(!VD)st[LANG]=S;st.paper=S.paper;localStorage.setItem(SKEY,JSON.stringify(st))}catch(e){}}
 function toHash(){
   const p=new URLSearchParams();
   for(const [k,a] of Object.entries(KEYS)){
@@ -766,14 +780,15 @@ function fromHash(h){
   return o;
 }
 const ST=readStore(),HS=fromHash(location.hash);
-let S=HS?clean(HS):clean(ST[LANG]||(ST.paper?{paper:ST.paper}:{}));
+/* a variant page opens on its own sheet (keeping only the paper size you use); the main page reopens your last sheet */
+let S=HS?clean(HS):clean(!VD&&ST[LANG]||(ST.paper?{paper:ST.paper}:{}));
 let hashOn=!!HS;
 function writeHash(){if(!hashOn)return;try{history.replaceState(null,'','#'+toHash())}catch(e){}}
 const wl=()=>wlOf(S.script);
 
 /* ---------- controls ---------- */
 const form=$('#form');
-(function orderScripts(){const box=$('#scripts');for(const k of ORDER[LANG]||ORDER.en)box.appendChild(box.querySelector(`[data-s="${k}"]`))})();
+(function orderScripts(){const box=$('#scripts'),o=[...(ORDER[LANG]||ORDER.en)];if(VD)o.sort((a,b)=>(b===DEF_SCRIPT)-(a===DEF_SCRIPT));for(const k of o)box.appendChild(box.querySelector(`[data-s="${k}"]`))})();
 /* rulings: the one used where this page is read comes first */
 (function orderRules(){const sel=$('#rule'),o=LANG==='en'||LANG==='fr'&&AMER?['school','seyes','kosaya','none']:LANG==='fr'?['seyes','school','kosaya','none']:['kosaya','school','seyes','none'];for(const v of o)sel.appendChild(sel.querySelector(`option[value="${v}"]`))})();
 function renderPresets(){

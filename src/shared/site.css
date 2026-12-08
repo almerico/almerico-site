@@ -91,6 +91,26 @@ img{max-width:100%}
 .hero .jump a:hover{color:#fff}
 .help [id^=help-]{scroll-margin-top:16px}
 
+/* variant pages (see "variants" in docs/page-contract.md): breadcrumb in the hero, an intro with a sample
+   sheet at the top of the help, and links to the tool's other pages */
+.crumbs ol{display:flex;flex-wrap:wrap;align-items:center;gap:0 8px;list-style:none;margin:4px 0 0;padding:0;font-size:15px;color:var(--green-mute)}
+.crumbs li+li::before{content:"›";content:"›"/"";margin-right:8px;color:var(--green-mute)}
+.crumbs a{color:var(--green-ink);display:inline-block;padding-block:6px;font-weight:550}
+.crumbs a:hover{color:#fff}
+.v-intro{display:grid;gap:20px 40px;margin:0 0 36px;padding:0 0 32px;border-bottom:1px solid var(--line)}
+.v-intro.has-img{grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.v-intro.has-img{grid-template-columns:minmax(0,1fr) minmax(220px,300px);align-items:start}}
+.v-text>:first-child{margin-top:0}
+.v-sample{margin:0;justify-self:center;width:100%;max-width:300px}
+.v-sample img{display:block;width:100%;height:auto;border-radius:2px;box-shadow:0 1px 0 rgba(0,0,0,.08),0 12px 28px -18px rgba(0,0,0,.45)}
+.v-links{margin:28px 0 8px;padding-top:24px;border-top:1px solid var(--line)}
+.v-links h2{font-size:20px}
+.help .v-links ul,.v-links ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.help .v-links li{max-width:none}
+.v-links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;background:var(--panel);border:1px solid var(--line-2);border-radius:99px;color:var(--ink);text-decoration:none;font-weight:550;font-size:15px;line-height:1.25}
+.v-links a:hover{border-color:var(--ink);color:var(--ink)}
+.v-links a[aria-current]{background:var(--ink);border-color:var(--ink);color:#fff}
+
 /* panels and stage */
 .stage{padding-bottom:40px}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
@@ -177,13 +197,15 @@ legend.has-tip+.tip~*{clear:left}
 .foot-gl{margin:0 0 6px;font-size:13px;font-weight:650;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
 .foot-group ul{list-style:none;margin:0;padding:0;display:grid;gap:0}
 .foot-group li a{display:inline-block;padding:5px 0;font-size:15px}
+.foot-group .foot-sub{display:flex;flex-wrap:wrap;gap:0 14px;margin:-2px 0 4px 12px}
+.foot-group .foot-sub a{font-size:14px;padding:3px 0}
 .foot-meta{display:flex;flex-wrap:wrap;gap:8px 28px;margin:0;padding-top:16px;border-top:1px solid var(--line)}
 .site-foot .credits{margin:0;max-width:90ch}
 
 /* Windows High Contrast and other forced-colour modes drop backgrounds and shadows,
    so selected states get the system highlight colour instead */
 @media (forced-colors:active){
-  .seg input:checked+span,.chip[aria-pressed=true],.tip[aria-expanded=true],.site-nav a[aria-current],.langs a[aria-current=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight}
+  .seg input:checked+span,.chip[aria-pressed=true],.tip[aria-expanded=true],.site-nav a[aria-current],.v-links a[aria-current],.langs a[aria-current=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:Highlight}
   .nav-toggle{border:1px solid ButtonText!important}
   :focus-visible{outline:3px solid Highlight!important}
   .btn-primary{border:2px solid ButtonText}

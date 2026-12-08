@@ -28,5 +28,296 @@
     "uk": "Шрифти прописів Marck Script, Andika, Playwrite CA і Playwrite FR Trad поширюються за ліцензією <a href=\"https://openfontlicense.org\">SIL Open Font License</a>.",
     "en": "Handwriting fonts Marck Script, Andika, Playwrite CA and Playwrite FR Trad are used under the <a href=\"https://openfontlicense.org\">SIL Open Font License</a>.",
     "fr": "Les polices d’écriture Marck Script, Andika, Playwrite CA et Playwrite FR Trad sont utilisées sous la licence <a href=\"https://openfontlicense.org\">SIL Open Font License</a>."
-  }
+  },
+  "variantsTitle": {
+    "en": "Tracing sheets by topic",
+    "fr": "Fiches d’écriture par thème",
+    "uk": "Прописи за темами",
+    "ru": "Прописи по темам"
+  },
+  "variants": [
+    {
+      "id": "alphabet",
+      "slug": {
+        "en": "alphabet-tracing",
+        "fr": "lettres-a-tracer",
+        "uk": "propysy-bukv",
+        "ru": "propisi-bukvy"
+      },
+      "nav": {
+        "en": "Alphabet",
+        "fr": "Lettres",
+        "uk": "Букви",
+        "ru": "Буквы"
+      },
+      "title": {
+        "en": "Alphabet Tracing Worksheets: Printable A to Z, Free",
+        "fr": "Lettres de l’alphabet à tracer : fiches à imprimer",
+        "uk": "Прописи букв української абетки: роздрукувати безкоштовно",
+        "ru": "Прописи букв русского алфавита: распечатать бесплатно"
+      },
+      "description": {
+        "en": "Free alphabet tracing worksheets: capital and lowercase letters A to Z on three-line paper, each row with a model. Print on Letter or A4, no sign-up.",
+        "fr": "Fiches de lettres à tracer pour la maternelle : les capitales de A à Z avec un modèle, sur trois lignes ou en Seyès. PDF gratuit, A4 ou lettre US.",
+        "uk": "Прописи букв: 33 літери української абетки, велика й мала, у косу лінію, як у шкільних прописах. Зразок на початку рядка, PDF безкоштовно.",
+        "ru": "Прописи букв: 33 буквы русского алфавита, заглавные и строчные, в косую линейку, как в школьных прописях. Образец в начале строки, PDF бесплатно."
+      },
+      "h1": {
+        "en": "<span class=s>Alphabet</span> tracing worksheets",
+        "fr": "<span class=s>Lettres</span> de l’alphabet à tracer",
+        "uk": "<span class=s>Прописи</span> букв",
+        "ru": "<span class=s>Прописи</span> букв"
+      },
+      "lede": {
+        "en": "Capital and lowercase letters from A to Z, each row starting with a model to copy, then grey letters to trace. Change the letters, lines or size, then print.",
+        "fr": "Les capitales de A à Z, chacune avec un modèle en noir puis des lettres grises à repasser. Changez les lettres, le lignage ou la taille, puis imprimez.",
+        "uk": "Усі 33 літери української абетки, велика й мала, у косу лінію, як у шкільних прописах. Кожен рядок починається зі зразка. Безкоштовно, без реєстрації.",
+        "ru": "Все 33 буквы русского алфавита, заглавные и строчные, в косую линейку, как в школьных прописях. Каждая строка начинается с образца. Бесплатно, без регистрации."
+      },
+      "alt": {
+        "en": "Sample alphabet tracing worksheet: the pairs Aa, Bb, Cc in print letters on three lines with a red baseline, a black model and then grey letters to trace",
+        "fr": "Exemple de fiche : les capitales A, B, C en noir puis en gris à repasser, sur trois lignes avec une ligne de base rouge",
+        "uk": "Зразок аркуша: Аа, Бб, Вв у косу лінію, спершу чорний зразок, далі сірі літери для обведення",
+        "ru": "Образец листа: Аа, Бб, Вв в косую линейку, сначала чёрный образец, потом серые буквы для обводки"
+      },
+      "defaults": {
+        "en": {
+          "kind": "text",
+          "script": "print",
+          "preset": "abc",
+          "rows": 1,
+          "size": "l"
+        },
+        "fr": {
+          "kind": "text",
+          "script": "print",
+          "preset": "up",
+          "rows": 1,
+          "size": "l"
+        },
+        "uk": {
+          "kind": "text",
+          "script": "uk",
+          "preset": "abc",
+          "rows": 1,
+          "size": "l"
+        },
+        "ru": {
+          "kind": "text",
+          "script": "ru",
+          "preset": "abc",
+          "rows": 1,
+          "size": "l"
+        }
+      },
+      "intro": {
+        "en": "<h2>Alphabet tracing, one letter pair per row</h2><p>This sheet opens with the whole alphabet. Each row starts with a capital and a lowercase letter in black, then grey copies to trace. The three lines show where letters sit: tall letters reach the top line, small letters stop at the dashed middle line, and the tails of g, p and y drop below the red baseline. The large size suits preschool and kindergarten.</p><h3>Teach letters in families, not from A to Z</h3><p>Letters that share a movement are easier to learn together. Many teachers start with:</p><ul><li><b>straight-line letters</b>: l, t, i, and capitals such as L, T, E, F, H;</li><li><b>“c” letters</b>: c, a, d, g, o, q, which all begin with the same curve;</li><li><b>down-and-bounce letters</b>: r, n, m, h, b, p;</li><li><b>slanted letters</b>: v, w, x, y, z, k.</li></ul><p>To make a sheet for one family, type its letters in “Your words”, one per line. Two or three new letters a day is plenty.</p><h3>Making tracing work</h3><ul><li>Trace each letter with a finger first and say the movement out loud: “down, back up and around”.</li><li>Start every letter at the top. Watch the first rows closely, before a habit sets in.</li><li>When the grey letters get easy, switch to Dotted, then to “Write from a model”.</li><li>For capitals or lowercase only, pick “Capitals” or “Lowercase” under Ready-made sets.</li></ul>",
+        "fr": "<h2>Les lettres capitales à tracer</h2><p>La fiche s’ouvre sur les 26 capitales d’imprimerie, celles que les enfants apprennent d’abord à la maternelle (au Québec, on parle de lettres moulées). Chaque ligne commence par la lettre en noir, suivie de lettres grises à repasser, sur trois lignes avec une ligne de base rouge.</p><h3>Par familles de traits plutôt que de A à Z</h3><p>Les lettres faites des mêmes traits s’apprennent plus facilement ensemble :</p><ul><li><b>traits droits</b> : E, F, H, I, L, T ;</li><li><b>traits obliques</b> : A, K, M, N, V, W, X, Y, Z ;</li><li><b>courbes</b> : C, O, Q, G, S, puis B, D, P, R, J, U.</li></ul><p>Pour une fiche par famille, écrivez ses lettres dans « Vos mots », une par ligne. Deux ou trois lettres nouvelles par jour suffisent.</p><h3>Pour bien tracer</h3><ul><li>Faites d’abord tracer la lettre avec le doigt, en disant le geste : « je descends, je remonte, je barre ».</li><li>On commence en haut ; les traits se font de haut en bas et de gauche à droite.</li><li>Quand les lettres grises deviennent faciles, passez aux pointillés, puis à « Écrire d’après un modèle ».</li><li>Pour les minuscules ou les paires Aa, Bb, choisissez « Minuscules » ou « Alphabet » dans les séries toutes prêtes.</li><li>Pour les lettres attachées, voyez les <a href=\"/fr/ecriture-cursive/\">fiches d’écriture cursive</a>.</li></ul>",
+        "uk": "<h2>Прописи всіх літер абетки</h2><p>Аркуш відкривається всією українською абеткою: кожен рядок починається з великої й малої літери чорним, далі сірі літери для обведення. Ь не буває на початку слова, тому в його рядку лише мала літера. Лініювання — коса лінія, як у шкільних прописах: похилі лінії допомагають писати всі літери з однаковим нахилом.</p><h3>Не обов’язково за абеткою</h3><p>У школі літери вивчають не за абеткою, а в порядку букваря, і спершу тренують елементи: прямі й похилі палички, гачки, петлі, овали. Удома зручно йти за школою: впишіть у поле «Свої слова» лише літери, які дитина вже знає, по одній на рядок, а потім склади й короткі слова з ними.</p><h3>Поради</h3><ul><li>Спершу хай дитина обведе літеру пальцем і скаже, з чого вона починається.</li><li>Коли сірі літери даються легко, оберіть «Пунктир», а потім «Списування»: зразок і порожні рядки.</li><li>Найменшим — великий розмір; дрібний найближчий до шкільного зошита.</li><li>Є всі літери, зокрема Ґ, Є, І, Ї, а також апостроф: <i>ґудзик, їжак, м’яч</i>.</li><li>Шрифт Marck Script не з’єднує літери так, як учать у школі, тож з’єднання покажіть самі.</li></ul><p>Для класу чи суботньої школи вставте список імен і ввімкніть «Кожне ім’я на окремому аркуші»: вийде один PDF на всіх.</p>",
+        "ru": "<h2>Прописи всех букв алфавита</h2><p>Лист открывается всем русским алфавитом: каждая строка начинается с заглавной и строчной буквы чёрным, дальше идут серые буквы для обводки. Ъ, Ы и Ь не бывают в начале слова, поэтому в их строках только строчная буква. Линовка — косая линейка, как в прописях для первого класса: наклонные линии помогают писать все буквы с одинаковым наклоном.</p><h3>Сначала элементы, потом буквы</h3><p>В школьных прописях буквы идут не по алфавиту, а в порядке букваря, а перед буквами ребёнок пишет элементы: палочки, крючки, петли, овалы. Дома можно идти так же: впишите в «Свои слова» только знакомые буквы, по одной на строку, а потом слоги и короткие слова с ними, например <i>ма, мама, ау</i>.</p><h3>Советы</h3><ul><li>Пусть ребёнок сначала обведёт букву пальцем и скажет, откуда она начинается.</li><li>Когда серые буквы даются легко, выберите «Пунктир», а потом «Списывание»: образец и пустые строки.</li><li>Букву Ё пишут с точками, даже если в книгах их часто не ставят.</li><li>Малышам подойдёт крупный размер, первоклассникам — мелкий: он ближе всего к школьной тетради.</li><li>Шрифт Marck Script не соединяет буквы так, как учат в школе, поэтому соединения покажите сами.</li></ul><p>Для класса или субботней школы вставьте список имён и включите «Каждое имя на своём листе»: получится один PDF на всех.</p>"
+      }
+    },
+    {
+      "id": "numbers",
+      "slug": {
+        "en": "number-tracing",
+        "fr": "chiffres-a-tracer",
+        "uk": "propysy-tsyfr",
+        "ru": "propisi-tsifry"
+      },
+      "nav": {
+        "en": "Numbers",
+        "fr": "Chiffres",
+        "uk": "Цифри",
+        "ru": "Цифры"
+      },
+      "title": {
+        "en": "Number Tracing Worksheets 0 to 9 and 1 to 20, Free",
+        "fr": "Chiffres à tracer de 0 à 9 : fiches gratuites à imprimer",
+        "uk": "Прописи цифр від 0 до 9: роздрукувати безкоштовно",
+        "ru": "Прописи цифр от 0 до 9: распечатать бесплатно"
+      },
+      "description": {
+        "en": "Free number tracing worksheets: trace each digit from 0 to 9, then write it alone, or practise the numbers 1 to 20. Print on Letter or A4, no sign-up.",
+        "fr": "Fiches de chiffres à tracer : chaque chiffre de 0 à 9 avec un modèle, puis une ligne pour l’écrire seul, ou les nombres de 1 à 20. Gratuit, sans compte.",
+        "uk": "Прописи цифр для дошкільнят: кожна цифра від 0 до 9 зі зразком і рядком для самостійного письма або числа від 1 до 20. PDF безкоштовно.",
+        "ru": "Прописи цифр для дошкольников: каждая цифра от 0 до 9 с образцом и строкой для самостоятельного письма или числа от 1 до 20. PDF бесплатно."
+      },
+      "h1": {
+        "en": "<span class=s>Number</span> tracing worksheets",
+        "fr": "<span class=s>Chiffres</span> à tracer",
+        "uk": "<span class=s>Прописи</span> цифр",
+        "ru": "<span class=s>Прописи</span> цифр"
+      },
+      "lede": {
+        "en": "The digits 0 to 9 to trace, each followed by a row to write it alone, or the numbers 1 to 20 for counting. Free, no sign-up, US Letter or A4.",
+        "fr": "Les chiffres de 0 à 9 à repasser, chacun suivi d’une ligne pour l’écrire seul, ou les nombres de 1 à 20 pour compter. Gratuit, sans inscription.",
+        "uk": "Цифри від 0 до 9 для обведення, після кожної рядок для самостійного письма, або числа від 1 до 20 для лічби. Безкоштовно, на A4 або Letter.",
+        "ru": "Цифры от 0 до 9 для обводки, после каждой строка для самостоятельного письма, или числа от 1 до 20 для счёта. Бесплатно, на A4 или Letter."
+      },
+      "alt": {
+        "en": "Sample number tracing worksheet: digits from 0 up, each with a black model and grey digits to trace, then a row with one grey digit and space to write",
+        "fr": "Exemple de fiche : les chiffres à partir de 0, chacun avec un modèle noir et des chiffres gris, puis une ligne avec un seul chiffre et de la place pour écrire",
+        "uk": "Зразок прописів цифр: цифри від 0, кожна зі зразком і сірими цифрами для обведення, а нижче рядок з однією цифрою й місцем для письма",
+        "ru": "Образец прописей цифр: цифры от 0, каждая с образцом и серыми цифрами для обводки, ниже строка с одной цифрой и местом для письма"
+      },
+      "defaults": {
+        "en": {
+          "kind": "text",
+          "script": "print",
+          "preset": "d09",
+          "rows": 2,
+          "size": "l"
+        },
+        "fr": {
+          "kind": "text",
+          "script": "print",
+          "preset": "d09",
+          "rows": 2,
+          "size": "l"
+        },
+        "uk": {
+          "kind": "text",
+          "script": "print",
+          "preset": "d09",
+          "rows": 2,
+          "size": "l"
+        },
+        "ru": {
+          "kind": "text",
+          "script": "print",
+          "preset": "d09",
+          "rows": 2,
+          "size": "l"
+        }
+      },
+      "intro": {
+        "en": "<h2>Number tracing from 0 to 9</h2><p>Each digit gets two rows. The first starts with a black model followed by grey digits to trace; the second has one grey digit and then empty space to write it alone. That rhythm, trace and then try, is how most children move from copying a shape to knowing it.</p><h3>Tips for writing numbers</h3><ul><li><b>Start at the top.</b> In most school models every digit begins at the top line, and only 4 and 5 need the pencil lifted.</li><li><b>Reversed digits are normal.</b> Writing 2, 3, 5, 7 or 9 the wrong way round is common in young children, often until 6 or 7. Point to the model and trace it together instead of correcting every one.</li><li><b>Count first, then write.</b> Put out three spoons, count them together, then trace the 3.</li><li><b>Say the path.</b> Short rhymes help a movement stick, such as “across the sky and down from heaven, that’s the way to make a 7”.</li></ul><h3>Other number sheets</h3><p>For counting, choose <b>Numbers 1–20</b> under Ready-made sets: the numbers are written in order along the rows, ready to trace. To work on one digit, type it on a line of its own in “Your words”, or put the tricky ones together: 2, 5, 7, 9. Switch to Medium once the digits fit comfortably between the lines, and to Small for older children who write in a regular notebook.</p>",
+        "fr": "<h2>Les chiffres de 0 à 9</h2><p>Chaque chiffre a deux lignes. La première commence par un modèle noir suivi de chiffres gris à repasser ; la seconde n’a qu’un chiffre gris, puis de la place pour l’écrire seul. Repasser, puis essayer : c’est ce passage qui aide l’enfant à retenir la forme.</p><h3>Conseils</h3><ul><li><b>Partir du haut.</b> Dans les modèles d’école, presque tous les chiffres se tracent en partant du haut de la ligne, et le crayon descend.</li><li><b>Les chiffres à l’envers sont normaux</b> chez les petits, souvent jusqu’à 6 ou 7 ans : le 3, le 5, le 7 ou le 9 tournés dans l’autre sens. Montrez le modèle et repassez-le ensemble plutôt que de corriger chaque fois.</li><li><b>Compter avant d’écrire.</b> Posez trois cuillères, comptez-les ensemble, puis repassez le 3.</li><li><b>Une image pour chaque chiffre</b> aide à retenir le geste : le 2 comme un cygne, le 8 comme un bonhomme de neige, le 0 comme un œuf.</li></ul><h3>Autres fiches de chiffres</h3><p>Pour compter, choisissez <b>Nombres 1–20</b> dans les séries toutes prêtes : les nombres s’écrivent dans l’ordre, à repasser. Pour un seul chiffre difficile, écrivez-le seul sur une ligne dans « Vos mots ». À l’école, on écrit souvent les chiffres dans des carreaux : le <a href=\"/fr/papier-ligne/#r=grid\">papier quadrillé</a> de notre générateur de papier s’imprime au millimètre près.</p>",
+        "uk": "<h2>Цифри від 0 до 9</h2><p>Кожна цифра має два рядки: у першому зразок чорним і сірі цифри для обведення, у другому одна сіра цифра, а далі місце, щоб написати самостійно. Спершу обвести, потім спробувати самому — так дитина швидше запам’ятовує форму.</p><h3>Поради</h3><ul><li><b>Починаємо згори.</b> Майже всі цифри пишуть, починаючи з верхньої частини рядка, і олівець рухається донизу.</li><li><b>Дзеркальні цифри — це нормально.</b> Малі діти, часто до 6–7 років, пишуть 3, 5, 7 чи 9 в інший бік. Покажіть зразок і обведіть його разом, замість виправляти щоразу.</li><li><b>Спершу полічити.</b> Покладіть три ложки, полічіть їх разом, а тоді обведіть 3.</li><li><b>Образи допомагають запам’ятати рух:</b> двійка схожа на лебедя, вісімка — на сніговика, нуль — на бублик.</li></ul><h3>Цифри в клітинку</h3><p>У першому класі цифри пишуть у зошиті в клітинку. Такий аркуш можна надрукувати в нашому <a href=\"/uk/kosa-liniia/#r=grid\">генераторі зошитів</a>: клітинка 5 мм, як у шкільному зошиті. Для лічби оберіть набір «Числа 1–20», а щоб потренувати одну складну цифру, впишіть її окремим рядком у «Свої слова». Коли цифри вже впевнено стоять між лініями, оберіть середній розмір.</p>",
+        "ru": "<h2>Цифры от 0 до 9</h2><p>У каждой цифры две строки: в первой образец чёрным и серые цифры для обводки, во второй одна серая цифра и место, чтобы написать самому. Сначала обвести, потом попробовать — так форма запоминается быстрее.</p><h3>Как помочь</h3><ul><li><b>Пишем сверху.</b> Почти все цифры начинают писать с верхней части строки, и карандаш идёт вниз.</li><li><b>Зеркальные цифры — обычное дело.</b> Маленькие дети, часто до 6–7 лет, пишут 3, 5, 7 или 9 в другую сторону. Покажите образец и обведите его вместе, а не исправляйте каждый раз.</li><li><b>Сначала посчитать.</b> Положите три ложки, посчитайте их вместе и только потом обведите 3.</li><li><b>Образы помогают запомнить движение:</b> двойка похожа на лебедя, восьмёрка — на снеговика, ноль — на бублик.</li></ul><h3>Цифры в клетку</h3><p>В первом классе цифры пишут в тетради в клетку. Такой лист можно распечатать в нашем <a href=\"/ru/kosaya-lineyka/#r=grid\">генераторе тетрадных листов</a>: клетка 5 мм, как в школьной тетради. Для счёта выберите набор «Числа 1–20», а чтобы отработать одну трудную цифру, впишите её отдельной строкой в «Свои слова». Когда цифры уверенно стоят между линиями, переходите на средний размер.</p>"
+      }
+    },
+    {
+      "id": "cursive",
+      "slug": {
+        "en": "cursive-worksheets",
+        "fr": "ecriture-cursive"
+      },
+      "nav": {
+        "en": "Cursive",
+        "fr": "Cursive"
+      },
+      "title": {
+        "en": "Cursive Writing Worksheets: Letters and Words, Free",
+        "fr": "Écriture cursive : fiches de lettres à imprimer, gratuit"
+      },
+      "description": {
+        "en": "Free cursive writing worksheets: lowercase letters grouped by their first stroke, then your own words. Print or download a PDF, Letter or A4, no sign-up.",
+        "fr": "Fiches d’écriture cursive gratuites : les minuscules regroupées par geste, puis vos propres mots, en Seyès ou sur trois lignes. Pour le CP et la 1re année."
+      },
+      "h1": {
+        "en": "<span class=s>Cursive</span> writing worksheets",
+        "fr": "Fiches d’<span class=s>écriture cursive</span>"
+      },
+      "lede": {
+        "en": "Lowercase cursive letters grouped by the stroke they start with, ready to trace. Then switch to your own words or the capitals. Free, no sign-up.",
+        "fr": "Les minuscules cursives regroupées par geste, prêtes à repasser, puis vos propres mots. En Seyès ou sur trois lignes, gratuit et sans inscription."
+      },
+      "alt": {
+        "en": "Sample cursive writing worksheet: lowercase cursive letters in groups such as i t u w, a black model and then grey letters to trace on three lines",
+        "fr": "Exemple de fiche d’écriture cursive : les minuscules par familles, comme i u t w, un modèle noir puis des lettres grises à repasser"
+      },
+      "defaults": {
+        "en": {
+          "kind": "text",
+          "script": "en",
+          "text": "i t u w\ne l h k b f\nj p r s\na c d g o q\nn m v x y z",
+          "rows": 2
+        },
+        "fr": {
+          "kind": "text",
+          "script": "fr",
+          "text": "i u t w\ne l b h k f\nc o a d q g\nm n v x y z\nj p r s",
+          "rows": 2
+        }
+      },
+      "intro": {
+        "en": "<h2>Cursive letters grouped by their first stroke</h2><p>The sheet opens with the 26 lowercase letters in English cursive, grouped by the way they begin. Each group gets two rows: a black model with grey copies to trace, then one grey copy and space to write alone.</p><ul><li><b>i t u w</b> start with an upward swing from the baseline.</li><li><b>e l h k b f</b> are loop letters: the same swing, carried up into a loop.</li><li><b>j p r s</b> also start with an upward swing, then each goes its own way.</li><li><b>a c d g o q</b> start like a c, curving back and down.</li><li><b>n m v x y z</b> start with a hump over the top.</li></ul><p>Working on one group at a time lets children repeat the same starting movement until it feels natural. When a group comes easily, type a few short words that use it into “Your words”, such as <i>it, tie, wet, tile</i>, and later <i>dog, cat, good</i>.</p><h3>About the letter shapes</h3><p>English cursive here uses Playwrite CA, the Canadian style of the Playwrite fonts, which were made for teaching handwriting. Schools teach slightly different shapes, so compare the sheet with your child’s classroom model; if a letter differs, show your way on the free row. For the capitals, choose <b>Alphabet</b> or <b>Capitals</b> under Ready-made sets. Large letters suit a first try; Small suits grade 2 and up, when letters should fit a regular notebook.</p>",
+        "fr": "<h2>La cursive, famille par famille</h2><p>La fiche s’ouvre sur les 26 minuscules cursives, regroupées selon leur premier geste. Chaque famille a deux lignes : un modèle noir et des lettres grises à repasser, puis une seule lettre grise et de la place pour écrire seul.</p><ul><li><b>i u t w</b> : les lettres qui partent de la ligne et montent en pointe ;</li><li><b>e l b h k f</b> : les boucles, du petit e jusqu’aux grandes boucles ;</li><li><b>c o a d q g</b> : les lettres rondes, qui commencent toutes par le geste du c ;</li><li><b>m n v x y z</b> : les ponts, qui démarrent par une arche ;</li><li><b>j p r s</b> : d’autres lettres montantes, à travailler une fois les premiers gestes acquis.</li></ul><p>Travailler une famille à la fois permet de répéter le même départ jusqu’à ce qu’il devienne automatique. Quand une famille est acquise, écrivez quelques mots qui l’utilisent dans « Vos mots » : <i>tu, lit, été, elle</i>, puis <i>dodo, gâteau, papa</i>.</p><h3>Seyès ou trois lignes ?</h3><p>En France, la cursive s’apprend sur le Seyès : 4 mm en maternelle, 3 mm au CP, puis 2 mm, la taille d’un cahier ordinaire. Au Québec et dans beaucoup de classes d’immersion, on écrit les lettres attachées sur trois lignes. La fiche choisit l’un ou l’autre selon l’endroit où vous êtes ; changez le lignage si votre école fait autrement. La cursive utilisée ici est Playwrite FR Trad, une police conçue pour l’apprentissage de l’écriture : comparez-la au modèle de la classe et, si une lettre diffère, montrez votre façon de faire sur la ligne libre.</p>"
+      }
+    },
+    {
+      "id": "ukrainian-cursive",
+      "slug": {
+        "en": "ukrainian-cursive-worksheets"
+      },
+      "nav": {
+        "en": "Ukrainian cursive"
+      },
+      "title": {
+        "en": "Ukrainian Cursive Alphabet Worksheets, Free Printable"
+      },
+      "description": {
+        "en": "Trace the 33 letters of the Ukrainian alphabet in cursive on slanted copybook lines, or type your own words. For heritage and Saturday schools. Free PDF."
+      },
+      "h1": {
+        "en": "<span class=s>Ukrainian cursive</span> worksheets"
+      },
+      "lede": {
+        "en": "The 33 letters of the Ukrainian alphabet in cursive, on the slanted lines of Ukrainian copybooks. Type your own words to make a new sheet. Free, no sign-up."
+      },
+      "alt": {
+        "en": "Sample Ukrainian cursive worksheet: the letters Аа, Бб, Вв on slanted copybook lines, a black model and then grey letters to trace"
+      },
+      "defaults": {
+        "en": {
+          "kind": "text",
+          "script": "uk",
+          "preset": "abc",
+          "rows": 1,
+          "size": "l"
+        }
+      },
+      "intro": {
+        "en": "<h2>The Ukrainian alphabet in cursive</h2><p>This sheet opens with all 33 letters of the Ukrainian alphabet. Each row starts with a capital and a lowercase letter in black, then grey copies to trace. Ь never starts a word, so its row shows the small letter only. The ruling is the slanted line of Ukrainian school copybooks (<span lang=\"uk\">зошит у косу лінію</span>): the slants help children keep every letter at the same angle.</p><h3>Letters that trip up English readers</h3><p>Children who already read English often mix up Cyrillic letters that look like Latin ones. In Ukrainian cursive, lowercase <span lang=\"uk\">т</span> is written like an English m, <span lang=\"uk\">и</span> like u, <span lang=\"uk\">п</span> like n and <span lang=\"uk\">д</span> like g. Give them a sheet of their own: type <span lang=\"uk\">т и п д</span> on one line in “Your words”, then short words such as <span lang=\"uk\">тато, кит, пес, дім</span>.</p><h3>For Saturday schools and families</h3><ul><li>Paste a class list of names in Ukrainian and turn on “Each name on its own sheet” to get one PDF for the whole class.</li><li>“Letter of the day” works with the Ukrainian alphabet too: a big letter to trace and three short words.</li><li>Type the apostrophe as usual (<span lang=\"uk\">м’яч, сім’я</span>); the sheet writes it the Ukrainian way.</li><li>The cursive font, Marck Script, does not join letters the way Ukrainian copybooks do. Use the sheet to learn the letter shapes, and show the joins yourself.</li><li>The page stays in English, so a parent who doesn’t read Ukrainian can still set it up.</li></ul>"
+      }
+    },
+    {
+      "id": "russian-cursive",
+      "slug": {
+        "en": "russian-cursive-worksheets"
+      },
+      "nav": {
+        "en": "Russian cursive"
+      },
+      "title": {
+        "en": "Russian Cursive Alphabet Worksheets, Free Printable"
+      },
+      "description": {
+        "en": "Trace the 33 letters of the Russian alphabet in cursive on slanted copybook lines, or type your own words. For heritage learners and Saturday schools."
+      },
+      "h1": {
+        "en": "<span class=s>Russian cursive</span> worksheets"
+      },
+      "lede": {
+        "en": "The 33 letters of the Russian alphabet in cursive, capital and lowercase, on slanted copybook lines. Type your own words to make a new sheet. Free, no sign-up."
+      },
+      "alt": {
+        "en": "Sample Russian cursive worksheet: the letters Аа, Бб, Вв on slanted copybook lines, a black model and then grey letters to trace"
+      },
+      "defaults": {
+        "en": {
+          "kind": "text",
+          "script": "ru",
+          "preset": "abc",
+          "rows": 1,
+          "size": "l"
+        }
+      },
+      "intro": {
+        "en": "<h2>The Russian alphabet in cursive</h2><p>This sheet opens with all 33 letters of the Russian alphabet, each row starting with a capital and a lowercase letter in black, then grey copies to trace. Ъ, Ы and Ь never start a word, so their rows show the small letter only. The ruling copies the slanted lines of Russian first-grade copybooks (<span lang=\"ru\">косая линейка</span>), which help keep every letter at the same slant.</p><h3>Look-alike letters</h3><p>For a child who reads English, the hardest Russian letters are the ones that look familiar. In print, В, Н, Р, С and У look like Latin B, H, P, C and Y but stand for the sounds v, n, r, s and u. Cursive adds more: lowercase <span lang=\"ru\">т</span> is written like m, <span lang=\"ru\">и</span> like u, <span lang=\"ru\">п</span> like n and <span lang=\"ru\">д</span> like g. Practise them side by side: type <span lang=\"ru\">т и п д</span> on one line in “Your words”, then short words such as <span lang=\"ru\">тут, пила, да</span>.</p><h3>Tips</h3><ul><li>Ё is a letter of its own. Children learn it with its two dots, even though many books leave them out.</li><li>The cursive font, Marck Script, is close to school cursive but does not join letters the way copybooks teach; show the joins yourself.</li><li>For a Saturday-school class, paste the list of names and turn on “Each name on its own sheet”.</li><li>Choose Medium or Small once the letters fit the lines; Small is closest to a school notebook.</li></ul>"
+      }
+    }
+  ]
 }

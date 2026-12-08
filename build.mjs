@@ -8,6 +8,9 @@
 // once per language, and fills every data-i slot with that language's text, so the
 // HTML is already in the right language before any JavaScript runs.
 //
+// A tool can also declare "variants" in its meta.json: search-friendly pages of the same tool, each with its
+// own URL per language, title, description, h1, lede, intro text and default settings (see docs/page-contract.md).
+//
 // Usage: node build.mjs
 import { readFileSync, writeFileSync, mkdirSync, rmSync, cpSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
@@ -23,6 +26,7 @@ const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
 const read = p => readFileSync(p, 'utf8');
 const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const fail = msg => { console.error('BUILD ERROR: ' + msg); process.exit(1); };
+const warn = msg => console.warn('warning: ' + msg);
 
 const frame = JSON.parse(read('src/shared/frame.json'));
 for (const l of LANGS) if (!frame[l]) fail(`src/shared/frame.json: missing language "${l}"`);
@@ -50,19 +54,77 @@ const pages = readdirSync('src/pages').filter(d => existsSync(`src/pages/${d}/me
 const tools = pages.filter(p => p.kind === 'tool');
 const toolsIn = g => tools.filter(t => t.group === g);
 const GROUPS_USED = () => GROUPS.filter(g => toolsIn(g).length);   // ONLY=… can leave a group empty
-const urlOf = (page, lang) => `/${lang}/${page.slug[lang] ? page.slug[lang] + '/' : ''}`;
 
-// slugs must be unique per language
+// ---------- variants ----------
+// meta.json "variants": [{ id, slug: {lang}, nav, title, description, h1, lede, intro, alt, defaults: {lang: {…}}, i18n }]
+// A variant exists in the languages that have a slug; every text field and "defaults" must be there for those.
+// An optional sample image, samples/<slug>.png next to page.html, is shown beside the intro and used as og:image.
+const VARIANT_TEXT = ['nav', 'title', 'description', 'h1', 'lede', 'intro'];
+const plain = html => String(html).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim();
+const wordCount = html => String(html).replace(/<[^>]+>/g, ' ').split(/\s+/).filter(w => /[\p{L}\p{N}]/u.test(w)).length;
+function pngSize(f) {
+  const b = readFileSync(f);
+  if (b.toString('latin1', 1, 4) !== 'PNG') fail(`${f}: sample images must be PNG`);
+  return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+}
+const variantPages = [];
+for (const p of pages) {
+  p.langs = LANGS;
+  if (!p.variants) { p.variants = []; continue; }
+  if (p.kind !== 'tool' || !Array.isArray(p.variants)) fail(`${p.id}/meta.json: "variants" must be a list, on a tool`);
+  const ids = new Set();
+  p.variants = p.variants.map(v => {
+    if (!/^[a-z0-9-]+$/.test(v.id || '') || ids.has(v.id)) fail(`${p.id}/meta.json: every variant needs a unique "id" (a-z, 0-9, -)`);
+    ids.add(v.id);
+    const where = `${p.id}/meta.json variant "${v.id}"`, langs = LANGS.filter(l => v.slug?.[l]);
+    if (!langs.length) fail(`${where}: "slug" names no language`);
+    for (const k of [...VARIANT_TEXT, 'slug', 'defaults', 'alt', 'i18n']) for (const l of Object.keys(v[k] || {}))
+      if (!langs.includes(l)) fail(`${where}: "${k}.${l}" is set but there is no "slug.${l}"`);
+    const image = {};
+    for (const l of langs) {
+      if (!/^[a-z0-9-]+$/.test(v.slug[l])) fail(`${where}: "slug.${l}" must be lowercase ASCII letters, digits and hyphens`);
+      for (const k of VARIANT_TEXT) if (typeof v[k]?.[l] !== 'string' || !v[k][l].trim()) fail(`${where}: "${k}.${l}" is missing`);
+      if (!v.defaults?.[l] || typeof v.defaults[l] !== 'object') fail(`${where}: "defaults.${l}" is missing`);
+      if (v.title[l].length > 60) warn(`${where}: title.${l} is ${v.title[l].length} characters (keep it to 60)`);
+      if (v.description[l].length > 155) warn(`${where}: description.${l} is ${v.description[l].length} characters (keep it to 155)`);
+      const n = wordCount(v.intro[l]);
+      if (n < 150 || n > 300) warn(`${where}: intro.${l} has ${n} words (write 150-300)`);
+      const f = `${p.dir}/samples/${v.slug[l]}.png`;
+      if (existsSync(f)) {
+        if (!v.alt?.[l]) fail(`${where}: samples/${v.slug[l]}.png needs "alt.${l}"`);
+        if (statSync(f).size > 80 * 1024) warn(`${f} is over 80 KB`);
+        image[l] = { src: `/assets/${p.id}/samples/${v.slug[l]}.png`, ...pngSize(f) };
+      }
+    }
+    if (!langs.every(l => p.variantsTitle?.[l])) fail(`${p.id}/meta.json: "variantsTitle" is needed in ${langs.join(', ')}`);
+    return { ...v, langs, image };
+  });
+  for (const v of p.variants) variantPages.push({ ...p, slug: v.slug, title: v.title, description: v.description, langs: v.langs, variant: v, parent: p });
+}
+const allPages = [...pages, ...variantPages];
+// a variant links to its parent tool in languages where it does not exist (language switch, x-default)
+const urlOf = (page, lang) => page.variant && !page.langs.includes(lang) ? urlOf(page.parent, lang) : `/${lang}/${page.slug[lang] ? page.slug[lang] + '/' : ''}`;
+
+// URLs must be unique per language
 for (const l of LANGS) {
   const seen = new Set();
-  for (const p of pages) { const u = urlOf(p, l); if (seen.has(u)) fail(`duplicate URL ${u}`); seen.add(u); }
+  for (const p of allPages) {
+    if (!p.langs.includes(l)) continue;
+    const u = urlOf(p, l); if (seen.has(u)) fail(`duplicate URL ${u}`); seen.add(u);
+  }
 }
 
 // ---------- i18n filling ----------
+function i18nOf(page) {
+  if (page.i18n !== undefined) return page.i18n;
+  const m = page.body.match(/<script type="application\/json" id="i18n">([\s\S]*?)<\/script>/);
+  try { return page.i18n = m ? JSON.parse(m[1]) : null; } catch (e) { fail(`${page.id}: i18n JSON does not parse: ${e.message}`); }
+}
 function fillPage(page, lang) {
   let html = page.body;
   const m = html.match(/<script type="application\/json" id="i18n">([\s\S]*?)<\/script>/);
   let dict = {};
+  if (page.variant && !m) fail(`${page.id}: a page with variants needs an i18n block with "h1" and "lede"`);
   if (m) {
     let all;
     try { all = JSON.parse(m[1]); } catch (e) { fail(`${page.id}: i18n JSON does not parse: ${e.message}`); }
@@ -74,6 +136,12 @@ function fillPage(page, lang) {
       fail(`${page.id}: i18n "${l}" keys differ from "${LANGS[0]}": missing [${[...a].filter(k => !b.has(k))}], extra [${[...b].filter(k => !a.has(k))}]`);
     }
     dict = all[lang];
+    // a variant replaces the h1 and lede (and any key listed in its "i18n") with its own text
+    if (page.variant) {
+      const v = page.variant, over = { h1: v.h1[lang], lede: v.lede[lang], ...(v.i18n?.[lang] || {}) };
+      for (const k in over) if (typeof dict[k] !== 'string') fail(`${page.id}/meta.json variant "${v.id}": i18n key "${k}" is not in page.html`);
+      dict = { ...dict, ...over };
+    }
     // the page only ships its own language
     html = html.replace(m[0], `<script type="application/json" id="i18n">${JSON.stringify(dict).replace(/</g, '\\u003c')}</script>`);
   }
@@ -103,16 +171,25 @@ const logo = `<svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" heigh
 
 function head(page, lang) {
   const url = SITE + urlOf(page, lang);
-  const alts = LANGS.map(l => `<link rel="alternate" hreflang="${l}" href="${SITE}${urlOf(page, l)}">`).join('')
-    + `<link rel="alternate" hreflang="x-default" href="${SITE}${page.kind === 'home' ? '/' : urlOf(page, 'en')}">`;
+  // hreflang only between the languages this page really exists in; x-default is the English page
+  const alts = page.langs.map(l => `<link rel="alternate" hreflang="${l}" href="${SITE}${urlOf(page, l)}">`).join('')
+    + (page.kind === 'home' ? `<link rel="alternate" hreflang="x-default" href="${SITE}/">`
+      : page.langs.includes('en') ? `<link rel="alternate" hreflang="x-default" href="${SITE}${urlOf(page, 'en')}">` : '');
   const fams = ['Golos+Text:wght@400..700', ...(page.fonts || [])];
   const fonts = `<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>`
     + `<link href="https://fonts.googleapis.com/css2?${fams.map(f => 'family=' + f).join('&')}&display=swap" rel="stylesheet">`;
-  const og = existsSync(`static/assets/og/${page.id}-${lang}.png`) ? `/assets/og/${page.id}-${lang}.png` : existsSync(`static/assets/og/${page.id}.png`) ? `/assets/og/${page.id}.png` : existsSync(`static/assets/og/site-${lang}.png`) ? `/assets/og/site-${lang}.png` : '/assets/og/site.png';
+  const sample = page.variant?.image[lang];
+  const og = sample ? sample.src : existsSync(`static/assets/og/${page.id}-${lang}.png`) ? `/assets/og/${page.id}-${lang}.png` : existsSync(`static/assets/og/${page.id}.png`) ? `/assets/og/${page.id}.png` : existsSync(`static/assets/og/site-${lang}.png`) ? `/assets/og/site-${lang}.png` : '/assets/og/site.png';
   const ld = page.kind === 'tool' ? `<script type="application/ld+json">${JSON.stringify({
     '@context': 'https://schema.org', '@type': 'WebApplication', name: page.title[lang], description: page.description[lang],
     url, inLanguage: lang, applicationCategory: 'EducationalApplication', operatingSystem: 'Any',
     isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: 'CAD' },
+  }).replace(/</g, '\\u003c')}</script>` : '';
+  const crumbLd = page.variant ? `<script type="application/ld+json">${JSON.stringify({
+    '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Almerico', item: `${SITE}/${lang}/` },
+      { '@type': 'ListItem', position: 2, name: page.parent.nav[lang], item: SITE + urlOf(page.parent, lang) },
+      { '@type': 'ListItem', position: 3, name: page.variant.nav[lang], item: url }],
   }).replace(/</g, '\\u003c')}</script>` : '';
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8">`
     // lets the CSS fold the menu on small screens only when the script that opens it can run
@@ -123,9 +200,10 @@ function head(page, lang) {
     + `<meta property="og:type" content="website"><meta property="og:site_name" content="Almerico">`
     + `<meta property="og:title" content="${esc(page.title[lang])}"><meta property="og:description" content="${esc(page.description[lang])}">`
     + `<meta property="og:url" content="${url}"><meta property="og:image" content="${SITE}${og}"><meta property="og:locale" content="${{ ru: 'ru_RU', uk: 'uk_UA', en: 'en_CA', fr: 'fr_CA' }[lang]}">`
+    + (sample ? `<meta property="og:image:width" content="${sample.w}"><meta property="og:image:height" content="${sample.h}"><meta property="og:image:alt" content="${esc(page.variant.alt[lang])}">` : '')
     + `<meta name="twitter:card" content="summary_large_image">`
     + `<meta name="theme-color" content="#2b6a54"><link rel="icon" href="/favicon.svg" type="image/svg+xml">`
-    + fonts + `<link rel="stylesheet" href="/assets/site.css?v=${cssHash}">` + ld
+    + fonts + `<link rel="stylesheet" href="/assets/site.css?v=${cssHash}">` + ld + crumbLd
     + `</head>`;
 }
 
@@ -133,11 +211,13 @@ function head(page, lang) {
 // on small screens a "Tools" button (with the current tool's name) opens and closes them.
 const ICON_MENU = `<svg class="nav-ham" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
 const ICON_CHEV = `<svg class="nav-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+// the current tool in the menu: aria-current="page" on the tool itself, "true" on a variant of it
+const curAttr = (t, page) => t.id !== page.id ? '' : page.variant ? ' aria-current="true"' : ' aria-current="page"';
 function header(page, lang) {
   const f = frame[lang];
   const cur = tools.find(t => t.id === page.id);
   const groups = GROUPS_USED().map(g => `<div class="nav-group"><p class="nav-gl" id="site-ng-${g}">${esc(f.groups[g])}</p><ul aria-labelledby="site-ng-${g}">`
-    + toolsIn(g).map(t => `<li><a href="${urlOf(t, lang)}"${t.id === page.id ? ' aria-current="page"' : ''}>${esc(t.nav[lang])}</a></li>`).join('')
+    + toolsIn(g).map(t => `<li><a href="${urlOf(t, lang)}"${curAttr(t, page)}>${esc(t.nav[lang])}</a></li>`).join('')
     + `</ul></div>`).join('');
   const langs = LANGS.map(l => `<a href="${urlOf(page, l)}" hreflang="${l}" lang="${l}" title="${LANG_NAME[l]}"${l === lang ? ' aria-current="true"' : ''}>${LANG_LABEL[l]}</a>`).join('');
   return `<a class="skip" href="#main">${esc(f.skip)}</a>`
@@ -161,13 +241,38 @@ function helpLinks(page, lang, body) {
     + `<a href="#help-print">${esc(f.jumpPrint)}</a>${sep}<a href="#help-faq">${esc(f.jumpFaq)} <span aria-hidden="true">↓</span></a></nav>`;
 }
 
+// variant pages: breadcrumb in the hero, intro (with the sample sheet) in the help, links to the tool's other pages
+function crumbs(page, lang) {
+  return `<nav class="crumbs" aria-label="${esc(frame[lang].crumbLabel)}"><ol><li><a href="${urlOf(page.parent, lang)}">${esc(page.parent.nav[lang])}</a></li>`
+    + `<li><span aria-current="page">${esc(page.variant.nav[lang])}</span></li></ol></nav>`;
+}
+function variantIntro(page, lang) {
+  const v = page.variant, img = v.image[lang];
+  return `<div class="v-intro${img ? ' has-img' : ''}"><div class="v-text">${v.intro[lang]}</div>`
+    + (img ? `<figure class="v-sample"><img src="${img.src}" width="${img.w}" height="${img.h}" alt="${esc(v.alt[lang])}" loading="lazy" decoding="async"></figure>` : '')
+    + `</div>`;
+}
+function variantLinks(page, lang) {
+  const tool = page.parent || page, vs = tool.variants.filter(v => v.langs.includes(lang));
+  if (!vs.length) return '';
+  const items = [[urlOf(tool, lang), plain(i18nOf(tool)?.[lang]?.h1 || tool.nav[lang]), !page.variant],
+    ...vs.map(v => [`/${lang}/${v.slug[lang]}/`, plain(v.h1[lang]), page.variant === v])];
+  return `<nav class="v-links" aria-labelledby="v-links-h"><h2 id="v-links-h">${esc(tool.variantsTitle[lang])}</h2><ul>`
+    + items.map(([href, text, cur]) => `<li><a href="${href}"${cur ? ' aria-current="page"' : ''}>${esc(text)}</a></li>`).join('') + `</ul></nav>`;
+}
+
 function footer(page, lang) {
   const f = frame[lang];
   const privacy = pages.find(p => p.id === 'privacy');
   const credits = page.credits?.[lang] ? `<p class="credits">${page.credits[lang]}</p>` : '';
   // every tool, grouped as in the header menu
   const all = `<nav class="foot-nav" aria-label="${esc(f.footNav)}">` + GROUPS_USED().map(g => `<div class="foot-group"><p class="foot-gl" id="site-fg-${g}">${esc(f.groups[g])}</p><ul aria-labelledby="site-fg-${g}">`
-    + toolsIn(g).map(t => `<li><a href="${urlOf(t, lang)}"${t.id === page.id ? ' aria-current="page"' : ''}>${esc(t.nav[lang])}</a></li>`).join('')
+    + toolsIn(g).map(t => {
+      const vs = t.variants.filter(v => v.langs.includes(lang));
+      return `<li><a href="${urlOf(t, lang)}"${curAttr(t, page)}>${esc(t.nav[lang])}</a>`
+        + (vs.length ? `<ul class="foot-sub">` + vs.map(v => `<li><a href="/${lang}/${v.slug[lang]}/"${page.variant === v ? ' aria-current="page"' : ''}>${esc(v.nav[lang])}</a></li>`).join('') + `</ul>` : '')
+        + `</li>`;
+    }).join('')
     + `</ul></div>`).join('') + `</nav>`;
   return `<footer class="site-foot"><div class="wrap">`
     + all
@@ -203,20 +308,32 @@ const toolCards = lang => `<div class="tc-groups">` + GROUPS_USED().map(g => `<s
       + `<span class="tc-title">${esc(t.nav[lang])}</span><span class="tc-text">${esc(t.card?.[lang] || t.description[lang])}</span></a></li>`;
   }).join('') + `</ul></section>`).join('') + `</div>`;
 
-for (const page of pages) {
-  // extra files next to page.html go to /assets/<id>/
-  for (const f of readdirSync(page.dir)) {
+for (const page of allPages) {
+  // extra files next to page.html go to /assets/<id>/ (once per tool, not again for each variant)
+  if (!page.variant) for (const f of readdirSync(page.dir)) {
     if (f === 'meta.json' || f === 'page.html' || /^test[-_.]/.test(f)) continue;
     mkdirSync(`${OUT}/assets/${page.id}`, { recursive: true });
     cpSync(`${page.dir}/${f}`, `${OUT}/assets/${page.id}/${f}`, { recursive: true });
   }
-  for (const lang of LANGS) {
+  for (const lang of page.langs) {
     let body = fillPage(page, lang);
     if (body.includes('<!--HELP-LINKS-->')) body = body.replace('<!--HELP-LINKS-->', helpLinks(page, lang, body));
+    if (page.variants.length) {
+      for (const k of ['<!--VARIANT-INTRO-->', '<!--VARIANT-LINKS-->']) if (!body.includes(k)) fail(`${page.id}: a tool with variants needs ${k} in page.html`);
+      body = body.replace('<!--VARIANT-INTRO-->', page.variant ? variantIntro(page, lang) : '')
+        .replace('<!--VARIANT-LINKS-->', variantLinks(page, lang));
+    }
+    if (page.variant) {
+      const heroOpen = '<section class="hero"><div class="wrap">';
+      if (!body.includes(heroOpen)) fail(`${page.id}: variants need the standard ${heroOpen}`);
+      body = body.replace(heroOpen, heroOpen + crumbs(page, lang));
+      // the page script reads its default settings from here; a hash in the URL still wins
+      body = `<script type="application/json" id="page-variant">${JSON.stringify({ id: page.variant.id, defaults: page.variant.defaults[lang] }).replace(/</g, '\\u003c')}</script>` + body;
+    }
     body = body.replace('<!--TOOLS-->', `<script type="application/json" id="site-tools">${JSON.stringify(siteData[lang]).replace(/</g, '\\u003c')}</script>`);
     body = body.replace('<!--TOOL-CARDS-->', toolCards(lang));
     const html = head(page, lang)
-      + `<body class="page-${page.kind} tool-${page.id}">`
+      + `<body class="page-${page.kind} tool-${page.id}${page.variant ? ' variant-' + page.variant.id : ''}">`
       + header(page, lang)
       + `<main id="main">${body}</main>`
       + footer(page, lang)
@@ -225,7 +342,7 @@ for (const page of pages) {
     mkdirSync(dir, { recursive: true });
     writeFileSync(`${dir}index.html`, html);
   }
-  console.log(`built ${page.id.padEnd(10)} ${LANGS.map(l => urlOf(page, l)).join('  ')}`);
+  console.log(`built ${(page.variant ? page.id + '/' + page.variant.id : page.id).padEnd(26)} ${page.langs.map(l => urlOf(page, l)).join('  ')}`);
 }
 
 // root: pick a language
@@ -247,8 +364,11 @@ writeFileSync(`${OUT}/404.html`, `<!doctype html><html lang="en"><head><meta cha
 
 // sitemap with language alternates
 const today = new Date().toISOString().slice(0, 10);
-const urls = pages.flatMap(p => LANGS.map(l => `<url><loc>${SITE}${urlOf(p, l)}</loc><lastmod>${today}</lastmod>`
-  + LANGS.map(a => `<xhtml:link rel="alternate" hreflang="${a}" href="${SITE}${urlOf(p, a)}"/>`).join('') + `</url>`));
+const urls = allPages.flatMap(p => p.langs.map(l => `<url><loc>${SITE}${urlOf(p, l)}</loc><lastmod>${today}</lastmod>`
+  + p.langs.map(a => `<xhtml:link rel="alternate" hreflang="${a}" href="${SITE}${urlOf(p, a)}"/>`).join('')
+  + (p.kind === 'home' ? `<xhtml:link rel="alternate" hreflang="x-default" href="${SITE}/"/>`
+    : p.langs.includes('en') ? `<xhtml:link rel="alternate" hreflang="x-default" href="${SITE}${urlOf(p, 'en')}"/>` : '')
+  + `</url>`));
 writeFileSync(`${OUT}/sitemap.xml`, `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`);
 writeFileSync(`${OUT}/robots.txt`, `User-agent: *\nAllow: /\nSitemap: ${SITE}/sitemap.xml\n`);
 console.log(`sitemap: ${urls.length} URLs`);

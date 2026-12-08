@@ -14,6 +14,12 @@ in four languages: English, French, Ukrainian and Russian.
 | | Picture stories | /en/picture-stories/ | /fr/histoires-en-images/ | /uk/istorii-v-kartynkakh/ | /ru/istorii-v-kartinkakh/ |
 | | "All about me" passport | /en/all-about-me/ | /fr/fiche-de-presentation/ | /uk/pasport-dytyny/ | /ru/pasport-rebenka/ |
 
+Tracing also has pages with their own default sheet, for search: /en/alphabet-tracing/,
+/en/number-tracing/, /en/cursive-worksheets/, /en/ukrainian-cursive-worksheets/,
+/en/russian-cursive-worksheets/, /fr/lettres-a-tracer/, /fr/chiffres-a-tracer/, /fr/ecriture-cursive/,
+/uk/propysy-bukv/, /uk/propysy-tsyfr/, /ru/propisi-bukvy/, /ru/propisi-tsifry/
+(`variants` in `src/pages/propisi/meta.json`).
+
 Everything runs in the browser: no accounts, cookies, analytics or ads.
 
 ## How it is built
@@ -22,6 +28,7 @@ Everything runs in the browser: no accounts, cookies, analytics or ads.
 src/pages/<id>/meta.json   slugs, titles, descriptions, nav label, fonts, credits
 src/pages/<id>/page.html   the page content: its own <style>, markup and <script>
 src/pages/<id>/*           other files, published at /assets/<id>/
+src/pages/<id>/samples/    sample sheet images for the tool's variant pages
 src/shared/site.css        shared design tokens, header, footer, components
 src/shared/frame.json      header and footer text in each language
 static/                    copied as-is (favicon, link-preview images)

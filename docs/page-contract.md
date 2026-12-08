@@ -48,6 +48,52 @@ change there, say so in your report.
   wider and folds them behind a "Tools" button below that; the footer and the home page list every
   tool by group. A new group needs a name in all four languages in `frame.json`.
 
+### Variant pages (presets that search engines can see)
+
+Settings live in the URL hash, which search engines ignore, so each tool has one indexable URL per
+language. A tool can add `variants` to its meta.json: extra pages of the same `page.html`, each with
+its own URL, text and default sheet (see `src/pages/propisi/meta.json`).
+
+```json
+"variantsTitle": { "en": "Tracing sheets by topic", "fr": "…", "uk": "…", "ru": "…" },
+"variants": [{
+  "id": "numbers",
+  "slug":        { "en": "number-tracing", "fr": "chiffres-a-tracer" },
+  "nav":         { "en": "Numbers", "fr": "Chiffres" },
+  "title":       { … }, "description": { … },
+  "h1":          { "en": "<span class=s>Number</span> tracing worksheets", … },
+  "lede":        { … },
+  "intro":       { "en": "<h2>…</h2><p>…</p>", … },
+  "alt":         { … },
+  "defaults":    { "en": { "script": "print", "preset": "d09", "rows": 2 }, "fr": { … } },
+  "i18n":        { "en": { "someKey": "…" } }
+}]
+```
+
+- **Languages.** A variant exists only in the languages that have a `slug` (here en and fr). Every
+  other field must cover exactly those languages. hreflang links only those pages (x-default is the
+  English one, if there is one); in other languages the language switch goes to the main tool.
+- **Text.** `title` ≤ 60 and `description` ≤ 155 characters; `h1` and `lede` replace the page's
+  i18n keys of the same name (`i18n` can replace other keys). `intro` is 150–300 words of real,
+  specific help for that page (who it is for, what is on the sheet, how to teach it), not the main
+  help reworded. The build warns outside these limits.
+- **Defaults.** `defaults[lang]` is handed to the page as
+  `<script type="application/json" id="page-variant">{"id":…,"defaults":{…}}</script>` at the top of
+  `<main>`. The page applies it when there is no hash; a hash in the URL always wins, so old links
+  keep working. Make sure the default sheet matches the page's title. A variant should not reopen
+  the visitor's last sheet from localStorage (a page about numbers must show numbers).
+- **Markers.** A tool with variants puts `<!--VARIANT-INTRO-->` at the top of its help section
+  (the intro and the sample image, on variant pages only) and `<!--VARIANT-LINKS-->` after it
+  (links between the main page and its variants, titled `variantsTitle`). The build adds a
+  breadcrumb ("Tracing › Numbers") to the hero, BreadcrumbList data, the body class
+  `variant-<id>`, the variants under their tool in the footer and the sitemap entries. The parent
+  tool stays highlighted in the menu.
+- **Sample image.** Optional: `src/pages/<id>/samples/<slug>.png`, PNG, ≤ 80 KB, shown beside the
+  intro and used as `og:image`; `alt` is then required. CI has no browser, so render it locally
+  (load the page with `dev/shot.py`'s offline server, screenshot the first `.sheet` at 560px wide)
+  and commit it.
+- Don't make near-identical variants (one per name, per letter): each needs its own purpose and text.
+
 ## page.html structure
 
 ```html
