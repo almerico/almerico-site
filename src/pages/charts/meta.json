@@ -1,0 +1,32 @@
+{
+  "kind": "tool",
+  "group": "support",
+  "order": 50,
+  "slug": { "ru": "tablitsa-pooshchreniy", "uk": "tablytsia-zaokhochen", "en": "token-board", "fr": "tableau-de-motivation" },
+  "nav": { "ru": "Поощрения", "uk": "Заохочення", "en": "Reward charts", "fr": "Motivation" },
+  "title": {
+    "ru": "Жетонная доска и таблица поощрений: печать бесплатно",
+    "uk": "Жетонна дошка і таблиця заохочень: друк безкоштовно",
+    "en": "Token Board, Reward & Sticker Chart Printable Maker",
+    "fr": "Tableau de motivation et de jetons à imprimer, gratuit"
+  },
+  "description": {
+    "ru": "Жетонная доска «Я работаю за», таблица поощрений с наклейками, грамота за смелость и обратный отсчёт дней. С картинками, PDF бесплатно, без регистрации.",
+    "uk": "Жетонна дошка «Я працюю за», таблиця заохочень з наліпками, грамота за сміливість і зворотний відлік днів. З картинками, PDF безкоштовно.",
+    "en": "Free token board, reward and sticker chart, bravery certificate and countdown maker, with ARASAAC pictures or your own photos. Print or PDF, no sign-up.",
+    "fr": "Tableau de jetons ou de renforcement, tableau de motivation à autocollants, certificat de bravoure et compte à rebours en images. PDF gratuit."
+  },
+  "card": {
+    "ru": "Жетонная доска, таблица поощрений с наклейками, грамота «У меня получилось!» и обратный отсчёт дней.",
+    "uk": "Жетонна дошка, таблиця заохочень з наліпками, грамота «У мене вийшло!» і зворотний відлік днів.",
+    "en": "Token boards, sticker charts, “I did it!” certificates and countdowns to a big day.",
+    "fr": "Tableaux de jetons, tableaux à autocollants, certificats « J’ai réussi ! » et comptes à rebours."
+  },
+  "fonts": ["Andika:wght@400;700"],
+  "credits": {
+    "ru": "Пиктограммы: Серхио Палао. Источник: ARASAAC (<a href=\"https://arasaac.org\">https://arasaac.org</a>). Лицензия: <a href=\"https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ru\">CC BY-NC-SA</a>. Владелец: Правительство Арагона (Испания).",
+    "uk": "Піктограми: Серхіо Палао. Джерело: ARASAAC (<a href=\"https://arasaac.org\">https://arasaac.org</a>). Ліцензія: <a href=\"https://creativecommons.org/licenses/by-nc-sa/4.0/deed.uk\">CC BY-NC-SA</a>. Власник: Уряд Арагону (Іспанія).",
+    "en": "Pictograms: Sergio Palao. Origin: ARASAAC (<a href=\"https://arasaac.org\">https://arasaac.org</a>). Licence: <a href=\"https://creativecommons.org/licenses/by-nc-sa/4.0/\">CC BY-NC-SA</a>. Owner: Government of Aragón (Spain).",
+    "fr": "Pictogrammes&nbsp;: Sergio Palao. Origine&nbsp;: ARASAAC (<a href=\"https://arasaac.org\">https://arasaac.org</a>). Licence&nbsp;: <a href=\"https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr\">CC BY-NC-SA</a>. Propriétaire&nbsp;: Gouvernement d’Aragon (Espagne)."
+  }
+}

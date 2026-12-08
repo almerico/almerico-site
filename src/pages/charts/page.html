@@ -1,0 +1,1694 @@
+<style>
+/* Charts: token boards, reward charts, certificates, countdowns. Each sheet is laid out once in
+   millimetres as a list of drawing ops, then drawn as SVG for the preview and on a canvas for the PDF. */
+body.tool-charts .ch-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:-1px;padding:0;border:0}
+body.tool-charts .ch-app{display:grid;grid-template-columns:minmax(330px,410px) minmax(0,1fr);grid-template-areas:"modes modes" "ctrl side";gap:18px 32px;align-items:start}
+body.tool-charts .ch-modes{grid-area:modes;margin:0;padding:6px;border:1px solid var(--line);border-radius:var(--radius);background:var(--panel);min-inline-size:0}
+body.tool-charts .ch-mode-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+body.tool-charts .ch-mode{position:relative;display:block;cursor:pointer}
+body.tool-charts .ch-mode input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+body.tool-charts .ch-mode>span{display:grid;grid-template-columns:34px minmax(0,1fr);column-gap:10px;align-items:center;height:100%;padding:9px 12px;border-radius:7px;color:var(--ink)}
+body.tool-charts .ch-mode svg{grid-row:1/3;width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+body.tool-charts .ch-mode b{font-weight:650;font-size:16px;line-height:1.2}
+body.tool-charts .ch-mode small{font-size:13.5px;line-height:1.3;color:var(--muted)}
+body.tool-charts .ch-mode:hover>span{background:var(--cream)}
+body.tool-charts .ch-mode input:checked+span{background:var(--ink);color:#fff}
+body.tool-charts .ch-mode input:checked+span small{color:#cdd5d1}
+body.tool-charts .ch-mode input:focus-visible+span{outline:2px solid var(--red);outline-offset:2px}
+body.tool-charts .ch-mdesc{display:none;margin:8px 6px 4px;font-size:15px;line-height:1.4}
+
+/* preview column */
+body.tool-charts .ch-side{grid-area:side;position:sticky;top:12px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
+body.tool-charts .ch-bar{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px}
+body.tool-charts .ch-bar .btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body.tool-charts .ch-bar .ts{display:none}
+body.tool-charts .status.ok{color:var(--green-2)}
+body.tool-charts .ch-preview{flex:1 1 auto;overflow:auto;background:var(--cream);border:1px solid var(--line);border-radius:var(--radius);padding:22px;display:flex;flex-direction:column;align-items:center;gap:22px;min-height:320px;overscroll-behavior:contain}
+body.tool-charts .ch-page{margin:0;width:min(100%,calc((100vh - 190px) * var(--ar)));width:min(100%,calc((100dvh - 190px) * var(--ar)));flex:none}
+body.tool-charts .ch-page .sheet{width:100%;height:auto}
+body.tool-charts .ch-pno{font-size:14px;color:var(--muted);margin:0 0 6px;font-weight:550}
+body.tool-charts .ch-wait{margin:auto;color:var(--muted);font-size:15px;text-align:center;max-width:36ch}
+body.tool-charts .ch-hit{cursor:pointer}
+body.tool-charts .ch-hit:hover{fill:rgba(207,58,47,.06);stroke:var(--red);stroke-width:.5}
+
+/* controls */
+body.tool-charts .ch-ctrl{grid-area:ctrl;display:grid;gap:16px}
+body.tool-charts .ch-ctrl .panel>h2{display:flex;align-items:center;gap:10px;font-size:18px;margin:0 0 14px}
+body.tool-charts .ch-k{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;font-size:14px;font-weight:650;flex:none}
+body.tool-charts .ch-ph{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:4px 0 6px}
+body.tool-charts .ch-ph .label{margin:0}
+body.tool-charts .ch-n{color:var(--muted);font-size:15px;white-space:nowrap}
+body.tool-charts .ch-slot{display:flex;align-items:center;gap:10px}
+body.tool-charts .ch-slot>input,body.tool-charts .ch-slot>.hint{flex:1 1 auto;margin:0}
+body.tool-charts .ch-tok{margin-top:10px}
+body.tool-charts .ch-thumb{position:relative;flex:none;width:50px;height:50px;padding:3px;border:1px solid var(--line-2);border-radius:8px;background:#fff;cursor:pointer;display:grid;place-items:center;color:var(--ink)}
+body.tool-charts .ch-thumb img{width:42px;height:42px;object-fit:contain;display:block}
+body.tool-charts .ch-thumb>svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7}
+body.tool-charts .ch-thumb:hover{border-color:var(--ink)}
+body.tool-charts .ch-thumb[aria-pressed=true]{border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
+body.tool-charts .ch-pen{position:absolute;right:-5px;bottom:-5px;width:20px;height:20px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 2px var(--panel)}
+body.tool-charts .ch-pen svg{width:11px;height:11px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+body.tool-charts .ch-chips{margin:0 0 10px}
+body.tool-charts .ch-chips .chip{min-height:40px}
+body.tool-charts .ch-tpls{margin:0 0 14px}
+body.tool-charts .ch-tpls .label{margin-bottom:8px}
+body.tool-charts .ch-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+body.tool-charts .ch-row{display:grid;grid-template-columns:50px minmax(0,1fr) auto;gap:6px 8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+body.tool-charts .ch-acts{display:flex}
+body.tool-charts .ch-ib{width:38px;height:44px;padding:0;border:0;background:none;border-radius:8px;color:var(--ink);cursor:pointer;display:grid;place-items:center}
+body.tool-charts .ch-ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+body.tool-charts .ch-ib:hover{background:var(--cream)}
+body.tool-charts .ch-ib:disabled{opacity:.28;cursor:default;background:none}
+body.tool-charts .ch-ib.del:hover{color:var(--red-2)}
+body.tool-charts .ch-lhint{margin:0 0 10px}
+body.tool-charts .ch-empty{margin:12px 0 4px;color:var(--muted);font-size:15px}
+body.tool-charts .ch-foot{display:flex;justify-content:flex-end;margin:4px 0 8px}
+body.tool-charts .ch-panel hr{border:0;border-top:1px solid var(--line);margin:8px 0 16px}
+body.tool-charts .ch-note{margin:0;font-size:15px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;background:var(--cream);border-radius:8px;padding:10px 14px}
+body.tool-charts .ch-note:empty{display:none}
+body.tool-charts .ch-note .link-btn{padding:2px 0;font-weight:600}
+body.tool-charts .ch-step{display:flex;gap:6px;align-items:center;max-width:200px}
+body.tool-charts .ch-step input{text-align:center;-moz-appearance:textfield}
+body.tool-charts .ch-step button{width:44px;height:44px;flex:none;border:1px solid var(--line-2);border-radius:8px;background:#fff;color:var(--ink);font:600 20px/1 var(--font);cursor:pointer}
+body.tool-charts .ch-step button:hover{border-color:var(--ink)}
+body.tool-charts .ch-dt{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px}
+body.tool-charts .ch-dt input{width:auto;flex:0 1 220px}
+body.tool-charts .field>input+input,body.tool-charts .field>.seg+input,body.tool-charts .field>.chips+input,body.tool-charts .field>.chips+textarea{margin-top:8px}
+body.tool-charts textarea{min-height:72px}
+body.tool-charts .ch-sw span::before{content:"";display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--sw);border:1px solid rgba(0,0,0,.3);vertical-align:-2px;margin-right:6px}
+body.tool-charts .ch-namebox{margin:0 0 6px}
+body.tool-charts .ch-del .link-btn{padding:10px 0}
+body.tool-charts .ch-ask{background:#fdecea;border:1px solid #efbdb7;border-radius:8px;padding:10px 14px;margin:4px 0 8px;font-size:15px}
+body.tool-charts .ch-ask p{margin:0 0 8px}
+body.tool-charts .ch-ask div{display:flex;gap:8px;flex-wrap:wrap}
+
+/* picture library */
+body.tool-charts .ch-target{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;background:#fdecea;border:1px solid #efbdb7;border-radius:8px;padding:8px 12px;margin:0 0 14px;font-size:15px}
+body.tool-charts .ch-cats{margin:0 0 12px}
+body.tool-charts .ch-res{margin:0 0 8px;font-size:14px;color:var(--muted)}
+body.tool-charts .ch-res:empty{margin:0}
+body.tool-charts .ch-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px;padding:2px}
+body.tool-charts .ch-gh{grid-column:1/-1;margin:8px 0 0;font-size:14px;font-weight:650;color:var(--muted)}
+body.tool-charts .ch-pic{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-height:44px;padding:7px 4px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:500 13.5px/1.25 var(--font);text-align:center;cursor:pointer;overflow-wrap:anywhere}
+body.tool-charts .ch-pic img{width:64px;height:64px;object-fit:contain;display:block}
+body.tool-charts .ch-pic:hover{border-color:var(--red)}
+body.tool-charts .ch-own{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+body.tool-charts .ch-own .btn{flex:1 1 auto}
+body.tool-charts .ch-own .btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body.tool-charts .ch-own .hint{flex:1 0 100%;margin-top:2px}
+
+@media(min-width:900px){body.tool-charts .ch-grid{max-height:420px;overflow:auto;overscroll-behavior:contain}}
+@media(max-width:1099px){
+  body.tool-charts .ch-mode>span{grid-template-columns:1fr;justify-items:center;text-align:center;row-gap:4px;padding:9px 6px}
+  body.tool-charts .ch-mode svg{grid-row:auto;width:30px;height:30px}
+  body.tool-charts .ch-mode b{font-size:15px}
+  body.tool-charts .ch-mode small{display:none}
+  body.tool-charts .ch-mdesc{display:block}
+}
+@media(max-width:899px){
+  body.tool-charts .ch-app{display:flex;flex-direction:column;align-items:stretch;gap:16px}
+  body.tool-charts .ch-side{display:contents}
+  body.tool-charts .ch-modes{order:1}
+  body.tool-charts .ch-preview{order:2;padding:14px;min-height:0;overflow:visible;max-height:none}
+  body.tool-charts .ch-ctrl{order:3}
+  body.tool-charts .ch-bar{order:4;border:0;border-radius:0}
+  body.tool-charts .ch-bar .count{display:none}
+  body.tool-charts .ch-bar .btn{flex:1 1 auto;padding:11px 12px}
+  body.tool-charts .ch-page{width:100%}
+  body.tool-charts .ch-preview.multi{flex-direction:row;align-items:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px}
+  body.tool-charts .ch-preview.multi .ch-page{flex:0 0 88%;scroll-snap-align:center}
+}
+@media(max-width:599px){
+  body.tool-charts .ch-mode-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body.tool-charts .panel{padding:16px 14px}
+  body.tool-charts .ch-bar .tl{display:none}
+  body.tool-charts .ch-bar .ts{display:inline}
+  body.tool-charts .ch-row{grid-template-columns:50px minmax(0,1fr)}
+  body.tool-charts .ch-acts{grid-column:2;justify-self:end}
+  body.tool-charts .ch-ib{width:44px}
+}
+@media(forced-colors:active){
+  body.tool-charts .ch-pen,body.tool-charts .ch-k{forced-color-adjust:none;background:CanvasText;color:Canvas}
+  body.tool-charts .ch-mode input:checked+span{forced-color-adjust:none;background:Highlight;color:HighlightText}
+  body.tool-charts .ch-mode input:checked+span small{color:HighlightText}
+  body.tool-charts .ch-thumb[aria-pressed=true]{outline:3px solid Highlight;outline-offset:1px}
+  body.tool-charts .ch-sw span::before{forced-color-adjust:none}
+}
+@media print{
+  body.tool-charts .ch-modes,body.tool-charts .ch-ctrl,body.tool-charts .ch-bar,body.tool-charts .ch-pno{display:none!important}
+  body.tool-charts main,body.tool-charts .stage,body.tool-charts .stage .wrap{padding:0!important;margin:0!important;max-width:none!important}
+  body.tool-charts .ch-app,body.tool-charts .ch-side,body.tool-charts .ch-preview{display:block!important;position:static!important;max-height:none!important;overflow:visible!important;background:none!important;border:0!important;padding:0!important;margin:0!important}
+  body.tool-charts .ch-page{width:auto!important;margin:0!important;break-after:page;page-break-after:always}
+  body.tool-charts .ch-page:last-child{break-after:auto;page-break-after:auto}
+  body.tool-charts .sheet{box-shadow:none!important;border-radius:0!important;display:block}
+  body.tool-charts .ch-hit{stroke:none!important;fill:transparent!important}
+}
+</style>
+<style id="ch-pagecss"></style>
+
+<section class="hero"><div class="wrap">
+  <h1 data-i="h1">.</h1>
+  <p class="lede" data-i="lede">.</p>
+  <!--HELP-LINKS-->
+</div></section>
+
+<div class="stage"><div class="wrap">
+<div class="ch-app" id="app">
+
+  <fieldset class="ch-modes">
+    <legend class="ch-sr" data-i="modesLegend">.</legend>
+    <div class="ch-mode-row">
+      <label class="ch-mode"><input type="radio" name="mode" value="t" checked><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4.5" width="20" height="15" rx="2"/><rect x="4.5" y="7" width="5.5" height="5.5" rx="1"/><circle cx="14" cy="9.7" r="1.9"/><circle cx="19" cy="9.7" r="1.9"/><circle cx="7.2" cy="16.2" r="1.6"/><circle cx="12.4" cy="16.2" r="1.6"/><circle cx="17.6" cy="16.2" r="1.6"/></svg><b data-i="m_t">.</b><small data-i="md_t">.</small></span></label>
+      <label class="ch-mode"><input type="radio" name="mode" value="r"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="3.5" width="19" height="17" rx="2"/><path d="M2.5 8.5h19M8.5 3.5v17"/><circle cx="12" cy="12.5" r="1.3"/><circle cx="16.8" cy="12.5" r="1.3"/><circle cx="12" cy="17" r="1.3"/></svg><b data-i="m_r">.</b><small data-i="md_r">.</small></span></label>
+      <label class="ch-mode"><input type="radio" name="mode" value="c"><span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="9" r="5.6"/><path d="M8.6 13.4L7 21l5-2.6 5 2.6-1.6-7.6"/><path d="M12 6.4l.9 1.8 2 .3-1.45 1.4.35 2-1.8-.95-1.8.95.35-2L9.1 8.5l2-.3z"/></svg><b data-i="m_c">.</b><small data-i="md_c">.</small></span></label>
+      <label class="ch-mode"><input type="radio" name="mode" value="d"><span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="16" rx="2"/><path d="M2.5 9h19M7.5 2.5v4M16.5 2.5v4"/><path d="M6 12.5l3 3.5M9 12.5l-3 3.5"/><path d="M14.5 17.5l1.6-4.6 1.6 4.6"/></svg><b data-i="m_d">.</b><small data-i="md_d">.</small></span></label>
+    </div>
+    <p class="ch-mdesc" id="mdesc" data-i="mInfo_t">.</p>
+  </fieldset>
+
+  <div class="ch-side">
+    <div class="bar sticky ch-bar">
+      <button class="btn btn-primary" id="pdf" type="button"><span class="tl" data-i="pdf">.</span><span class="ts">PDF</span></button>
+      <button class="btn btn-ghost" id="print" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3.5h10V9M7 17H4.5V9h15v8H17"/><path d="M7 13.5h10V20.5H7z"/></svg><span class="tl" data-i="print">.</span><span class="ts" data-i="printS">.</span></button>
+      <button class="btn btn-ghost" id="copy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.2 4.2 0 0 0 6 0l3-3a4.2 4.2 0 0 0-6-6l-1 1"/><path d="M14 10a4.2 4.2 0 0 0-6 0l-3 3a4.2 4.2 0 0 0 6 6l1-1"/></svg><span class="tl" data-i="copy">.</span><span class="ts" data-i="copyS">.</span></button>
+      <span class="count" id="count"></span>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </div>
+    <div class="ch-preview" id="pages" role="region" data-i-attr="aria-label:previewAria"><p class="ch-wait" id="wait" data-i="loading">.</p></div>
+  </div>
+
+  <div class="ch-ctrl">
+    <div class="ch-note" id="note" role="status" aria-live="polite"></div>
+
+    <section class="panel ch-panel" data-for="t" aria-labelledby="h-t">
+      <h2 id="h-t"><span class="ch-k" aria-hidden="true">1</span><span data-i="h_t">.</span></h2>
+      <div class="field">
+        <label for="t-hd" data-i="tHead">.</label>
+        <input id="t-hd" type="text" data-tx="hd" maxlength="60" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="t-rw-t" data-i="tReward">.</label>
+        <div class="ch-slot"><button type="button" class="ch-thumb" id="t-rw-pic" data-tg="rw"></button><input id="t-rw-t" type="text" maxlength="80" autocomplete="off"></div>
+        <p class="hint" data-i="tRewardHint">.</p>
+      </div>
+      <fieldset class="field">
+        <legend data-i="tN">.</legend>
+        <div class="seg"><label><input type="radio" name="t_n" data-k="n" data-num value="3"><span>3</span></label><label><input type="radio" name="t_n" data-k="n" data-num value="4"><span>4</span></label><label><input type="radio" name="t_n" data-k="n" data-num value="5"><span>5</span></label><label><input type="radio" name="t_n" data-k="n" data-num value="6"><span>6</span></label><label><input type="radio" name="t_n" data-k="n" data-num value="7"><span>7</span></label><label><input type="radio" name="t_n" data-k="n" data-num value="8"><span>8</span></label><label><input type="radio" name="t_n" data-k="n" data-num value="9"><span>9</span></label><label><input type="radio" name="t_n" data-k="n" data-num value="10"><span>10</span></label></div>
+      </fieldset>
+      <fieldset class="field">
+        <legend data-i="tLook">.</legend>
+        <div class="seg"><label><input type="radio" name="t_look" data-k="look" value="star"><span data-i="look_star">.</span></label><label><input type="radio" name="t_look" data-k="look" value="smile"><span data-i="look_smile">.</span></label><label><input type="radio" name="t_look" data-k="look" value="num"><span data-i="look_num">.</span></label><label><input type="radio" name="t_look" data-k="look" value="pic"><span data-i="look_pic">.</span></label></div>
+        <div class="ch-slot ch-tok" id="t-tok" hidden><button type="button" class="ch-thumb" id="t-tok-pic" data-tg="tok"></button><p class="hint" data-i="tTokHint">.</p></div>
+      </fieldset>
+      <fieldset class="field">
+        <legend class="has-tip" data-i="tSp">.</legend><button type="button" class="tip" aria-expanded="false" aria-controls="tipSp" data-i-attr="aria-label:tipSpQ">?</button>
+        <div class="seg"><label><input type="radio" name="t_sp" data-k="sp" value="v"><span data-i="sp_v">.</span></label><label><input type="radio" name="t_sp" data-k="sp" value="m"><span data-i="sp_m">.</span></label></div>
+        <p class="tip-body" id="tipSp" data-i="tipSp" hidden>.</p>
+      </fieldset>
+      <label class="check"><input type="checkbox" data-k="sheet"><span data-i="tSheet">.</span></label>
+      <fieldset class="field">
+        <legend data-i="tLay">.</legend>
+        <div class="seg"><label><input type="radio" name="t_lay" data-k="lay" data-num value="1"><span data-i="lay1">.</span></label><label><input type="radio" name="t_lay" data-k="lay" data-num value="2"><span data-i="lay2">.</span></label></div>
+      </fieldset>
+      <div class="ch-nameslot" data-m="t">
+        <div class="ch-namebox" id="namebox">
+          <div class="field">
+            <label for="name" data-i="name">.</label>
+            <input id="name" type="text" maxlength="40" autocomplete="off" spellcheck="false" aria-describedby="name-h">
+            <p class="hint" id="name-h" data-i="nameHint">.</p>
+          </div>
+          <label class="check" id="nm-row"><input type="checkbox" data-k="nm"><span data-i="nameShow">.</span></label>
+          <div class="ch-del"><button type="button" class="link-btn" id="del" data-i="del">.</button>
+            <div class="ch-ask" id="delask" hidden><p data-i="delAsk">.</p><div><button type="button" class="btn btn-ghost" id="delyes" data-i="delYes">.</button><button type="button" class="btn btn-ghost" id="delno" data-i="delNo">.</button></div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel ch-panel" data-for="r" aria-labelledby="h-r" hidden>
+      <h2 id="h-r"><span class="ch-k" aria-hidden="true">1</span><span data-i="h_r">.</span></h2>
+      <div class="ch-tpls" id="r-tpls">
+        <p class="label" id="r-tpl-l" data-i="tplLabel">.</p>
+        <div class="chips" role="group" aria-labelledby="r-tpl-l">
+          <button type="button" class="chip" data-tpl="morning" data-i="r_morning">.</button>
+          <button type="button" class="chip" data-tpl="bedtime" data-i="r_bedtime">.</button>
+          <button type="button" class="chip" data-tpl="potty" data-i="r_potty">.</button>
+          <button type="button" class="chip" data-tpl="teeth" data-i="r_teeth">.</button>
+          <button type="button" class="chip" data-tpl="medicine" data-i="r_medicine">.</button>
+          <button type="button" class="chip" data-tpl="treatment" data-i="r_treatment">.</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="r-tt" data-i="rTitle">.</label>
+        <input id="r-tt" type="text" data-tx="tt" maxlength="60" autocomplete="off">
+        <p class="hint" data-i="titleHint">.</p>
+      </div>
+      <div class="ch-nameslot" data-m="r"></div>
+      <div class="ch-ph"><h3 class="label" id="r-rows-h" data-i="rRows">.</h3><span class="ch-n" id="r-count"></span></div>
+      <p class="hint ch-lhint" id="r-hint" data-i="rowsHint">.</p>
+      <ul class="ch-list" id="r-list" role="list" aria-labelledby="r-rows-h"></ul>
+      <p class="ch-empty" id="r-empty" data-i="rEmpty" hidden>.</p>
+      <div class="ch-foot"><button type="button" class="link-btn" id="r-clear" data-i="rClear">.</button></div>
+      <hr>
+      <fieldset class="field">
+        <legend data-i="rCols">.</legend>
+        <div class="seg"><label><input type="radio" name="r_cols" data-k="cols" value="w"><span data-i="cols_w">.</span></label><label><input type="radio" name="r_cols" data-k="cols" value="n"><span data-i="cols_n">.</span></label></div>
+      </fieldset>
+      <fieldset class="field" id="r-ws-f">
+        <legend data-i="rWs">.</legend>
+        <div class="seg"><label><input type="radio" name="r_ws" data-k="ws" value="su"><span data-i="ws_su">.</span></label><label><input type="radio" name="r_ws" data-k="ws" value="mo"><span data-i="ws_mo">.</span></label></div>
+      </fieldset>
+      <div class="field" id="r-n-f">
+        <label for="r-n" data-i="rN">.</label>
+        <div class="ch-step"><button type="button" data-step="-1" data-tgt="r-n" data-i-attr="aria-label:less">−</button><input id="r-n" type="number" min="3" max="14" data-k="n" inputmode="numeric"><button type="button" data-step="1" data-tgt="r-n" data-i-attr="aria-label:more">+</button></div>
+      </div>
+      <fieldset class="field">
+        <legend data-i="rCell">.</legend>
+        <div class="seg"><label><input type="radio" name="r_cell" data-k="cell" value="c"><span data-i="cell_c">.</span></label><label><input type="radio" name="r_cell" data-k="cell" value="s"><span data-i="cell_s">.</span></label></div>
+      </fieldset>
+      <label class="check"><input type="checkbox" data-k="goal"><span data-i="rGoal">.</span></label>
+      <div id="r-goal-f">
+        <div class="field">
+          <label for="r-gn" data-i="rGoalN">.</label>
+          <div class="ch-step"><button type="button" data-step="-1" data-tgt="r-gn" data-i-attr="aria-label:less">−</button><input id="r-gn" type="number" min="1" max="99" data-k="gn" inputmode="numeric"><button type="button" data-step="1" data-tgt="r-gn" data-i-attr="aria-label:more">+</button></div>
+        </div>
+        <div class="field">
+          <label for="r-gt" data-i="rGoalT">.</label>
+          <div class="ch-slot"><button type="button" class="ch-thumb" id="r-gp-pic" data-tg="gp"></button><input id="r-gt" type="text" data-tx="gt" maxlength="80" autocomplete="off"></div>
+        </div>
+      </div>
+      <fieldset class="field">
+        <legend data-i="orient">.</legend>
+        <div class="seg"><label><input type="radio" name="r_o" data-k="o" value="l"><span data-i="o_l">.</span></label><label><input type="radio" name="r_o" data-k="o" value="p"><span data-i="o_p">.</span></label></div>
+      </fieldset>
+    </section>
+
+    <section class="panel ch-panel" data-for="c" aria-labelledby="h-c" hidden>
+      <h2 id="h-c"><span class="ch-k" aria-hidden="true">1</span><span data-i="h_c">.</span></h2>
+      <div class="field">
+        <label for="c-tt" data-i="cTitleL">.</label>
+        <div class="chips ch-chips" role="group" data-i-attr="aria-label:cTitleL">
+          <button type="button" class="chip" data-cti="did" data-i="ti_did">.</button>
+          <button type="button" class="chip" data-cti="brave" data-i="ti_brave">.</button>
+          <button type="button" class="chip" data-cti="effort" data-i="ti_effort">.</button>
+          <button type="button" class="chip" data-cti="star" data-i="ti_star">.</button>
+        </div>
+        <input id="c-tt" type="text" data-tx="tt" maxlength="60" autocomplete="off">
+      </div>
+      <div class="ch-nameslot" data-m="c"></div>
+      <div class="field">
+        <label for="c-ft" data-i="cForL">.</label>
+        <div class="chips ch-chips" role="group" data-i-attr="aria-label:cForL">
+          <button type="button" class="chip" data-cfo="blood" data-i="fc_blood">.</button>
+          <button type="button" class="chip" data-cfo="vaccine" data-i="fc_vaccine">.</button>
+          <button type="button" class="chip" data-cfo="night" data-i="fc_night">.</button>
+          <button type="button" class="chip" data-cfo="dentist" data-i="fc_dentist">.</button>
+          <button type="button" class="chip" data-cfo="potty" data-i="fc_potty">.</button>
+          <button type="button" class="chip" data-cfo="food" data-i="fc_food">.</button>
+          <button type="button" class="chip" data-cfo="new" data-i="fc_new">.</button>
+          <button type="button" class="chip" data-cfo="feel" data-i="fc_feel">.</button>
+          <button type="button" class="chip" data-cfo="scared" data-i="fc_scared">.</button>
+          <button type="button" class="chip" data-cfo="school" data-i="fc_school">.</button>
+        </div>
+        <textarea id="c-ft" data-tx="ft" maxlength="120" rows="2"></textarea>
+        <p class="hint" data-i="cForHint">.</p>
+      </div>
+      <div class="field">
+        <p class="label" data-i="cPic">.</p>
+        <div class="ch-slot"><button type="button" class="ch-thumb" id="c-pic" data-tg="pic"></button><button type="button" class="link-btn" data-none="pic" data-i="noPic">.</button></div>
+      </div>
+      <fieldset class="field">
+        <legend data-i="cDate">.</legend>
+        <div class="seg"><label><input type="radio" name="c_dm" data-k="dm" value="t"><span data-i="dm_t">.</span></label><label><input type="radio" name="c_dm" data-k="dm" value="p"><span data-i="dm_p">.</span></label><label><input type="radio" name="c_dm" data-k="dm" value="b"><span data-i="dm_b">.</span></label></div>
+        <input id="c-dt" type="date" data-k="dt" data-i-attr="aria-label:cDateAria">
+      </fieldset>
+      <fieldset class="field">
+        <legend data-i="cSig">.</legend>
+        <div class="seg"><label><input type="radio" name="c_sg" data-k="sg" data-num value="0"><span data-i="sg_0">.</span></label><label><input type="radio" name="c_sg" data-k="sg" data-num value="1"><span>1</span></label><label><input type="radio" name="c_sg" data-k="sg" data-num value="2"><span>2</span></label></div>
+        <input id="c-s1" type="text" data-tx="s1" maxlength="40" autocomplete="off" data-i-attr="aria-label:cSigCap1;placeholder:sigPh">
+        <input id="c-s2" type="text" data-tx="s2" maxlength="40" autocomplete="off" data-i-attr="aria-label:cSigCap2;placeholder:sigPh">
+      </fieldset>
+    </section>
+
+    <section class="panel ch-panel" data-for="d" aria-labelledby="h-d" hidden>
+      <h2 id="h-d"><span class="ch-k" aria-hidden="true">1</span><span data-i="h_d">.</span></h2>
+      <div class="field">
+        <label for="d-et" data-i="dEvent">.</label>
+        <div class="chips ch-chips" role="group" data-i-attr="aria-label:dEvent">
+          <button type="button" class="chip" data-dev="surgery" data-i="ev_surgery">.</button>
+          <button type="button" class="chip" data-dev="home" data-i="ev_home">.</button>
+          <button type="button" class="chip" data-dev="birthday" data-i="ev_birthday">.</button>
+          <button type="button" class="chip" data-dev="school" data-i="ev_school">.</button>
+          <button type="button" class="chip" data-dev="grandma" data-i="ev_grandma">.</button>
+          <button type="button" class="chip" data-dev="trip" data-i="ev_trip">.</button>
+          <button type="button" class="chip" data-dev="last" data-i="ev_last">.</button>
+        </div>
+        <div class="ch-slot"><button type="button" class="ch-thumb" id="d-ep-pic" data-tg="ep"></button><input id="d-et" type="text" data-tx="et" maxlength="60" autocomplete="off"></div>
+      </div>
+      <div class="field">
+        <label for="d-n" data-i="dN">.</label>
+        <div class="ch-step"><button type="button" data-step="-1" data-tgt="d-n" data-i-attr="aria-label:less">−</button><input id="d-n" type="number" min="1" max="31" data-k="n" inputmode="numeric"><button type="button" data-step="1" data-tgt="d-n" data-i-attr="aria-label:more">+</button></div>
+      </div>
+      <fieldset class="field">
+        <legend class="has-tip" data-i="dU">.</legend><button type="button" class="tip" aria-expanded="false" aria-controls="tipU" data-i-attr="aria-label:tipUQ">?</button>
+        <div class="seg"><label><input type="radio" name="d_u" data-k="u" value="d"><span data-i="u_d">.</span></label><label><input type="radio" name="d_u" data-k="u" value="s"><span data-i="u_s">.</span></label></div>
+        <p class="tip-body" id="tipU" data-i="tipU" hidden>.</p>
+      </fieldset>
+      <div class="field">
+        <label for="d-dt" data-i="dDate">.</label>
+        <div class="ch-dt"><input id="d-dt" type="date" data-k="dt" aria-describedby="d-dt-h"><button type="button" class="link-btn" id="d-dt-x" data-i="dDateClear">.</button></div>
+        <p class="hint" id="d-dt-h" data-i="dDateHint">.</p>
+      </div>
+      <fieldset class="field">
+        <legend data-i="orient">.</legend>
+        <div class="seg"><label><input type="radio" name="d_o" data-k="o" value="l"><span data-i="o_l">.</span></label><label><input type="radio" name="d_o" data-k="o" value="p"><span data-i="o_p">.</span></label></div>
+      </fieldset>
+      <div class="ch-nameslot" data-m="d"></div>
+    </section>
+
+    <section class="panel" id="lib" aria-labelledby="h-lib">
+      <h2 id="h-lib"><span class="ch-k" aria-hidden="true">2</span><span data-i="addH">.</span></h2>
+      <div class="ch-target" id="target"><span id="target-t"></span><button type="button" class="link-btn" id="target-x" data-i="cancel" hidden>.</button></div>
+      <div class="field">
+        <label for="q" data-i="q">.</label>
+        <input id="q" type="search" autocomplete="off" spellcheck="false" data-i-attr="placeholder:qPh">
+        <p class="hint" data-i="qHint">.</p>
+      </div>
+      <div class="chips ch-cats" id="cats" role="group" data-i-attr="aria-label:catsLabel"></div>
+      <p class="ch-res" id="res" role="status" aria-live="polite"></p>
+      <div class="ch-grid" id="grid"></div>
+      <div class="ch-own">
+        <button type="button" class="btn btn-ghost" id="photoBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg><span data-i="photo">.</span></button>
+        <button type="button" class="btn btn-ghost" id="nopic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M12 6v13M9 19h6"/></svg><span id="nopic-t" data-i="noPic">.</span></button>
+        <input type="file" id="photo" accept="image/*" hidden>
+        <p class="hint" data-i="photoHint">.</p>
+      </div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-s">
+      <h2 id="h-s"><span class="ch-k" aria-hidden="true">3</span><span data-i="h_s">.</span></h2>
+      <fieldset class="field">
+        <legend data-i="colour">.</legend>
+        <div class="seg ch-sw"><label><input type="radio" name="col" value="g"><span data-i="col_g" style="--sw:#2b6a54">.</span></label><label><input type="radio" name="col" value="b"><span data-i="col_b" style="--sw:#2f5fa8">.</span></label><label><input type="radio" name="col" value="o"><span data-i="col_o" style="--sw:#b5541a">.</span></label><label><input type="radio" name="col" value="p"><span data-i="col_p" style="--sw:#7a48a3">.</span></label><label><input type="radio" name="col" value="k"><span data-i="col_k" style="--sw:#fff">.</span></label></div>
+        <p class="hint" data-i="colHint">.</p>
+      </fieldset>
+      <fieldset class="field">
+        <legend data-i="paper">.</legend>
+        <div class="seg"><label><input type="radio" name="paper" value="letter"><span data-i="pLetter">.</span></label><label><input type="radio" name="paper" value="a4"><span>A4</span></label></div>
+      </fieldset>
+      <button type="button" class="link-btn" id="reset" data-i="reset">.</button>
+    </section>
+
+  </div>
+</div>
+</div></div>
+
+<section class="help" aria-labelledby="help-h"><div class="wrap">
+  <h2 id="help-h" data-i="helpTitle">.</h2>
+  <div class="cols">
+    <div data-i-html="helpA"></div>
+    <div data-i-html="helpB"></div>
+  </div>
+</div></section>
+
+<script type="application/json" id="i18n">
+{
+"en":{
+"h1":"Token boards, reward charts and certificates",
+"lede":"Printable token boards, sticker charts, “I did it!” certificates and countdowns, with pictures for children who need them. For home, school and hospital. Free, no sign-up.",
+"modesLegend":"What to make",
+"m_t":"Token board","m_r":"Reward chart","m_c":"Certificate","m_d":"Countdown",
+"md_t":"3 to 10 tokens","md_r":"stickers by day","md_c":"“I did it!”","md_d":"days to a big day",
+"mInfo_t":"Token board: the child earns a token for each effort, and a full board means the reward they chose.",
+"mInfo_r":"Reward chart: tasks with pictures down the side, days across the top, a circle for each sticker or tick.",
+"mInfo_c":"Certificate: celebrate something the child did and how they coped.",
+"mInfo_d":"Countdown: numbered squares to cross off, one each day, until the big day.",
+"pdf":"Download PDF","print":"Print","copy":"Copy link","printS":"Print","copyS":"Link",
+"previewAria":"Sheet preview","loading":"Loading pictures…","libFail":"Our picture selection didn’t load. Check your connection and reload the page.",
+"prep":"Preparing page {n} of {m}…",
+"nPages":{"one":"{n} page","other":"{n} pages"},"pageNo":"Page {n} of {m}","sheetAria":"Page {n} of {m}: {x}",
+"saved":"Saved “{f}”. When you print it, choose Actual size (100%), not Fit to page.",
+"printTip":"In the print window, choose Actual size (100%), not Fit to page, so the tokens fit their circles.",
+"copied":"Link copied. It opens this same sheet.","copiedName":"The child’s name isn’t in the link: it stays on this device.","copiedPh":"Your photos aren’t in it either: the person who opens it will see an empty space.",
+"copyFail":"Couldn’t copy. Copy the address from your browser’s address bar.",
+"eLib":"The PDF module didn’t load. Check your connection and try again.","eGen":"Couldn’t make the PDF. Please try again.","eImg":"Some pictures didn’t load and are blank. Check your connection and try again.",
+"fromLink":"This sheet came from a link. If you had your own sheet here, you can bring it back.",
+"undo":"Undo","undone":"Back as it was.","resetDone":"All settings reset.","tplApplied":"“{x}” is in place.",
+"removed":"Removed “{x}”.","added":"Added “{x}”.","replaced":"Picture changed: “{x}”.","moved":"“{x}” is now {n} of {m}.","cleared":"All tasks removed.",
+"full":"A chart holds {n} tasks at most. Remove one, or tap a picture in the list to replace it.",
+"h_t":"Token board","tHead":"Words above the reward","tReward":"Reward: what the child is working for","tRewardPic":"Change the reward picture",
+"tRewardHint":"Tap the picture, then choose one below or add your own photo. Pick something the child really wants right now.",
+"tN":"Number of tokens","tLook":"Tokens","look_star":"Stars","look_smile":"Smileys","look_num":"Numbers","look_pic":"Picture",
+"tTokPic":"Change the token picture","tTokHint":"Tap to choose the token picture from the library below, or use your own photo of a favourite character or toy.",
+"tSp":"Spaces on the board","sp_v":"Empty circles","sp_m":"Shapes to fill in","tipSpQ":"Which spaces should I choose?",
+"tipSp":"Empty circles are for tokens you cut out and stick on with Velcro, so the board can be used again and again. Shapes to fill in are for colouring, a tick or a sticker, with no cutting.",
+"tSheet":"Add a page of tokens to cut out","tLay":"Boards per page","lay1":"One","lay2":"Two (half a page each)",
+"name":"Child’s name (optional)","nameHint":"Kept only in this browser on this device. It isn’t in the link and isn’t sent anywhere.","nameShow":"Print the name on the sheet",
+"del":"Delete everything saved on this device","delAsk":"Delete the name, your photos and the settings saved on this device?","delYes":"Delete","delNo":"Keep",
+"delDone":"Deleted. This page has nothing saved on this device now.",
+"workFor":"I am working for:","tokHead":"Tokens: cut along the dashed lines.","choke":"Small pieces can be a choking hazard. Keep tokens away from children who put things in their mouths.","drawHere":"Draw or stick a picture here",
+"h_r":"Reward chart","tplLabel":"Start from a template (replaces the tasks)",
+"r_morning":"Morning","r_bedtime":"Bedtime","r_potty":"Potty","r_teeth":"Teeth","r_medicine":"Medicine time","r_treatment":"Daily care",
+"rt_morning":"My morning","rt_bedtime":"My bedtime","rt_potty":"Potty time","rt_teeth":"Brushing my teeth","rt_medicine":"Medicine time","rt_treatment":"My daily care","rt_def":"My chart",
+"rTitle":"Title","titleHint":"Leave it empty for no title.","rRows":"Tasks","nRows":{"one":"{n} task","other":"{n} tasks"},
+"rowsHint":"Tap a picture to change it. Type in a box to change the words.",
+"rEmpty":"No tasks yet: the chart will have blank rows to write in. Add tasks from the pictures below.","rClear":"Remove all tasks",
+"rowAria":"Task {n}","up":"Move up: {x}","down":"Move down: {x}","remove":"Remove: {x}","changePic":"Change picture: {x}","noLabel":"no words",
+"rCols":"Columns","cols_w":"Days of the week","cols_n":"Numbered","rWs":"Week starts on","ws_su":"Sunday","ws_mo":"Monday",
+"rN":"How many columns","less":"Fewer","more":"More","rCell":"Spaces","cell_c":"Circles","cell_s":"Squares",
+"rGoal":"Goal line at the bottom","rGoalN":"Stickers needed","rGoalT":"Then…","rGoalPic":"Change the goal picture",
+"goalLead":{"one":"When I have {n} sticker:","other":"When I have {n} stickers:"},"goalDef":"a trip to the playground",
+"medNote":"This chart records what you do. It doesn’t say what to give or how much: follow the instructions you were given.",
+"orient":"Orientation","o_l":"Landscape","o_p":"Portrait",
+"lk":{"teethAM":"Brush teeth in the morning","teethPM":"Brush teeth at bedtime","medAM":"Morning medicine","medPM":"Evening medicine","exercises":"My exercises","pottySit":"Sit on the potty"},
+"h_c":"Certificate","cTitleL":"Title","cForL":"What the child did",
+"ti_did":"I did it!","ti_brave":"Bravery certificate","ti_effort":"Super effort!","ti_star":"Courage star",
+"fc_blood":"Blood test","fc_vaccine":"Vaccination","fc_night":"First night in hospital","fc_dentist":"Dentist","fc_potty":"Potty","fc_food":"New food","fc_new":"Something new","fc_feel":"Saying how I felt","fc_scared":"Even when scared","fc_school":"First day at school",
+"fo_blood":"for being brave at my blood test","fo_vaccine":"for being brave at my vaccination","fo_night":"for my first night in hospital","fo_dentist":"for my visit to the dentist","fo_potty":"for using the potty","fo_food":"for trying new food","fo_new":"for trying something new","fo_feel":"for telling us how I felt","fo_scared":"for doing it even though I was scared","fo_school":"for my first day at school",
+"cForHint":"Name what the child did and how they coped. Praise the effort, not “not crying” or “being good”.",
+"cPic":"Picture","cPicAria":"Change the certificate picture","cDate":"Date","dm_t":"Today","dm_p":"Choose","dm_b":"Write by hand","cDateAria":"Date on the certificate",
+"cSig":"Signature lines","sg_0":"None","cSigCap1":"Words under line 1","cSigCap2":"Words under line 2","sig":"Signature","sigPh":"for example, My nurse","dateCap":"Date",
+"h_d":"Countdown","dEvent":"The big day",
+"ev_surgery":"Surgery day","ev_home":"Going home","ev_birthday":"My birthday","ev_school":"School starts","ev_grandma":"Grandma arrives","ev_trip":"Our trip","ev_last":"Last day of treatment",
+"dPicAria":"Change the picture of the big day","dN":"Number of days","dU":"Count","u_d":"Days","u_s":"Sleeps","tipUQ":"Days or sleeps?",
+"tipU":"Young children often understand “sleeps” better than days: one sleep is one night before the big day.",
+"dDate":"Date of the big day (optional)","dDateHint":"Shows the day of the week and the date on each square.","dDateClear":"Clear the date",
+"head_d":"Days until","head_s":"Sleeps until","dInstr":"Each day, cross off or colour in one square.",
+"addH":"Pictures","q":"Find a picture","qPh":"for example, ice cream","qHint":"Searches our selection and the whole ARASAAC library.",
+"catsLabel":"Library sections","catCh":"Rewards and celebrations","searching":"Searching ARASAAC…","found":"Found: {n}","fromArasaac":"More from ARASAAC",
+"noRes":"Nothing found. Try a different or simpler word, or add your own photo.","offline":"ARASAAC search isn’t available right now, so only our selection is shown.",
+"addAria":"Add: {x}","putAria":"Use: {x}","cancel":"Cancel","photo":"Your photo","textOnly":"Text only","noPic":"No picture",
+"photoHint":"Photos stay on this device: they are not uploaded and not included in the link.","photoErr":"This file couldn’t be opened as a picture.",
+"photoMissing":"Some photos aren’t on this device, so those picture spaces are empty.","photoMem":"The photos didn’t fit in the browser’s storage and will be gone when you close the page.",
+"tg_rw":"Tap a picture to make it the reward.","tg_tok":"Tap a picture to use it on the tokens.","tg_add":"Tap a picture to add it as a task.","tg_row":"Tap a picture to replace “{x}”.","tg_gp":"Tap a picture for the goal.","tg_pic":"Tap a picture to put it on the certificate.","tg_ep":"Tap a picture for the big day.",
+"px":{"star":"star","trophy":"trophy","medal":"medal","prize":"prize","diploma":"certificate","well_done":"well done","exercise":"exercises","celebrate":"celebrate","party":"party","applaud":"clap","proud":"proud","brave":"brave","sticker":"sticker","birthday":"birthday","ice_cream":"ice cream","toy":"toy","teddy":"teddy bear","bubbles":"bubbles","cartoon":"cartoons","game":"game","swim":"swim","sit_toilet":"sit on the toilet","flush":"flush","pants_up":"pull up pants","underpants":"underpants","food":"food","speak":"talk","breathe":"breathe","suitcase":"suitcase","airplane":"airplane","calendar":"calendar","morning":"morning","night":"night"},
+"h_s":"Colours and paper","colour":"Colours","col_g":"Green","col_b":"Blue","col_o":"Orange","col_p":"Purple","col_k":"Black and white",
+"colHint":"Black and white saves ink and gives shapes to colour in.","paper":"Paper","pLetter":"US Letter","reset":"Reset all settings",
+"ariaT":"Token board. Tokens: {n}. Reward: {x}","ariaTok":"Tokens to cut out","ariaR":"Reward chart “{x}”: {y}","ariaC":"Certificate “{x}”: {y}","ariaD":"Countdown to: {x}. Squares: {n}",
+"credit":"Pictograms: Sergio Palao. Origin: ARASAAC (arasaac.org). Licence: CC BY-NC-SA. Owner: Government of Aragón (Spain).",
+"helpTitle":"How to use token boards and reward charts",
+"helpA":"<h3>What they are for</h3><p>A token board shows a child how close they are to something they want: each effort earns a token, and a full board means the reward. A sticker chart does the same over a week, for routines like brushing teeth, potty sits or medicine time. An “I did it!” certificate celebrates something hard, like a blood test or a first night in hospital, and a countdown helps a child see a big day coming. Pictures help children who understand images more easily than words.</p><h3 id=\"help-how\">How to make one</h3><ol><li>Choose what to make at the top. The example on the sheet is a starting point.</li><li>Tap a picture to change it, then pick one from the library, search ARASAAC or add your own photo.</li><li>Type the child’s name if you like. It stays on this device and is never put in the link.</li><li>Download the PDF or print. Copy the link to share the same sheet.</li></ol><h3>Using a token board well</h3><ul><li>Let the child choose the reward: something they really want right now.</li><li>Start with few tokens (3 to 5) so the reward comes quickly. Add more only when it feels easy.</li><li>Give a token straight after the effort and say what it was for: “Your shoes are on!”</li><li>Never take away a token the child has earned.</li><li>When the board is full, give the reward right away, then start again.</li><li>Use it for things that take effort, not for staying calm when the child is upset: an upset child needs help, not a target.</li><li>If the child works with a therapist or teacher, ask how they use token boards so home and school match.</li></ul><h3>Charts, certificates, countdowns</h3><ul><li>Celebrate what was done instead of making a deal: “You took your medicine, let’s add a sticker!” rather than “If you take it, you get…”.</li><li>On a certificate, name the effort and how the child coped, not “for not crying” or “for being good”.</li><li>For young children, start a countdown only a few days ahead. Dates can change: reprint whenever you need to.</li></ul>",
+"helpB":"<h3 id=\"help-print\">Printing, laminating, Velcro</h3><ul><li>Print at 100% or “Actual size”, not “Fit to page”, so the tokens fit their circles.</li><li>Card stock or lamination makes a board last. On a laminated chart, a dry-erase marker can replace stickers.</li><li>Put the soft (loop) side of the Velcro on the board’s circles and the hook side on the back of the tokens.</li><li>Small tokens can be a choking hazard. For a child who puts things in their mouth, use bigger tokens (one board per page) or shapes to fill in.</li></ul><h3 id=\"help-faq\">Questions</h3><details><summary>Is it free?</summary><p>Yes, with no sign-up and no ads. The pictograms are by Sergio Palao for ARASAAC (CC BY-NC-SA): you can print and share them for non-commercial use, keeping the credit line on each page.</p></details><details><summary>Where is my child’s name kept?</summary><p>Only in this browser, on this device. It isn’t sent anywhere and isn’t in the link you copy. “Delete everything saved on this device” removes the name, your photos and the settings.</p></details><details><summary>Are my photos uploaded?</summary><p>No. Photos stay on this device and aren’t in the link.</p></details><details><summary>How many tokens should I use?</summary><p>Most children start with 3 to 5. If the child loses interest before the board is full, use fewer tokens or a reward they want more.</p></details><details><summary>Do I need a therapist to use a token board?</summary><p>No, many families make their own. A token board doesn’t suit every child or every moment. If your child sees a behaviour analyst, an occupational therapist or a speech therapist, they can help you adapt it.</p></details>"
+},
+"fr":{
+"h1":"Tableaux de motivation, jetons et certificats",
+"lede":"Tableaux de jetons, tableaux à autocollants, certificats « J’ai réussi ! » et comptes à rebours à imprimer, en images pour les enfants qui en ont besoin. Pour la maison, l’école et l’hôpital. Gratuit, sans inscription.",
+"modesLegend":"Que créer",
+"m_t":"Tableau de jetons","m_r":"Tableau de motivation","m_c":"Certificat","m_d":"Compte à rebours",
+"md_t":"de 3 à 10 jetons","md_r":"autocollants par jour","md_c":"« J’ai réussi ! »","md_d":"jours avant le grand jour",
+"mInfo_t":"Tableau de jetons : l’enfant gagne un jeton pour chaque effort, et un tableau plein donne la récompense qu’il a choisie.",
+"mInfo_r":"Tableau de motivation : les tâches en images sur le côté, les jours en haut, un cercle par autocollant ou par coche.",
+"mInfo_c":"Certificat : souligner ce que l’enfant a fait et la façon dont il s’en est sorti.",
+"mInfo_d":"Compte à rebours : des cases numérotées à barrer, une par jour, jusqu’au grand jour.",
+"pdf":"Télécharger le PDF","print":"Imprimer","copy":"Copier le lien","printS":"Imprimer","copyS":"Lien",
+"previewAria":"Aperçu de la feuille","loading":"Chargement des images…","libFail":"Notre sélection d’images n’a pas pu être chargée. Vérifiez la connexion et rechargez la page.",
+"prep":"Préparation de la page {n} sur {m}…",
+"nPages":{"one":"{n} page","many":"{n} pages","other":"{n} pages"},"pageNo":"Page {n} sur {m}","sheetAria":"Page {n} sur {m} : {x}",
+"saved":"« {f} » est enregistré. À l’impression, choisissez Taille réelle (100 %), et non Ajuster à la page.",
+"printTip":"Dans la fenêtre d’impression, choisissez Taille réelle (100 %), et non Ajuster à la page, pour que les jetons entrent dans les cercles.",
+"copied":"Lien copié. Il ouvre cette même feuille.","copiedName":"Le prénom de l’enfant n’est pas dans le lien : il reste sur cet appareil.","copiedPh":"Vos photos non plus : la personne qui l’ouvre verra un espace vide.",
+"copyFail":"Impossible de copier. Copiez l’adresse dans la barre d’adresse du navigateur.",
+"eLib":"Le module PDF n’a pas pu être chargé. Vérifiez la connexion et réessayez.","eGen":"Impossible de créer le PDF. Veuillez réessayer.","eImg":"Certaines images n’ont pas été chargées et sont vides. Vérifiez la connexion et réessayez.",
+"fromLink":"Cette feuille vient d’un lien. Si vous aviez votre propre feuille ici, vous pouvez la récupérer.",
+"undo":"Annuler","undone":"Modification annulée.","resetDone":"Tous les réglages sont réinitialisés.","tplApplied":"« {x} » est en place.",
+"removed":"Retiré : « {x} ».","added":"Ajouté : « {x} ».","replaced":"Image changée : « {x} ».","moved":"« {x} » est maintenant {n} sur {m}.","cleared":"Toutes les tâches ont été retirées.",
+"full":"Un tableau contient {n} tâches au maximum. Retirez-en une, ou touchez une image dans la liste pour la remplacer.",
+"h_t":"Tableau de jetons","tHead":"Texte au-dessus de la récompense","tReward":"Récompense : ce pour quoi l’enfant travaille","tRewardPic":"Changer l’image de la récompense",
+"tRewardHint":"Touchez l’image, puis choisissez-en une ci-dessous ou ajoutez votre photo. Choisissez quelque chose dont l’enfant a vraiment envie en ce moment.",
+"tN":"Nombre de jetons","tLook":"Jetons","look_star":"Étoiles","look_smile":"Sourires","look_num":"Chiffres","look_pic":"Image",
+"tTokPic":"Changer l’image des jetons","tTokHint":"Touchez pour choisir l’image des jetons dans la bibliothèque ci-dessous, ou utilisez votre photo d’un personnage ou d’un jouet préféré.",
+"tSp":"Cases du tableau","sp_v":"Cercles vides","sp_m":"Formes à remplir","tipSpQ":"Quelles cases choisir ?",
+"tipSp":"Les cercles vides accueillent des jetons découpés et fixés avec du velcro : le tableau sert encore et encore. Les formes à remplir se colorient, se cochent ou reçoivent un autocollant, sans rien découper.",
+"tSheet":"Ajouter une page de jetons à découper","tLay":"Tableaux par page","lay1":"Un","lay2":"Deux (une demi-page chacun)",
+"name":"Prénom de l’enfant (facultatif)","nameHint":"Gardé seulement dans ce navigateur, sur cet appareil. Il n’est pas dans le lien et n’est envoyé nulle part.","nameShow":"Imprimer le prénom sur la feuille",
+"del":"Tout effacer de cet appareil","delAsk":"Effacer le prénom, vos photos et les réglages gardés sur cet appareil ?","delYes":"Effacer","delNo":"Garder",
+"delDone":"C’est effacé. Cette page ne garde plus rien sur cet appareil.",
+"workFor":"Je travaille pour :","tokHead":"Jetons à découper le long des pointillés.","choke":"Petites pièces : risque d’étouffement. Gardez les jetons hors de portée des enfants qui portent les objets à la bouche.","drawHere":"Dessine ou colle une image ici",
+"h_r":"Tableau de motivation","tplLabel":"Partir d’un modèle (remplace les tâches)",
+"r_morning":"Matin","r_bedtime":"Coucher","r_potty":"Pot","r_teeth":"Dents","r_medicine":"Médicaments","r_treatment":"Soins",
+"rt_morning":"Ma routine du matin","rt_bedtime":"Ma routine du soir","rt_potty":"Sur le pot","rt_teeth":"Je me brosse les dents","rt_medicine":"L’heure des médicaments","rt_treatment":"Mes soins de chaque jour","rt_def":"Mon tableau",
+"rTitle":"Titre","titleHint":"Laissez-le vide pour ne pas avoir de titre.","rRows":"Tâches","nRows":{"one":"{n} tâche","many":"{n} tâches","other":"{n} tâches"},
+"rowsHint":"Touchez une image pour la changer. Écrivez dans une case pour changer le texte.",
+"rEmpty":"Aucune tâche pour l’instant : le tableau aura des lignes vides à remplir à la main. Ajoutez des tâches à partir des images ci-dessous.","rClear":"Retirer toutes les tâches",
+"rowAria":"Tâche {n}","up":"Monter : {x}","down":"Descendre : {x}","remove":"Retirer : {x}","changePic":"Changer l’image : {x}","noLabel":"sans texte",
+"rCols":"Colonnes","cols_w":"Jours de la semaine","cols_n":"Numérotées","rWs":"La semaine commence le","ws_su":"Dimanche","ws_mo":"Lundi",
+"rN":"Nombre de colonnes","less":"Moins","more":"Plus","rCell":"Cases","cell_c":"Cercles","cell_s":"Carrés",
+"rGoal":"Objectif en bas du tableau","rGoalN":"Nombre d’autocollants","rGoalT":"Alors…","rGoalPic":"Changer l’image de l’objectif",
+"goalLead":{"one":"Quand j’aurai {n} autocollant :","many":"Quand j’aurai {n} autocollants :","other":"Quand j’aurai {n} autocollants :"},"goalDef":"une sortie au parc",
+"medNote":"Ce tableau note ce que vous faites. Il ne dit pas quoi donner ni combien : suivez les consignes qu’on vous a données.",
+"orient":"Orientation","o_l":"Paysage","o_p":"Portrait",
+"lk":{"teethAM":"Se brosser les dents le matin","teethPM":"Se brosser les dents le soir","medAM":"Médicament du matin","medPM":"Médicament du soir","exercises":"Mes exercices","pottySit":"S’asseoir sur le pot"},
+"h_c":"Certificat","cTitleL":"Titre","cForL":"Ce que l’enfant a fait",
+"ti_did":"J’ai réussi !","ti_brave":"Certificat de bravoure","ti_effort":"Bel effort !","ti_star":"Étoile du courage",
+"fc_blood":"Prise de sang","fc_vaccine":"Vaccin","fc_night":"Première nuit à l’hôpital","fc_dentist":"Dentiste","fc_potty":"Pot","fc_food":"Nouvel aliment","fc_new":"Quelque chose de nouveau","fc_feel":"Dire ce que je ressens","fc_scared":"Malgré la peur","fc_school":"Premier jour d’école",
+"fo_blood":"pour mon courage pendant la prise de sang","fo_vaccine":"pour mon courage pendant le vaccin","fo_night":"pour ma première nuit à l’hôpital","fo_dentist":"pour ma visite chez le dentiste","fo_potty":"pour avoir utilisé le pot","fo_food":"pour avoir goûté un nouvel aliment","fo_new":"pour avoir essayé quelque chose de nouveau","fo_feel":"pour avoir dit ce que je ressentais","fo_scared":"pour l’avoir fait même si j’avais peur","fo_school":"pour ma première journée d’école",
+"cForHint":"Dites ce que l’enfant a fait et comment il s’en est sorti. Félicitez l’effort, pas le fait de « ne pas pleurer » ou d’« être sage ».",
+"cPic":"Image","cPicAria":"Changer l’image du certificat","cDate":"Date","dm_t":"Aujourd’hui","dm_p":"Choisir","dm_b":"À la main","cDateAria":"Date sur le certificat",
+"cSig":"Lignes de signature","sg_0":"Aucune","cSigCap1":"Texte sous la ligne 1","cSigCap2":"Texte sous la ligne 2","sig":"Signature","sigPh":"par exemple, Mon infirmière","dateCap":"Date",
+"h_d":"Compte à rebours","dEvent":"Le grand jour",
+"ev_surgery":"Le jour de l’opération","ev_home":"Retour à la maison","ev_birthday":"Mon anniversaire","ev_school":"La rentrée","ev_grandma":"Grand-maman arrive","ev_trip":"Le voyage","ev_last":"Dernier jour de traitement",
+"dPicAria":"Changer l’image du grand jour","dN":"Nombre de jours","dU":"Compter en","u_d":"Jours","u_s":"Dodos","tipUQ":"Jours ou dodos ?",
+"tipU":"Les jeunes enfants comprennent souvent mieux les « dodos » que les jours : un dodo, c’est une nuit avant le grand jour.",
+"dDate":"Date du grand jour (facultatif)","dDateHint":"Affiche le jour de la semaine et la date dans chaque case.","dDateClear":"Effacer la date",
+"head_d":"Jours avant","head_s":"Dodos avant","dInstr":"Chaque jour, barre ou colorie une case.",
+"addH":"Images","q":"Chercher une image","qPh":"par exemple, crème glacée","qHint":"Recherche dans notre sélection et dans toute la bibliothèque ARASAAC.",
+"catsLabel":"Sections de la bibliothèque","catCh":"Récompenses et fêtes","searching":"Recherche dans ARASAAC…","found":"Trouvé : {n}","fromArasaac":"Plus d’images ARASAAC",
+"noRes":"Rien trouvé. Essayez un autre mot, plus simple, ou ajoutez votre propre photo.","offline":"La recherche ARASAAC n’est pas disponible pour le moment : seule notre sélection est affichée.",
+"addAria":"Ajouter : {x}","putAria":"Mettre : {x}","cancel":"Annuler","photo":"Votre photo","textOnly":"Texte seulement","noPic":"Sans image",
+"photoHint":"Les photos restent sur cet appareil : elles ne sont pas envoyées et ne font pas partie du lien.","photoErr":"Impossible d’ouvrir ce fichier comme image.",
+"photoMissing":"Certaines photos ne sont pas sur cet appareil : leur place reste vide.","photoMem":"Les photos n’ont pas pu être gardées dans le navigateur et disparaîtront à la fermeture de la page.",
+"tg_rw":"Touchez une image pour en faire la récompense.","tg_tok":"Touchez une image pour la mettre sur les jetons.","tg_add":"Touchez une image pour l’ajouter comme tâche.","tg_row":"Touchez une image pour remplacer « {x} ».","tg_gp":"Touchez une image pour l’objectif.","tg_pic":"Touchez une image pour la mettre sur le certificat.","tg_ep":"Touchez une image pour le grand jour.",
+"px":{"star":"étoile","trophy":"trophée","medal":"médaille","prize":"prix","diploma":"certificat","well_done":"bravo","exercise":"exercices","celebrate":"fêter","party":"fête","applaud":"applaudir","proud":"fierté","brave":"courage","sticker":"autocollant","birthday":"anniversaire","ice_cream":"crème glacée","toy":"jouet","teddy":"ourson","bubbles":"bulles","cartoon":"dessins animés","game":"jeu","swim":"nager","sit_toilet":"s’asseoir sur la toilette","flush":"tirer la chasse","pants_up":"remonter son pantalon","underpants":"culotte","food":"aliment","speak":"parler","breathe":"respirer","suitcase":"valise","airplane":"avion","calendar":"calendrier","morning":"matin","night":"nuit"},
+"h_s":"Couleurs et papier","colour":"Couleurs","col_g":"Vert","col_b":"Bleu","col_o":"Orange","col_p":"Violet","col_k":"Noir et blanc",
+"colHint":"Le noir et blanc économise l’encre et donne des formes à colorier.","paper":"Papier","pLetter":"Lettre US","reset":"Réinitialiser tous les réglages",
+"ariaT":"Tableau de jetons. Jetons : {n}. Récompense : {x}","ariaTok":"Jetons à découper","ariaR":"Tableau de motivation « {x} » : {y}","ariaC":"Certificat « {x} » : {y}","ariaD":"Compte à rebours : {x}. Cases : {n}",
+"credit":"Pictogrammes : Sergio Palao. Origine : ARASAAC (arasaac.org). Licence : CC BY-NC-SA. Propriétaire : Gouvernement d’Aragon (Espagne).",
+"helpTitle":"Comment utiliser les tableaux de jetons et de motivation",
+"helpA":"<h3>À quoi ils servent</h3><p>Un tableau de jetons montre à l’enfant où il en est : chaque effort rapporte un jeton, et un tableau plein donne droit à la récompense. Un tableau à autocollants fait de même sur une semaine : brossage des dents, pot, médicaments. Le certificat « J’ai réussi ! » souligne une épreuve, comme une prise de sang, et le compte à rebours aide à voir venir un grand jour. Les images aident les enfants qui comprennent mieux ce qu’ils voient.</p><h3 id=\"help-how\">Créer une feuille</h3><ol><li>Choisissez en haut quoi créer. L’exemple affiché est un point de départ.</li><li>Touchez une image pour la changer : bibliothèque, recherche ARASAAC ou votre photo.</li><li>Ajoutez le prénom si vous voulez : il reste sur cet appareil, jamais dans le lien.</li><li>Téléchargez le PDF ou imprimez. Copiez le lien pour partager la même feuille.</li></ol><h3>Bien utiliser un tableau de jetons</h3><ul><li>Laissez l’enfant choisir la récompense : quelque chose dont il a vraiment envie en ce moment.</li><li>Commencez avec peu de jetons (3 à 5) pour que la récompense arrive vite. Ajoutez-en quand c’est facile.</li><li>Donnez le jeton tout de suite après l’effort, en disant pourquoi : « Tes souliers sont mis ! »</li><li>Ne retirez jamais un jeton gagné.</li><li>Quand le tableau est plein, donnez la récompense aussitôt, puis recommencez.</li><li>Réservez-le aux tâches qui demandent un effort, pas au calme d’un enfant bouleversé : il a alors besoin d’aide, pas d’un objectif.</li><li>Si l’enfant est suivi, demandez à son équipe comment elle utilise les jetons, pour faire pareil à la maison.</li></ul><h3>Tableaux, certificats, comptes à rebours</h3><ul><li>Fêtez ce qui est fait, sans marchander : « Tu as pris ton médicament, on colle un autocollant ! » plutôt que « Si tu le prends, tu auras… ».</li><li>Sur un certificat, nommez l’effort et la façon dont l’enfant s’en est sorti, pas « pour ne pas avoir pleuré » ni « pour avoir été sage ».</li><li>Avec les petits, commencez le compte à rebours quelques jours avant seulement. Les dates peuvent changer : réimprimez au besoin.</li></ul>",
+"helpB":"<h3 id=\"help-print\">Imprimer, plastifier, velcro</h3><ul><li>Imprimez à 100 % ou « Taille réelle », et non « Ajuster à la page », pour que les jetons entrent dans les cercles.</li><li>Le papier cartonné ou la plastification font durer le tableau ; un crayon effaçable peut alors remplacer les autocollants.</li><li>Collez le côté doux du velcro sur les cercles du tableau et le côté rugueux au dos des jetons.</li><li>Les petits jetons présentent un risque d’étouffement. Pour un enfant qui porte les objets à la bouche, prenez de plus gros jetons (un tableau par page) ou des formes à remplir.</li></ul><h3 id=\"help-faq\">Questions</h3><details><summary>Est-ce gratuit ?</summary><p>Oui, sans inscription ni publicité. Les pictogrammes de Sergio Palao pour ARASAAC (CC BY-NC-SA) peuvent être imprimés et partagés à des fins non commerciales, avec la ligne de crédit.</p></details><details><summary>Où est gardé le prénom de mon enfant ?</summary><p>Seulement dans ce navigateur, sur cet appareil, jamais dans le lien. « Tout effacer de cet appareil » supprime le prénom, vos photos et les réglages.</p></details><details><summary>Mes photos sont-elles envoyées quelque part ?</summary><p>Non. Elles restent sur cet appareil et ne font pas partie du lien.</p></details><details><summary>Combien de jetons utiliser ?</summary><p>On commence souvent avec 3 à 5 jetons. Si l’enfant décroche avant la fin, mettez-en moins ou changez de récompense.</p></details><details><summary>Faut-il un spécialiste pour utiliser un tableau de jetons ?</summary><p>Non, beaucoup de familles font le leur. Il ne convient pas à tous les enfants ni à tous les moments. Son ergothérapeute, son orthophoniste ou un analyste du comportement peut vous aider à l’adapter.</p></details>"
+},
+"uk":{
+"h1":"Жетонна дошка, таблиця заохочень і грамоти",
+"lede":"Жетонні дошки, таблиці з наліпками, грамоти «У мене вийшло!» і зворотний відлік для друку — з картинками для дітей, яким вони потрібні. Для дому, школи й лікарні. Безкоштовно, без реєстрації.",
+"modesLegend":"Що зробити",
+"m_t":"Жетонна дошка","m_r":"Таблиця заохочень","m_c":"Грамота","m_d":"Зворотний відлік",
+"md_t":"від 3 до 10 жетонів","md_r":"наліпки щодня","md_c":"«У мене вийшло!»","md_d":"дні до важливого дня",
+"mInfo_t":"Жетонна дошка: дитина отримує жетон за кожне зусилля, а повна дошка — це нагорода, яку вона обрала.",
+"mInfo_r":"Таблиця заохочень: завдання з картинками збоку, дні вгорі, кружечок для кожної наліпки чи галочки.",
+"mInfo_c":"Грамота: відзначити, що дитина зробила і як упоралася.",
+"mInfo_d":"Зворотний відлік: клітинки з числами, щоб закреслювати по одній щодня до важливого дня.",
+"pdf":"Завантажити PDF","print":"Друк","copy":"Скопіювати посилання","printS":"Друк","copyS":"Посилання",
+"previewAria":"Попередній перегляд аркуша","loading":"Завантажуємо картинки…","libFail":"Не вдалося завантажити добірку картинок. Перевірте інтернет і оновіть сторінку.",
+"prep":"Готуємо сторінку {n} з {m}…",
+"nPages":{"one":"{n} сторінка","few":"{n} сторінки","many":"{n} сторінок","other":"{n} сторінки"},"pageNo":"Сторінка {n} з {m}","sheetAria":"Сторінка {n} з {m}: {x}",
+"saved":"Збережено «{f}». Під час друку оберіть «Фактичний розмір» (100%), а не «Припасувати до сторінки».",
+"printTip":"У вікні друку оберіть «Фактичний розмір» (100%), а не «Припасувати до сторінки», щоб жетони збігалися з колами.",
+"copied":"Посилання скопійовано. За ним відкриється такий самий аркуш.","copiedName":"Імені дитини в посиланні немає: воно лишається на цьому пристрої.","copiedPh":"Ваших фото теж немає: той, хто відкриє посилання, побачить порожнє місце.",
+"copyFail":"Не вдалося скопіювати. Скопіюйте адресу з адресного рядка браузера.",
+"eLib":"Не вдалося завантажити модуль PDF. Перевірте інтернет і спробуйте ще раз.","eGen":"Не вдалося зробити PDF. Спробуйте ще раз.","eImg":"Частина картинок не завантажилася, на їхньому місці порожньо. Перевірте інтернет і спробуйте ще раз.",
+"fromLink":"Відкрито аркуш за посиланням. Якщо тут був ваш аркуш, його можна повернути.",
+"undo":"Повернути як було","undone":"Повернули як було.","resetDone":"Усі налаштування скинуто.","tplApplied":"Поставлено «{x}».",
+"removed":"Видалено: «{x}».","added":"Додано: «{x}».","replaced":"Картинку поставлено: «{x}».","moved":"«{x}» тепер на місці {n} з {m}.","cleared":"Усі завдання прибрано.",
+"full":"У таблиці вміщується не більше {n} завдань. Видаліть одне або торкніться картинки в списку, щоб замінити її.",
+"h_t":"Жетонна дошка","tHead":"Слова над нагородою","tReward":"Нагорода: заради чого дитина старається","tRewardPic":"Змінити картинку нагороди",
+"tRewardHint":"Торкніться картинки, а тоді оберіть іншу нижче або додайте своє фото. Оберіть те, чого дитина справді хоче саме зараз.",
+"tN":"Кількість жетонів","tLook":"Жетони","look_star":"Зірочки","look_smile":"Смайлики","look_num":"Цифри","look_pic":"Картинка",
+"tTokPic":"Змінити картинку жетонів","tTokHint":"Торкніться, щоб обрати картинку для жетонів у бібліотеці нижче, або додайте своє фото улюбленого героя чи іграшки.",
+"tSp":"Місця на дошці","sp_v":"Порожні кола","sp_m":"Фігури для заповнення","tipSpQ":"Що обрати?",
+"tipSp":"Порожні кола — для вирізаних жетонів на липучках: дошкою можна користуватися знову і знову. Фігури можна розфарбувати, позначити галочкою або заклеїти наліпкою, нічого не вирізаючи.",
+"tSheet":"Додати сторінку жетонів для вирізання","tLay":"Дошок на сторінці","lay1":"Одна","lay2":"Дві (по пів сторінки)",
+"name":"Ім’я дитини (за бажанням)","nameHint":"Зберігається лише в цьому браузері на цьому пристрої. Його немає в посиланні, і воно нікуди не надсилається.","nameShow":"Надрукувати ім’я на аркуші",
+"del":"Видалити все збережене на цьому пристрої","delAsk":"Видалити ім’я, ваші фото й налаштування, збережені на цьому пристрої?","delYes":"Видалити","delNo":"Залишити",
+"delDone":"Видалено. Ця сторінка більше нічого не зберігає на цьому пристрої.",
+"workFor":"Я працюю за:","tokHead":"Жетони: виріжте по пунктирних лініях.","choke":"Дрібні деталі: ними можна вдавитися. Тримайте жетони подалі від дітей, які тягнуть речі до рота.","drawHere":"Намалюй або приклей тут картинку",
+"h_r":"Таблиця заохочень","tplLabel":"Почати з шаблону (замінить завдання)",
+"r_morning":"Ранок","r_bedtime":"Перед сном","r_potty":"Горщик","r_teeth":"Зуби","r_medicine":"Ліки","r_treatment":"Процедури",
+"rt_morning":"Мій ранок","rt_bedtime":"Перед сном","rt_potty":"Я вчуся ходити на горщик","rt_teeth":"Чищу зуби","rt_medicine":"Час приймати ліки","rt_treatment":"Мої щоденні процедури","rt_def":"Моя таблиця",
+"rTitle":"Заголовок","titleHint":"Залиште порожнім, якщо заголовок не потрібен.","rRows":"Завдання","nRows":{"one":"{n} завдання","few":"{n} завдання","many":"{n} завдань","other":"{n} завдання"},
+"rowsHint":"Торкніться картинки, щоб змінити її. Пишіть у полі, щоб змінити слова.",
+"rEmpty":"Завдань ще немає: у таблиці будуть порожні рядки, щоб вписати від руки. Додайте завдання з картинок нижче.","rClear":"Прибрати всі завдання",
+"rowAria":"Завдання {n}","up":"Вище: {x}","down":"Нижче: {x}","remove":"Видалити: {x}","changePic":"Змінити картинку: {x}","noLabel":"без підпису",
+"rCols":"Стовпці","cols_w":"Дні тижня","cols_n":"З номерами","rWs":"Тиждень починається з","ws_su":"неділі","ws_mo":"понеділка",
+"rN":"Скільки стовпців","less":"Менше","more":"Більше","rCell":"Місця","cell_c":"Кружечки","cell_s":"Квадратики",
+"rGoal":"Мета внизу таблиці","rGoalN":"Скільки наліпок","rGoalT":"Нагорода","rGoalPic":"Змінити картинку нагороди",
+"goalLead":{"one":"Коли в мене буде {n} наліпка:","few":"Коли в мене буде {n} наліпки:","many":"Коли в мене буде {n} наліпок:","other":"Коли в мене буде {n} наліпки:"},"goalDef":"похід на дитячий майданчик",
+"medNote":"Ця таблиця лише відмічає, що зроблено. Вона не каже, що і скільки давати: дотримуйтеся інструкцій, які вам дали.",
+"orient":"Орієнтація","o_l":"Альбомна","o_p":"Книжкова",
+"lk":{"teethAM":"Почистити зуби вранці","teethPM":"Почистити зуби ввечері","medAM":"Ліки вранці","medPM":"Ліки ввечері","exercises":"Мої вправи","pottySit":"Посидіти на горщику"},
+"h_c":"Грамота","cTitleL":"Заголовок","cForL":"Що дитина зробила",
+"ti_did":"У мене вийшло!","ti_brave":"Грамота за сміливість","ti_effort":"Чудові старання!","ti_star":"Зірка сміливості",
+"fc_blood":"Аналіз крові","fc_vaccine":"Щеплення","fc_night":"Перша ніч у лікарні","fc_dentist":"Стоматолог","fc_potty":"Горщик","fc_food":"Нова їжа","fc_new":"Щось нове","fc_feel":"Розповідь про почуття","fc_scared":"Попри страх","fc_school":"Перший день у школі",
+"fo_blood":"за сміливість під час аналізу крові","fo_vaccine":"за сміливість під час щеплення","fo_night":"за першу ніч у лікарні","fo_dentist":"за візит до стоматолога","fo_potty":"за успіхи з горщиком","fo_food":"за сміливість скуштувати нову їжу","fo_new":"за сміливість спробувати щось нове","fo_feel":"за чесну розповідь про свої почуття","fo_scared":"за сміливість, навіть коли страшно","fo_school":"за перший день у школі",
+"cForHint":"Назвіть, що дитина зробила і як упоралася. Хваліть зусилля, а не «не плакав» чи «був слухняним».",
+"cPic":"Картинка","cPicAria":"Змінити картинку грамоти","cDate":"Дата","dm_t":"Сьогодні","dm_p":"Обрати","dm_b":"Від руки","cDateAria":"Дата на грамоті",
+"cSig":"Рядки для підпису","sg_0":"Немає","cSigCap1":"Підпис під рядком 1","cSigCap2":"Підпис під рядком 2","sig":"Підпис","sigPh":"наприклад, Моя медсестра","dateCap":"Дата",
+"h_d":"Зворотний відлік","dEvent":"Важливий день",
+"ev_surgery":"День операції","ev_home":"Їдемо додому","ev_birthday":"Мій день народження","ev_school":"Ідемо до школи","ev_grandma":"Приїжджає бабуся","ev_trip":"Подорож","ev_last":"Останній день лікування",
+"dPicAria":"Змінити картинку важливого дня","dN":"Скільки днів","dU":"Рахувати","u_d":"Дні","u_s":"Нічки","tipUQ":"Дні чи нічки?",
+"tipU":"Малюкам часто легше рахувати нічки, ніж дні: одна нічка — це одна ніч перед важливим днем.",
+"dDate":"Дата важливого дня (за бажанням)","dDateHint":"На кожній клітинці буде день тижня і дата.","dDateClear":"Прибрати дату",
+"head_d":"Рахуємо дні","head_s":"Рахуємо нічки","dInstr":"Щодня закреслюй або розфарбовуй одну клітинку.",
+"addH":"Картинки","q":"Знайти картинку","qPh":"наприклад, морозиво","qHint":"Шукаємо в нашій добірці, а потім в ARASAAC російською та англійською: українською ARASAAC поки не шукає.",
+"catsLabel":"Розділи добірки","catCh":"Нагороди і свята","searching":"Шукаємо в ARASAAC…","found":"Знайдено: {n}","fromArasaac":"Ще з ARASAAC",
+"noRes":"Нічого не знайшлося. Спробуйте інше, простіше слово (можна російською чи англійською) або додайте своє фото.","offline":"Пошук ARASAAC зараз недоступний, показано лише картинки з добірки.",
+"addAria":"Додати: {x}","putAria":"Поставити: {x}","cancel":"Скасувати","photo":"Своє фото","textOnly":"Лише текст","noPic":"Без картинки",
+"photoHint":"Фото залишається на цьому пристрої: воно нікуди не завантажується і не потрапляє в посилання.","photoErr":"Не вдалося відкрити цей файл як картинку.",
+"photoMissing":"Деяких фото немає на цьому пристрої, тож на їхньому місці порожньо.","photoMem":"Фото не вмістилися в пам’ять браузера і зникнуть, коли ви закриєте сторінку.",
+"tg_rw":"Торкніться картинки, щоб зробити її нагородою.","tg_tok":"Торкніться картинки, щоб поставити її на жетони.","tg_add":"Торкніться картинки, щоб додати її як завдання.","tg_row":"Торкніться картинки, щоб замінити «{x}».","tg_gp":"Торкніться картинки для нагороди внизу таблиці.","tg_pic":"Торкніться картинки, щоб поставити її на грамоту.","tg_ep":"Торкніться картинки для важливого дня.",
+"px":{"star":"зірка","trophy":"кубок","medal":"медаль","prize":"приз","diploma":"грамота","well_done":"молодець","exercise":"вправи","celebrate":"святкувати","party":"свято","applaud":"плескати","proud":"гордість","brave":"сміливість","sticker":"наліпка","birthday":"день народження","ice_cream":"морозиво","toy":"іграшка","teddy":"ведмедик","bubbles":"мильні бульбашки","cartoon":"мультики","game":"гра","swim":"плавати","sit_toilet":"сісти на унітаз","flush":"змити воду","pants_up":"натягнути штани","underpants":"трусики","food":"їжа","speak":"говорити","breathe":"дихати","suitcase":"валіза","airplane":"літак","calendar":"календар","morning":"ранок","night":"ніч"},
+"h_s":"Кольори і папір","colour":"Кольори","col_g":"Зелений","col_b":"Синій","col_o":"Помаранчевий","col_p":"Фіолетовий","col_k":"Чорно-білий",
+"colHint":"Чорно-білий варіант економить фарбу, а фігури можна розфарбувати.","paper":"Папір","pLetter":"Letter","reset":"Скинути всі налаштування",
+"ariaT":"Жетонна дошка. Жетонів: {n}. Нагорода: {x}","ariaTok":"Жетони для вирізання","ariaR":"Таблиця заохочень «{x}»: {y}","ariaC":"Грамота «{x}»: {y}","ariaD":"Зворотний відлік: {x}. Клітинок: {n}",
+"credit":"Піктограми: Серхіо Палао. Джерело: ARASAAC (arasaac.org). Ліцензія: CC BY-NC-SA. Власник: Уряд Арагону (Іспанія).",
+"helpTitle":"Як користуватися жетонною дошкою і таблицею заохочень",
+"helpA":"<h3>Навіщо вони</h3><p>Жетонна дошка показує дитині, скільки ще лишилося до бажаного: за кожне зусилля — жетон, а повна дошка означає нагороду. Таблиця заохочень з наліпками робить те саме протягом тижня: для чищення зубів, горщика чи прийому ліків. Грамота «У мене вийшло!» відзначає щось складне, як-от аналіз крові чи першу ніч у лікарні, а зворотний відлік допомагає побачити, коли настане важливий день. Картинки допомагають дітям, яким зображення зрозуміліші за слова.</p><h3 id=\"help-how\">Як зробити</h3><ol><li>Оберіть угорі, що зробити. Приклад на аркуші — лише початок.</li><li>Торкніться картинки, щоб змінити її, а тоді оберіть іншу в бібліотеці, знайдіть в ARASAAC або додайте своє фото.</li><li>За бажанням впишіть ім’я дитини. Воно лишається на цьому пристрої і ніколи не потрапляє в посилання.</li><li>Завантажте PDF або надрукуйте. Скопіюйте посилання, щоб поділитися таким самим аркушем.</li></ol><h3>Як користуватися жетонною дошкою</h3><ul><li>Дайте дитині самій обрати нагороду — те, чого вона справді хоче саме зараз.</li><li>Почніть з небагатьох жетонів (3–5), щоб нагорода приходила швидко. Додавайте більше, лише коли стане легко.</li><li>Давайте жетон одразу після зусилля й кажіть, за що: «Черевики вже на ногах!»</li><li>Ніколи не забирайте зароблений жетон.</li><li>Коли дошка повна, одразу дайте нагороду і почніть знову.</li><li>Використовуйте її для того, що потребує зусиль, а не для «спокійної поведінки», коли дитина засмучена: тоді їй потрібна допомога, а не мета.</li><li>Якщо з дитиною працює фахівець чи вчитель, запитайте, як вони користуються жетонами, щоб удома й у школі було однаково.</li></ul><h3>Таблиці, грамоти, відлік</h3><ul><li>Святкуйте зроблене, а не торгуйтеся: «Ліки випито — клеїмо наліпку!» замість «Якщо вип’єш, отримаєш…».</li><li>У грамоті назвіть зусилля і те, як дитина впоралася, а не «за те, що не плакав» чи «був слухняним».</li><li>Малюкам починайте відлік лише за кілька днів. Дати можуть змінитися — передрукуйте, коли треба.</li></ul>",
+"helpB":"<h3 id=\"help-print\">Друк, ламінування, липучки</h3><ul><li>Друкуйте в масштабі 100% («Фактичний розмір»), а не «Припасувати до сторінки», щоб жетони збігалися з колами.</li><li>Щільний папір або ламінування продовжать дошці життя. На заламінованій таблиці замість наліпок можна малювати маркером, що стирається.</li><li>М’яку частину липучки приклейте на кола дошки, а жорстку — на зворот жетонів.</li><li>Дрібними жетонами можна вдавитися. Для дитини, яка тягне речі до рота, беріть великі жетони (одна дошка на сторінці) або фігури для заповнення.</li></ul><h3 id=\"help-faq\">Запитання</h3><details><summary>Це безкоштовно?</summary><p>Так, без реєстрації й реклами. Піктограми створив Серхіо Палао для ARASAAC, ліцензія CC BY-NC-SA: їх можна друкувати й поширювати для некомерційного використання, залишаючи рядок з авторством унизу кожної сторінки.</p></details><details><summary>Де зберігається ім’я дитини?</summary><p>Лише в цьому браузері на цьому пристрої. Воно нікуди не надсилається і не потрапляє в посилання. Кнопка «Видалити все збережене на цьому пристрої» прибирає ім’я, ваші фото й налаштування.</p></details><details><summary>Мої фото кудись завантажуються?</summary><p>Ні. Фото лишаються на цьому пристрої і не потрапляють у посилання.</p></details><details><summary>Скільки жетонів брати?</summary><p>Здебільшого починають з 3–5. Якщо дитина втрачає інтерес, перш ніж дошка заповниться, зменште кількість жетонів або оберіть бажанішу нагороду.</p></details><details><summary>Чи потрібен фахівець, щоб користуватися жетонною дошкою?</summary><p>Ні, багато родин роблять її самі. Це лише один зі способів заохочення, і він пасує не кожній дитині й не кожній ситуації. Якщо дитина займається з поведінковим аналітиком, ерготерапевтом чи логопедом, вони допоможуть її пристосувати.</p></details>"
+},
+"ru":{
+"h1":"Жетонная доска, таблица поощрений и грамоты",
+"lede":"Жетонные доски, таблицы с наклейками, грамоты «У меня получилось!» и обратный отсчёт для печати — с картинками для детей, которым они нужны. Для дома, школы и больницы. Бесплатно, без регистрации.",
+"modesLegend":"Что сделать",
+"m_t":"Жетонная доска","m_r":"Таблица поощрений","m_c":"Грамота","m_d":"Обратный отсчёт",
+"md_t":"от 3 до 10 жетонов","md_r":"наклейки по дням","md_c":"«У меня получилось!»","md_d":"дни до важного дня",
+"mInfo_t":"Жетонная доска: ребёнок получает жетон за каждое усилие, а полная доска — это награда, которую он выбрал.",
+"mInfo_r":"Таблица поощрений: задания с картинками сбоку, дни сверху, кружок для каждой наклейки или галочки.",
+"mInfo_c":"Грамота: отметить, что ребёнок сделал и как справился.",
+"mInfo_d":"Обратный отсчёт: клеточки с числами, чтобы зачёркивать по одной каждый день до важного дня.",
+"pdf":"Скачать PDF","print":"Печать","copy":"Скопировать ссылку","printS":"Печать","copyS":"Ссылка",
+"previewAria":"Предпросмотр листа","loading":"Загружаем картинки…","libFail":"Не удалось загрузить подборку картинок. Проверьте интернет и обновите страницу.",
+"prep":"Готовим страницу {n} из {m}…",
+"nPages":{"one":"{n} страница","few":"{n} страницы","many":"{n} страниц","other":"{n} страницы"},"pageNo":"Страница {n} из {m}","sheetAria":"Страница {n} из {m}: {x}",
+"saved":"Сохранено: «{f}». При печати выберите «Фактический размер» (100%), а не «Подогнать по размеру страницы».",
+"printTip":"В окне печати выберите «Фактический размер» (100%), а не «Подогнать по размеру страницы», чтобы жетоны совпадали с кружками.",
+"copied":"Ссылка скопирована. По ней откроется такой же лист.","copiedName":"Имени ребёнка в ссылке нет: оно остаётся на этом устройстве.","copiedPh":"Ваших фото тоже нет: тот, кто откроет ссылку, увидит пустое место.",
+"copyFail":"Не получилось скопировать. Скопируйте адрес из адресной строки браузера.",
+"eLib":"Не удалось загрузить модуль PDF. Проверьте интернет и попробуйте ещё раз.","eGen":"Не получилось сделать PDF. Попробуйте ещё раз.","eImg":"Часть картинок не загрузилась, на их месте пусто. Проверьте интернет и попробуйте ещё раз.",
+"fromLink":"Открыт лист по ссылке. Если здесь был ваш лист, его можно вернуть.",
+"undo":"Вернуть как было","undone":"Вернули как было.","resetDone":"Все настройки сброшены.","tplApplied":"Поставлено: «{x}».",
+"removed":"Удалено: «{x}».","added":"Добавлено: «{x}».","replaced":"Картинка поставлена: «{x}».","moved":"«{x}» теперь на месте {n} из {m}.","cleared":"Все задания убраны.",
+"full":"В таблице помещается не больше {n} заданий. Удалите одно или нажмите на картинку в списке, чтобы заменить её.",
+"h_t":"Жетонная доска","tHead":"Слова над наградой","tReward":"Награда: ради чего ребёнок старается","tRewardPic":"Сменить картинку награды",
+"tRewardHint":"Нажмите на картинку, а потом выберите другую ниже или добавьте своё фото. Выберите то, чего ребёнок действительно хочет прямо сейчас.",
+"tN":"Сколько жетонов","tLook":"Жетоны","look_star":"Звёздочки","look_smile":"Смайлики","look_num":"Цифры","look_pic":"Картинка",
+"tTokPic":"Сменить картинку жетонов","tTokHint":"Нажмите, чтобы выбрать картинку для жетонов в библиотеке ниже, или добавьте своё фото любимого героя или игрушки.",
+"tSp":"Места на доске","sp_v":"Пустые кружки","sp_m":"Фигуры для заполнения","tipSpQ":"Что выбрать?",
+"tipSp":"Пустые кружки — для вырезанных жетонов на липучках: доской можно пользоваться снова и снова. Фигуры можно раскрасить, отметить галочкой или заклеить наклейкой, ничего не вырезая.",
+"tSheet":"Добавить страницу жетонов для вырезания","tLay":"Досок на странице","lay1":"Одна","lay2":"Две (по пол-листа)",
+"name":"Имя ребёнка (необязательно)","nameHint":"Хранится только в этом браузере на этом устройстве. Его нет в ссылке, и оно никуда не отправляется.","nameShow":"Напечатать имя на листе",
+"del":"Удалить всё сохранённое на этом устройстве","delAsk":"Удалить имя, ваши фото и настройки, сохранённые на этом устройстве?","delYes":"Удалить","delNo":"Оставить",
+"delDone":"Удалено. Эта страница больше ничего не хранит на этом устройстве.",
+"workFor":"Я работаю за:","tokHead":"Жетоны: вырежьте по пунктирным линиям.","choke":"Мелкие детали: ими можно подавиться. Держите жетоны подальше от детей, которые тянут предметы в рот.","drawHere":"Нарисуй или приклей сюда картинку",
+"h_r":"Таблица поощрений","tplLabel":"Начать с шаблона (заменит задания)",
+"r_morning":"Утро","r_bedtime":"Перед сном","r_potty":"Горшок","r_teeth":"Зубы","r_medicine":"Лекарства","r_treatment":"Процедуры",
+"rt_morning":"Моё утро","rt_bedtime":"Перед сном","rt_potty":"Учусь ходить на горшок","rt_teeth":"Чищу зубы","rt_medicine":"Время принимать лекарство","rt_treatment":"Мои ежедневные процедуры","rt_def":"Моя таблица",
+"rTitle":"Заголовок","titleHint":"Оставьте пустым, если заголовок не нужен.","rRows":"Задания","nRows":{"one":"{n} задание","few":"{n} задания","many":"{n} заданий","other":"{n} задания"},
+"rowsHint":"Нажмите на картинку, чтобы сменить её. Пишите в поле, чтобы изменить слова.",
+"rEmpty":"Заданий пока нет: в таблице будут пустые строки, чтобы вписать от руки. Добавьте задания из картинок ниже.","rClear":"Убрать все задания",
+"rowAria":"Задание {n}","up":"Выше: {x}","down":"Ниже: {x}","remove":"Удалить: {x}","changePic":"Сменить картинку: {x}","noLabel":"без подписи",
+"rCols":"Столбцы","cols_w":"Дни недели","cols_n":"С номерами","rWs":"Неделя начинается с","ws_su":"воскресенья","ws_mo":"понедельника",
+"rN":"Сколько столбцов","less":"Меньше","more":"Больше","rCell":"Места","cell_c":"Кружочки","cell_s":"Квадратики",
+"rGoal":"Цель внизу таблицы","rGoalN":"Сколько наклеек","rGoalT":"Награда","rGoalPic":"Сменить картинку награды",
+"goalLead":{"one":"Когда у меня будет {n} наклейка:","few":"Когда у меня будет {n} наклейки:","many":"Когда у меня будет {n} наклеек:","other":"Когда у меня будет {n} наклейки:"},"goalDef":"поход на детскую площадку",
+"medNote":"Эта таблица только отмечает, что сделано. Она не говорит, что и сколько давать: следуйте инструкциям, которые вам дали.",
+"orient":"Ориентация","o_l":"Альбомная","o_p":"Книжная",
+"lk":{"teethAM":"Почистить зубы утром","teethPM":"Почистить зубы вечером","medAM":"Лекарство утром","medPM":"Лекарство вечером","exercises":"Мои упражнения","pottySit":"Посидеть на горшке"},
+"h_c":"Грамота","cTitleL":"Заголовок","cForL":"Что ребёнок сделал",
+"ti_did":"У меня получилось!","ti_brave":"Грамота за смелость","ti_effort":"Отличное старание!","ti_star":"Звезда смелости",
+"fc_blood":"Анализ крови","fc_vaccine":"Прививка","fc_night":"Первая ночь в больнице","fc_dentist":"Стоматолог","fc_potty":"Горшок","fc_food":"Новая еда","fc_new":"Что-то новое","fc_feel":"Рассказ о чувствах","fc_scared":"Несмотря на страх","fc_school":"Первый день в школе",
+"fo_blood":"за смелость на анализе крови","fo_vaccine":"за смелость на прививке","fo_night":"за первую ночь в больнице","fo_dentist":"за поход к стоматологу","fo_potty":"за успехи с горшком","fo_food":"за смелость попробовать новую еду","fo_new":"за смелость попробовать что-то новое","fo_feel":"за честный рассказ о своих чувствах","fo_scared":"за смелость, даже когда страшно","fo_school":"за первый день в школе",
+"cForHint":"Назовите, что ребёнок сделал и как справился. Хвалите усилия, а не «не плакал» или «был послушным».",
+"cPic":"Картинка","cPicAria":"Сменить картинку грамоты","cDate":"Дата","dm_t":"Сегодня","dm_p":"Выбрать","dm_b":"От руки","cDateAria":"Дата на грамоте",
+"cSig":"Строки для подписи","sg_0":"Нет","cSigCap1":"Подпись под строкой 1","cSigCap2":"Подпись под строкой 2","sig":"Подпись","sigPh":"например, Моя медсестра","dateCap":"Дата",
+"h_d":"Обратный отсчёт","dEvent":"Важный день",
+"ev_surgery":"День операции","ev_home":"Едем домой","ev_birthday":"Мой день рождения","ev_school":"Идём в школу","ev_grandma":"Приезжает бабушка","ev_trip":"Поездка","ev_last":"Последний день лечения",
+"dPicAria":"Сменить картинку важного дня","dN":"Сколько дней","dU":"Считать","u_d":"Дни","u_s":"Ночки","tipUQ":"Дни или ночки?",
+"tipU":"Малышам часто проще считать ночки, чем дни: одна ночка — это одна ночь перед важным днём.",
+"dDate":"Дата важного дня (необязательно)","dDateHint":"На каждой клеточке будет день недели и дата.","dDateClear":"Убрать дату",
+"head_d":"Считаем дни","head_s":"Считаем ночки","dInstr":"Каждый день зачёркивай или раскрашивай одну клеточку.",
+"addH":"Картинки","q":"Найти картинку","qPh":"например, мороженое","qHint":"Ищем в нашей подборке и во всей библиотеке ARASAAC.",
+"catsLabel":"Разделы подборки","catCh":"Награды и праздники","searching":"Ищем в ARASAAC…","found":"Нашлось: {n}","fromArasaac":"Ещё из ARASAAC",
+"noRes":"Ничего не нашлось. Попробуйте другое, более простое слово, или добавьте своё фото.","offline":"Поиск ARASAAC сейчас недоступен, показаны только картинки из подборки.",
+"addAria":"Добавить: {x}","putAria":"Поставить: {x}","cancel":"Отмена","photo":"Своё фото","textOnly":"Только текст","noPic":"Без картинки",
+"photoHint":"Фото остаётся на этом устройстве: оно никуда не загружается и не попадает в ссылку.","photoErr":"Не получилось открыть этот файл как картинку.",
+"photoMissing":"Некоторых фото нет на этом устройстве, поэтому на их месте пусто.","photoMem":"Фото не поместились в память браузера и пропадут, когда вы закроете страницу.",
+"tg_rw":"Нажмите на картинку, чтобы сделать её наградой.","tg_tok":"Нажмите на картинку, чтобы поставить её на жетоны.","tg_add":"Нажмите на картинку, чтобы добавить её как задание.","tg_row":"Нажмите на картинку, чтобы заменить «{x}».","tg_gp":"Нажмите на картинку для награды внизу таблицы.","tg_pic":"Нажмите на картинку, чтобы поставить её на грамоту.","tg_ep":"Нажмите на картинку для важного дня.",
+"px":{"star":"звезда","trophy":"кубок","medal":"медаль","prize":"приз","diploma":"грамота","well_done":"молодец","exercise":"упражнения","celebrate":"праздновать","party":"праздник","applaud":"хлопать","proud":"гордость","brave":"смелость","sticker":"наклейка","birthday":"день рождения","ice_cream":"мороженое","toy":"игрушка","teddy":"мишка","bubbles":"мыльные пузыри","cartoon":"мультики","game":"игра","swim":"плавать","sit_toilet":"сесть на унитаз","flush":"смыть воду","pants_up":"надеть штаны","underpants":"трусики","food":"еда","speak":"говорить","breathe":"дышать","suitcase":"чемодан","airplane":"самолёт","calendar":"календарь","morning":"утро","night":"ночь"},
+"h_s":"Цвета и бумага","colour":"Цвета","col_g":"Зелёный","col_b":"Синий","col_o":"Оранжевый","col_p":"Фиолетовый","col_k":"Чёрно-белый",
+"colHint":"Чёрно-белый вариант экономит краску, а фигуры можно раскрасить.","paper":"Бумага","pLetter":"Letter","reset":"Сбросить все настройки",
+"ariaT":"Жетонная доска. Жетонов: {n}. Награда: {x}","ariaTok":"Жетоны для вырезания","ariaR":"Таблица поощрений «{x}»: {y}","ariaC":"Грамота «{x}»: {y}","ariaD":"Обратный отсчёт: {x}. Клеточек: {n}",
+"credit":"Пиктограммы: Серхио Палао. Источник: ARASAAC (arasaac.org). Лицензия: CC BY-NC-SA. Владелец: Правительство Арагона (Испания).",
+"helpTitle":"Как пользоваться жетонной доской и таблицей поощрений",
+"helpA":"<h3>Зачем они</h3><p>Жетонная доска показывает ребёнку, сколько ещё осталось до желанного: за каждое усилие — жетон, а полная доска означает награду. Таблица поощрений с наклейками делает то же самое в течение недели: для чистки зубов, горшка или приёма лекарств. Грамота «У меня получилось!» отмечает что-то трудное, например анализ крови или первую ночь в больнице, а обратный отсчёт помогает увидеть, когда наступит важный день. Картинки помогают детям, которым изображения понятнее слов.</p><h3 id=\"help-how\">Как сделать</h3><ol><li>Выберите вверху, что сделать. Пример на листе — только начало.</li><li>Нажмите на картинку, чтобы сменить её, и выберите другую в библиотеке, найдите в ARASAAC или добавьте своё фото.</li><li>Если хотите, впишите имя ребёнка. Оно остаётся на этом устройстве и никогда не попадает в ссылку.</li><li>Скачайте PDF или распечатайте. Скопируйте ссылку, чтобы поделиться таким же листом.</li></ol><h3>Как пользоваться жетонной доской</h3><ul><li>Дайте ребёнку самому выбрать награду — то, чего он действительно хочет прямо сейчас.</li><li>Начните с небольшого числа жетонов (3–5), чтобы награда приходила быстро. Добавляйте, только когда станет легко.</li><li>Давайте жетон сразу после усилия и говорите, за что: «Ботинки уже на ногах!»</li><li>Никогда не отбирайте заработанный жетон.</li><li>Когда доска заполнена, сразу дайте награду и начните заново.</li><li>Используйте её для того, что требует усилий, а не для «спокойного поведения», когда ребёнок расстроен: тогда ему нужна помощь, а не цель.</li><li>Если с ребёнком занимается специалист или учитель, спросите, как они используют жетоны, чтобы дома и в школе было одинаково.</li></ul><h3>Таблицы, грамоты, отсчёт</h3><ul><li>Празднуйте сделанное, а не торгуйтесь: «Лекарство выпито — клеим наклейку!» вместо «Если выпьешь, получишь…».</li><li>В грамоте назовите усилие и то, как ребёнок справился, а не «за то, что не плакал» или «был послушным».</li><li>Малышам начинайте отсчёт лишь за несколько дней. Даты могут измениться — перепечатайте, когда нужно.</li></ul>",
+"helpB":"<h3 id=\"help-print\">Печать, ламинирование, липучки</h3><ul><li>Печатайте в масштабе 100% («Фактический размер»), а не «Подогнать по размеру страницы», чтобы жетоны совпадали с кружками.</li><li>Плотная бумага или ламинирование продлят доске жизнь. На заламинированной таблице вместо наклеек можно рисовать стираемым маркером.</li><li>Мягкую часть липучки приклейте на кружки доски, а жёсткую — на обратную сторону жетонов.</li><li>Мелкими жетонами можно подавиться. Для ребёнка, который тянет предметы в рот, берите крупные жетоны (одна доска на странице) или фигуры для заполнения.</li></ul><h3 id=\"help-faq\">Вопросы</h3><details><summary>Это бесплатно?</summary><p>Да, без регистрации и рекламы. Пиктограммы созданы Серхио Палао для ARASAAC, лицензия CC BY-NC-SA: их можно печатать и распространять в некоммерческих целях, сохраняя строку с авторством внизу каждой страницы.</p></details><details><summary>Где хранится имя ребёнка?</summary><p>Только в этом браузере на этом устройстве. Оно никуда не отправляется и не попадает в ссылку. Кнопка «Удалить всё сохранённое на этом устройстве» стирает имя, ваши фото и настройки.</p></details><details><summary>Мои фото куда-то загружаются?</summary><p>Нет. Фото остаются на этом устройстве и не попадают в ссылку.</p></details><details><summary>Сколько жетонов брать?</summary><p>Чаще всего начинают с 3–5. Если ребёнок теряет интерес, не дойдя до конца, уменьшите число жетонов или выберите более желанную награду.</p></details><details><summary>Нужен ли специалист, чтобы пользоваться жетонной доской?</summary><p>Нет, многие семьи делают её сами. Это лишь один из способов поощрения, и он подходит не каждому ребёнку и не для каждой ситуации. Если ребёнок занимается с поведенческим аналитиком, эрготерапевтом или логопедом, они помогут её приспособить.</p></details>"
+}
+}
+</script>
+
+<script>{
+const L=JSON.parse(document.getElementById('i18n').textContent),LANG=document.documentElement.lang;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const KEY='almerico:charts',NKEY='almerico:charts:name',PKEY='almerico:charts:photos';
+const MODES=['t','r','c','d'],PALK=['g','b','o','p','k'];
+const IMG=(id,s)=>`https://static.arasaac.org/pictograms/${id}/${id}_${s||500}.png`;
+const API='https://api.arasaac.org/v1/pictograms/';
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(s,o)=>String(s).replace(/\{(\w+)\}/g,(m,k)=>k in o?o[k]:m);
+const PR=new Intl.PluralRules(LANG);
+const pl=(f,n)=>fmt(f[PR.select(n)]||f.other,{n:n.toLocaleString(LANG)});
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const f2=n=>+(+n).toFixed(2);
+const own=(o,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(o,k);
+const norm=s=>String(s||'').toLocaleLowerCase(LANG).replace(/ё/g,'е').replace(/[’ʼ`]/g,"'").replace(/\s+/g,' ').trim();
+const capF=s=>{s=String(s||'');const i=s.search(/\p{L}/u);return i<0?s:s.slice(0,i)+s.charAt(i).toLocaleUpperCase(LANG)+s.slice(i+1)};
+const str=(v,n)=>typeof v==='string'?v.replace(/[\u0000-\u001f]/g,' ').slice(0,n):null;
+
+/* pictures this page adds to the shared selection (/assets/visual/pictos.json); labels are in i18n "px" */
+const XP={star:4644,trophy:3162,medal:3128,prize:26845,diploma:27724,well_done:11599,celebrate:16649,party:7099,applaud:4563,proud:31408,brave:36163,sticker:35425,
+  birthday:3087,ice_cream:3348,toy:9813,teddy:4945,bubbles:6945,cartoon:8089,game:2501,swim:6568,sit_toilet:10177,flush:10184,pants_up:10180,underpants:2303,
+  food:4610,speak:6517,breathe:34377,suitcase:2931,airplane:6924,calendar:32488,morning:25704,night:26997,exercise:10156};
+/* shared pictures that also make good rewards, shown in the rewards section */
+const REWARDS=['playground','park','pool','tablet','tv','music','read','play','draw','paint','snack','hug','friend','grandma','go_out','walk','library'];
+
+/* templates and presets */
+const MAXROWS=8;
+const TPL_R={
+  morning:['wake_up','toilet','wash_hands','get_dressed','breakfast','brush_teeth'],
+  bedtime:['bath','pajamas','brush_teeth','toilet','read','sleep'],
+  potty:[{r:'sit_toilet',k:'pottySit'},'flush','pants_up','wash_hands'],
+  teeth:[{r:'brush_teeth',k:'teethAM'},{r:'brush_teeth',k:'teethPM'}],
+  medicine:[{r:'medicine',k:'medAM'},{r:'medicine',k:'medPM'},'water'],
+  treatment:['medicine',{r:'exercise',k:'exercises'},'water','rest']
+};
+const MED_TPL=new Set(['medicine','treatment']),MEDK=new Set(['medicine','syrup','injection','iv','vaccine']);
+const CTI=['did','brave','effort','star'];
+const CFO={blood:'blood_test',vaccine:'vaccine',night:'hospital_bed',dentist:'dentist',potty:'toilet',food:'food',new:'star',feel:'speak',scared:'brave',school:'school'};
+const DEV={surgery:'operation',home:'home',birthday:'birthday',school:'school',grandma:'grandma',trip:'suitcase',last:'celebrate'};
+const tplRows=k=>(TPL_R[k]||[]).map(x=>typeof x==='string'?{r:x}:{...x});
+
+/* ---------- state ---------- */
+const PAPER={letter:{w:215.9,h:279.4,n:L.pLetter},a4:{w:210,h:297,n:'A4'}};
+const defPaper=()=>{try{return /^America\//.test(Intl.DateTimeFormat().resolvedOptions().timeZone)?'letter':'a4'}catch(e){return 'a4'}};
+const defWS=()=>LANG==='en'?'su':'mo';
+const ITEM=/^([a-z_]{1,24}|a\d{1,7}|p:[a-z0-9]{4,16}|)$/;
+function cleanItem(x,def){
+  if(typeof x==='string')x={r:x};
+  if(!x||typeof x!=='object'||typeof x.r!=='string'||!ITEM.test(x.r))return def===undefined?null:def;
+  const o={r:x.r},t=str(x.t,80);if(t!=null)o.t=t;
+  if(own(L.lk,x.k))o.k=x.k;
+  return o;
+}
+function modeDefault(m){
+  switch(m){
+    case 't':return {hd:null,rw:{r:'playground'},n:5,look:'star',tok:{r:'star'},sp:'v',sheet:true,lay:1,nm:true};
+    case 'r':return {tpl:'morning',tt:null,rows:tplRows('morning'),cols:'w',n:10,ws:defWS(),cell:'c',goal:true,gn:10,gt:null,gp:{r:'playground'},o:'l',nm:true};
+    case 'c':return {ti:'did',tt:null,fo:'blood',ft:null,pic:{r:CFO.blood},dm:'t',dt:'',sg:1,s1:null,s2:null};
+    case 'd':return {ev:'birthday',et:null,ep:{r:DEV.birthday},n:7,u:'s',dt:'',o:'l',nm:true};
+  }
+}
+const int=(v,a,b,d)=>{v=Math.round(+v);return Number.isFinite(v)&&v>=a&&v<=b?v:d};
+const day=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&!isNaN(Date.parse(v+'T00:00:00Z'))?v:'';
+const txt=(x,k,n,d)=>!(k in x)?d:x[k]===null?null:(str(x[k],n)??d);
+function cleanMode(m,x){
+  const d=modeDefault(m);if(!x||typeof x!=='object')return d;
+  const o={...d},b=k=>{if(k in x)o[k]=!!x[k]};
+  if(m==='t'){
+    o.hd=txt(x,'hd',60,d.hd);if('rw' in x)o.rw=cleanItem(x.rw,d.rw);o.n=int(x.n,3,10,d.n);
+    if(['star','smile','num','pic'].includes(x.look))o.look=x.look;
+    if('tok' in x)o.tok=cleanItem(x.tok,d.tok);
+    if(x.sp==='v'||x.sp==='m')o.sp=x.sp;
+    b('sheet');b('nm');o.lay=+x.lay===2?2:1;
+  }else if(m==='r'){
+    if(x.tpl===null||own(TPL_R,x.tpl))o.tpl=x.tpl;
+    o.tt=txt(x,'tt',60,d.tt);
+    if(Array.isArray(x.rows))o.rows=x.rows.slice(0,MAXROWS).map(v=>cleanItem(v)).filter(Boolean);
+    if(x.cols==='w'||x.cols==='n')o.cols=x.cols;
+    o.n=int(x.n,3,14,d.n);
+    if(x.ws==='su'||x.ws==='mo')o.ws=x.ws;
+    if(x.cell==='c'||x.cell==='s')o.cell=x.cell;
+    b('goal');b('nm');o.gn=int(x.gn,1,99,d.gn);o.gt=txt(x,'gt',80,d.gt);
+    if('gp' in x)o.gp=cleanItem(x.gp,d.gp);
+    if(x.o==='l'||x.o==='p')o.o=x.o;
+  }else if(m==='c'){
+    if(CTI.includes(x.ti))o.ti=x.ti;o.tt=txt(x,'tt',60,d.tt);
+    if(own(CFO,x.fo))o.fo=x.fo;o.ft=txt(x,'ft',120,d.ft);
+    if('pic' in x)o.pic=cleanItem(x.pic,d.pic);
+    if(['t','p','b'].includes(x.dm))o.dm=x.dm;o.dt=day(x.dt);
+    o.sg=int(x.sg,0,2,d.sg);o.s1=txt(x,'s1',40,d.s1);o.s2=txt(x,'s2',40,d.s2);
+  }else{
+    if(own(DEV,x.ev))o.ev=x.ev;o.et=txt(x,'et',60,d.et);
+    if('ep' in x)o.ep=cleanItem(x.ep,d.ep);
+    o.n=int(x.n,1,31,d.n);if(x.u==='d'||x.u==='s')o.u=x.u;o.dt=day(x.dt);
+    if(x.o==='l'||x.o==='p')o.o=x.o;b('nm');
+  }
+  return o;
+}
+function cleanState(x){
+  const d={mode:'t',paper:defPaper(),col:'g',m:{}};
+  if(x&&typeof x==='object'){
+    if(MODES.includes(x.mode))d.mode=x.mode;
+    if(x.paper==='letter'||x.paper==='a4')d.paper=x.paper;
+    if(PALK.includes(x.col))d.col=x.col;
+  }
+  for(const m of MODES)d.m[m]=cleanMode(m,x&&x.m&&x.m[m]);
+  return d;
+}
+/* the child's name lives in NAME only: never in S, so never in the link */
+let S=cleanState(null),NAME='',PHOTOS=Object.create(null),LIB=null,READY=false,TARGET=null,UNDO=null,CAT='ch',LINKUNDO=null,SUSPEND=false;
+const cur=()=>S.m[S.mode];
+
+/* link: the current mode only, as base64url JSON (safe in every messenger) */
+function b64e(s){const b=new TextEncoder().encode(s);let bin='';for(let i=0;i<b.length;i+=8192)bin+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function b64d(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const bin=atob(s);return new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0)))}
+const hashNow=()=>'#c1='+b64e(JSON.stringify({m:S.mode,p:S.paper,c:S.col,d:cur()}));
+function fromHash(){
+  const m=location.hash.match(/^#c1=([A-Za-z0-9_-]{4,})/);if(!m)return false;
+  let x;try{x=JSON.parse(b64d(m[1]))}catch(e){return false}
+  if(!x||!MODES.includes(x.m))return false;
+  S.mode=x.m;if(x.p==='letter'||x.p==='a4')S.paper=x.p;if(PALK.includes(x.c))S.col=x.c;
+  S.m[x.m]=cleanMode(x.m,x.d);return true;
+}
+function load(){
+  let st=null;try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+  S=cleanState(st);const prev=JSON.stringify(S.m);
+  try{NAME=str(localStorage.getItem(NKEY)||'',40)||''}catch(e){}
+  try{const p=JSON.parse(localStorage.getItem(PKEY)||'{}');if(p&&typeof p==='object')for(const k in p)if(/^[a-z0-9]{4,16}$/.test(k)&&/^data:image\/(jpeg|png|webp);base64,/.test(p[k]))PHOTOS[k]=p[k]}catch(e){}
+  if(fromHash()){const m=S.mode,ws=JSON.stringify(JSON.parse(prev)[m]);if(ws!==JSON.stringify(S.m[m])&&ws!==JSON.stringify(modeDefault(m)))LINKUNDO={mode:m,data:ws}}
+}
+let saveT=0;
+function persist(){
+  clearTimeout(saveT);
+  saveT=setTimeout(()=>{
+    if(!SUSPEND)try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+    const h=hashNow();
+    try{if(location.hash!==h)history.replaceState(null,'',h)}catch(e){}
+    $$('.langs a').forEach(a=>{a.href=a.href.split('#')[0]+h});
+  },250);
+}
+function saveName(){try{if(NAME)localStorage.setItem(NKEY,NAME);else localStorage.removeItem(NKEY)}catch(e){}}
+let photoWarned=false;
+function usedItems(){const a=[];for(const m of MODES){const d=S.m[m];a.push(...[d.rw,d.tok,d.gp,d.pic,d.ep].filter(Boolean));if(d.rows)a.push(...d.rows)}return a}
+function savePhotos(){
+  const keep={};for(const it of usedItems())if(it.r.startsWith('p:')&&PHOTOS[it.r.slice(2)])keep[it.r.slice(2)]=PHOTOS[it.r.slice(2)];
+  try{localStorage.setItem(PKEY,JSON.stringify(keep))}catch(e){if(!photoWarned){photoWarned=true;note(L.photoMem)}}
+}
+
+/* ---------- pictures ---------- */
+const PURL=Object.create(null);
+function photoURL(id){
+  if(PURL[id])return PURL[id];
+  const d=PHOTOS[id];if(!d)return '';
+  try{const [h,b]=d.split(','),bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);PURL[id]=URL.createObjectURL(new Blob([u],{type:h.slice(5,h.indexOf(';'))}))}catch(e){PURL[id]=d}
+  return PURL[id];
+}
+const srcURL=(src,size)=>src.type==='a'?IMG(src.id,size):photoURL(src.id);
+function info(it){
+  it=it||{r:''};
+  const e=LIB&&LIB.byKey[it.r];let src=null;
+  if(e)src={type:'a',id:e.id};
+  else if(/^a\d+$/.test(it.r))src={type:'a',id:+it.r.slice(1)};
+  else if(it.r.startsWith('p:')&&PHOTOS[it.r.slice(2)])src={type:'p',id:it.r.slice(2)};
+  const def=it.k&&own(L.lk,it.k)?L.lk[it.k]:(e?e[LANG]||'':'');
+  return {src,e,def,label:it.t!=null?it.t:def,missing:it.r.startsWith('p:')&&!PHOTOS[it.r.slice(2)]};
+}
+const nameOf=inf=>inf.label||inf.def||L.noLabel;
+
+/* ---------- text measuring ---------- */
+const FONT='Andika',UIF='Golos Text',LH=1.16;
+const mc=document.createElement('canvas').getContext('2d');
+let CAP=.7;const WC=new Map();
+function measureInit(){WC.clear();mc.font=`700 100px "${FONT}"`;const m=mc.measureText('H');if(m.actualBoundingBoxAscent)CAP=m.actualBoundingBoxAscent/100}
+function tw(s,wt,fs,f){const k=wt+(f||FONT)+'|'+s;let w=WC.get(k);if(w==null){mc.font=`${wt} 100px "${f||FONT}"`;w=mc.measureText(s).width/100;WC.set(k,w)}return w*fs}
+/* in Russian, Ukrainian and French a one- or two-letter word stays with the next one */
+function glue(words){
+  if(LANG==='en'||words.length<2)return words;
+  const out=[];let carry='';
+  words.forEach((w,i)=>{const t=carry?carry+' '+w:w;if([...w].length<=2&&i<words.length-1)carry=t;else{out.push(t);carry=''}});
+  return out;
+}
+function wrap(text,wt,fs,maxW,maxL,f){
+  const words=glue(String(text).split(/\s+/).filter(Boolean));if(!words.length)return [];
+  for(const w of words)if(tw(w,wt,fs,f)>maxW)return null;
+  const lines=[];let c='';
+  for(const w of words){const n=c?c+' '+w:w;if(tw(n,wt,fs,f)<=maxW)c=n;else{lines.push(c);c=w}}
+  if(c)lines.push(c);
+  if(lines.length>maxL)return null;
+  if(lines.length===2&&words.length>2){let best=null;
+    for(let i=1;i<words.length;i++){const a=words.slice(0,i).join(' '),b=words.slice(i).join(' '),wa=tw(a,wt,fs,f),wb=tw(b,wt,fs,f);if(wa<=maxW&&wb<=maxW){const m=Math.max(wa,wb);if(!best||m<best.m)best={m,l:[a,b]}}}
+    if(best)return best.l}
+  return lines;
+}
+function fitT(t,wt,fs,maxW,maxH,maxL,f){
+  t=String(t||'').trim();if(!t)return {a:[],s:fs,h:0};
+  let s=fs;
+  for(let i=0;i<34;i++,s*=.94){const a=wrap(t,wt,s,maxW,maxL,f);if(!a)continue;const h=a.length*s*LH;if(h<=maxH)return {a,s,h}}
+  s=Math.min(fs,maxH/LH);const w=tw(t,wt,s,f);if(w>maxW)s*=maxW/w;
+  return {a:[t],s,h:s*LH};
+}
+function textOps(o,F,x,y,w,h,opt){
+  const {a='middle',wt=700,fill=C.ink,f,v='middle'}=opt||{};
+  let cy=v==='top'?y:v==='bottom'?y+h-F.h:y+(h-F.h)/2;
+  const tx=a==='start'?x:a==='end'?x+w:x+w/2;
+  for(const s of F.a){o.push({k:'t',x:tx,y:cy+F.s*LH/2+CAP*F.s/2,s,fs:F.s,wt,fill,a,f});cy+=F.s*LH}
+}
+
+/* ---------- sheet layout, in millimetres ---------- */
+const M=12,CRED=7;
+const C={ink:'#1d2522',ink2:'#46514c',line:'#39433f',soft:'#b3bbb7',grey:'#8b9490',g2:'#6b7571',cut:'#8b9490',muted:'#5d6762',foot:'#67706c',faint:'#c9cfcc',tint:'#f6f4ee',rule:'#c3cbc7'};
+const PAL={g:{a:'#2b6a54',s:'#e4efe8',f:'#a9c9b8'},b:{a:'#2f5fa8',s:'#e3ecf8',f:'#adc2e4'},o:{a:'#b5541a',s:'#fbe8da',f:'#ebbd9c'},p:{a:'#7a48a3',s:'#efe5f6',f:'#ccb5df'},k:{a:'#1d2522',s:'#ffffff',f:'#c9cfcc'}};
+const GOLD={f:'#f7c531',s:'#a87900'},SUN={f:'#ffd84a',s:'#a87900',e:'#3a2f12'};
+const P=()=>PAL[S.col],BW=()=>S.col==='k';
+const newPage=()=>({ops:[],desc:''});
+function rrc(x,y,w,h,tl,tr,br,bl){
+  const a=(r,ex,ey)=>r?`A${f2(r)} ${f2(r)} 0 0 1 ${f2(ex)} ${f2(ey)}`:'';
+  return `M${f2(x+tl)} ${f2(y)}H${f2(x+w-tr)}${a(tr,x+w,y+tr)}V${f2(y+h-br)}${a(br,x+w-br,y+h)}H${f2(x+bl)}${a(bl,x,y+h-bl)}V${f2(y+tl)}${a(tl,x+tl,y)}Z`;
+}
+const circ=(cx,cy,r,o)=>({k:'r',x:cx-r,y:cy-r,w:2*r,h:2*r,r,...o});
+function starD(cx,cy,R,ri){let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?ri:R;d+=(i?'L':'M')+f2(cx+r*Math.cos(a))+' '+f2(cy+r*Math.sin(a))}return d+'Z'}
+const starOp=(cx,cy,R,plain,sw)=>({k:'path',d:starD(cx,cy,R,R*.42),fill:plain||BW()?'#fff':GOLD.f,stroke:plain?C.g2:BW()?C.ink:GOLD.s,sw:sw||.5,lc:1});
+function smileyOps(o,cx,cy,R,fill){
+  const st=fill?SUN.s:(BW()?C.ink:C.g2),ec=fill?SUN.e:st;
+  o.push(circ(cx,cy,R,{fill:fill?SUN.f:'#fff',stroke:st,sw:clamp(R*.045,.4,.9)}));
+  o.push(circ(cx-R*.33,cy-R*.2,R*.1,{fill:ec}));o.push(circ(cx+R*.33,cy-R*.2,R*.1,{fill:ec}));
+  o.push({k:'path',d:`M${f2(cx-R*.46)} ${f2(cy+R*.14)}Q${f2(cx)} ${f2(cy+R*.7)} ${f2(cx+R*.46)} ${f2(cy+R*.14)}`,fill:'none',stroke:ec,sw:R*.09,lc:1});
+}
+const numOp=(cx,cy,R,n,fill)=>{const fs=R*(n>9?.82:.98);return {k:'t',x:cx,y:cy+CAP*fs/2,s:String(n),fs,wt:700,fill,a:'middle'}};
+/* one token. style: 'slot' (empty circle for Velcro), 'ghost' (outline to fill in), 'full' (cut-out token) */
+function tokenOps(o,cx,cy,R,md,idx,style){
+  const pa=P(),bw=BW();
+  if(style==='slot'){
+    o.push(circ(cx,cy,R,{fill:bw?'#fff':pa.s,stroke:bw?C.grey:pa.f,sw:.45}));
+    if(md.look==='num')o.push(numOp(cx,cy,R*.8,idx,bw?C.faint:pa.f));
+    return;
+  }
+  const ghost=style==='ghost',edge=ghost?C.grey:(bw?C.ink:pa.a),ew=ghost?.4:.6;
+  if(md.look==='num'){
+    o.push(circ(cx,cy,R*.96,{fill:ghost||bw?'#fff':pa.a,stroke:edge,sw:ew}));
+    o.push(numOp(cx,cy,R*.9,idx,ghost?C.faint:bw?C.ink:'#fff'));
+    return;
+  }
+  if(md.look==='smile'){smileyOps(o,cx,cy,R*.96,!ghost&&!bw);return}
+  if(md.look==='pic'){
+    const inf=info(md.tok);
+    if(inf.src){
+      o.push(circ(cx,cy,R*.96,{fill:'#fff'}));
+      if(inf.src.type==='p')o.push({k:'i',x:cx-R*.96,y:cy-R*.96,w:R*1.92,h:R*1.92,src:inf.src,fit:'cover',clip:'c',op:ghost?.35:1});
+      else{const s=R*1.36;o.push({k:'i',x:cx-s/2,y:cy-s/2,w:s,h:s,src:inf.src,op:ghost?.35:1})}
+      o.push(circ(cx,cy,R*.96,{fill:'none',stroke:edge,sw:ew}));
+      return;
+    }
+  }
+  o.push(circ(cx,cy,R*.96,{fill:'#fff',stroke:edge,sw:ew}));
+  o.push(starOp(cx,cy+R*.05,R*.74,ghost,ghost?.5:.55));
+}
+/* a picture in a box with its words below; an empty picture leaves a space to draw in */
+function cardOps(p,x,y,w,h,inf,opt){
+  opt=opt||{};const o=p.ops,r=clamp(Math.min(w,h)*.06,2,4.5);
+  o.push({k:'r',x,y,w,h,r,fill:'#fff',stroke:opt.stroke||C.line,sw:opt.sw||.5});
+  const pad=clamp(Math.min(w,h)*.07,2,5),lab=capF(inf.label||'');
+  const labH=lab?clamp(h*.2,5,24):0;
+  const ph=h-2*pad-(labH?labH+pad*.3:0),side=Math.max(3,Math.min(ph,w-2*pad));
+  const px=x+(w-side)/2,py=y+pad+(ph-side)/2;
+  if(inf.src)o.push({k:'i',x:px,y:py,w:side,h:side,src:inf.src,fit:inf.src.type==='p'?'cover':'contain'});
+  else{o.push({k:'r',x:px,y:py,w:side,h:side,r:3,fill:'none',stroke:C.soft,sw:.35,dash:[1.6,1.4]});
+    const F=fitT(L.drawHere,400,clamp(side*.075,2.4,4.2),side*.8,side*.6,3,UIF);textOps(o,F,px+side*.1,py,side*.8,side,{wt:400,fill:C.muted,f:UIF})}
+  if(lab){const F=fitT(lab,700,opt.fs||labH*.62,w-2*pad,labH,2);textOps(o,F,x+pad,y+h-pad-labH,w-2*pad,labH,{})}
+  if(opt.id)o.push({k:'hit',x,y,w,h,id:opt.id});
+}
+/* the child's name in a pill, right-aligned at xr; returns its width */
+function nameTag(p,xr,y,h,maxW){
+  const nm=NAME.trim();if(!nm)return 0;
+  const F=fitT(nm,700,h*.55,maxW-h*.9,h*.9,1),w=Math.min(maxW,tw(F.a[0]||'',700,F.s)+h*.95),x=xr-w;
+  p.ops.push({k:'r',x,y,w,h,r:h/2,fill:'#fff',stroke:P().a,sw:.5});
+  textOps(p.ops,F,x,y,w,h,{});p.ops.push({k:'hit',x,y,w,h,id:'name'});
+  return w;
+}
+function gridFit(n,aw,ah,g,maxD){let best=null;for(let r=1;r<=Math.min(n,5);r++){const c=Math.ceil(n/r),D=Math.min((aw-(c-1)*g)/c,(ah-(r-1)*g)/r,maxD);if(!best||D>best.D+.5)best={r,c,D}}return best}
+
+/* token board: reward card plus a row or grid of token spaces; returns the token diameter */
+function boardOps(p,bx,by,bw,bh,md,side){
+  const pa=P(),o=p.ops;
+  o.push({k:'r',x:bx,y:by,w:bw,h:bh,r:6,fill:'#fff',stroke:pa.a,sw:1});
+  const pad=clamp(Math.min(bw,bh)*.055,5,10),ix=bx+pad,iy=by+pad,iw=bw-2*pad,ih=bh-2*pad;
+  const g=clamp(Math.min(iw,ih)*.04,3,6),tg=clamp(Math.min(iw,ih)*.045,3.5,7);
+  const head=capF(md.hd!=null?md.hd:L.workFor),rw=info(md.rw),nm=md.nm&&NAME.trim();
+  let ax,ay,aw,ah,grid=null;
+  if(side){
+    const lw=Math.min(ih*.8,iw*(md.n>6?.36:.42)),hh=head?clamp(ih*.17,10,20):0;
+    if(head){const F=fitT(head,700,hh*.42,lw,hh,2);textOps(o,F,ix,iy,lw,hh,{fill:pa.a});o.push({k:'hit',x:ix,y:iy,w:lw,h:hh,id:'hd'})}
+    const cy=iy+(head?hh+g*.6:0);
+    cardOps(p,ix,cy,lw,iy+ih-cy,rw,{stroke:pa.a,sw:.7,id:'rw'});
+    ax=ix+lw+g*2;aw=ix+iw-ax;ay=iy;ah=ih;
+    if(nm){const th=clamp(ih*.11,7,11);nameTag(p,ix+iw,iy,th,aw);ay+=th+g;ah-=th+g}
+  }else{
+    const th=nm?clamp(ih*.07,7,11):0,nw=nm?nameTag(p,ix+iw,iy,th,iw*.3):0;
+    const hh=head?clamp(ih*.1,10,18):0;
+    if(head){const mw=iw-2*(nw?nw+g:0),F=fitT(head,700,hh*.62,mw,hh,1);textOps(o,F,ix+(iw-mw)/2,iy,mw,hh,{fill:pa.a});o.push({k:'hit',x:ix+(iw-mw)/2,y:iy,w:mw,h:hh,id:'hd'})}
+    const y=iy+Math.max(hh,th)+g,avail=iy+ih-y;
+    let best=null;
+    for(let r=1;r<=2;r++){const c=Math.ceil(md.n/r);let D=Math.min((iw-(c-1)*tg)/c,52),rh=avail-(r*D+(r-1)*tg)-g*1.5;
+      if(rh<avail*.42){D=Math.max(10,(avail*.58-g*1.5-(r-1)*tg)/r);rh=avail-(r*D+(r-1)*tg)-g*1.5}
+      if(!best||D>best.D+.5)best={r,c,D,rh}}
+    const cw=Math.min(iw*.55,best.rh*.95);
+    cardOps(p,ix+(iw-cw)/2,y,cw,best.rh,rw,{stroke:pa.a,sw:.7,id:'rw'});
+    ax=ix;aw=iw;ay=y+best.rh+g*1.5;ah=iy+ih-ay;grid=best;
+  }
+  if(!grid)grid=gridFit(md.n,aw,ah,tg,48);
+  const {r,c,D}=grid,R=D/2,tH=r*D+(r-1)*tg,y0=ay+(ah-tH)/2;
+  for(let i=0;i<md.n;i++){
+    const row=Math.floor(i/c),inRow=row<r-1?c:md.n-(r-1)*c,col=i-row*c,rowW=inRow*D+(inRow-1)*tg,x0=ax+(aw-rowW)/2;
+    tokenOps(o,x0+col*(D+tg)+R,y0+row*(D+tg)+R,R,md,i+1,md.sp==='v'?'slot':'ghost');
+  }
+  o.push({k:'hit',x:ax,y:ay,w:aw,h:ah,id:'tok'});
+  return D;
+}
+function layT(md,W,H){
+  const p=newPage(),bh0=H-2*M-CRED+3;let D;
+  if(md.lay===1)D=boardOps(p,M,M,W-2*M,bh0,md,false);
+  else{const gap=10,bh=(bh0-gap)/2;D=boardOps(p,M,M,W-2*M,bh,md,true);boardOps(p,M,M+bh+gap,W-2*M,bh,md,true);
+    p.ops.push({k:'l',x1:M-4,y1:M+bh+gap/2,x2:W-M+4,y2:M+bh+gap/2,stroke:C.cut,sw:.3,dash:[2.2,1.6]})}
+  p.desc=fmt(L.ariaT,{n:md.n,x:capF(info(md.rw).label)||'—'});
+  const pages=[p];
+  if(md.sheet)pages.push(tokenSheet(md,W,H,D));
+  return pages;
+}
+/* a page of tokens the size of the board's circles, with cut lines */
+function tokenSheet(md,W,H,D){
+  const p=newPage(),o=p.ops,headH=8,chokeH=10,cell=D+clamp(D*.22,5,9);p.desc=L.ariaTok;
+  textOps(o,fitT(L.tokHead,400,3.6,W-2*M,6,1,UIF),M,M,W-2*M,6,{wt:400,fill:C.muted,f:UIF});
+  const top=M+headH,bottom=H-M-CRED+3-chokeH,aw=W-2*M,ah=bottom-top;
+  const cols=Math.max(1,Math.floor((aw+.01)/cell)),rows=Math.max(1,Math.floor((ah+.01)/cell));
+  let count=cols*rows;if(md.look==='num'&&count>=md.n)count=Math.floor(count/md.n)*md.n;
+  const ur=Math.ceil(count/cols),lastN=count-(ur-1)*cols,gx=M+(aw-cols*cell)/2,gy=top+(ah-ur*cell)/2;
+  const cut={stroke:C.cut,sw:.3,dash:[2.2,1.6]},ext=4,inRow=r=>r<0||r>=ur?0:(r===ur-1?lastN:cols);
+  for(let r=0;r<=ur;r++){const span=Math.max(inRow(r-1),inRow(r)),y=gy+r*cell;o.push({k:'l',x1:gx-ext,y1:y,x2:gx+span*cell+ext,y2:y,...cut})}
+  for(let c=0;c<=cols;c++){const nr=c<=lastN?ur:ur-1;if(!nr)continue;const x=gx+c*cell;o.push({k:'l',x1:x,y1:gy-ext,x2:x,y2:gy+nr*cell+ext,...cut})}
+  for(let j=0;j<count;j++)tokenOps(o,gx+(j%cols+.5)*cell,gy+(Math.floor(j/cols)+.5)*cell,D/2,md,j%md.n+1,'full');
+  o.push({k:'hit',x:gx,y:gy,w:cols*cell,h:ur*cell,id:'tok'});
+  textOps(o,fitT(L.choke,400,3.2,W-2*M,chokeH-2,2,UIF),M,bottom+1,W-2*M,chokeH-1,{wt:400,fill:C.ink2,f:UIF});
+  return p;
+}
+
+/* reward chart: tasks down the side, days or numbers across, a circle or square per cell */
+function dayHeads(ws){
+  const st=ws==='su'?0:1,ds=Array.from({length:7},(_,i)=>new Date(Date.UTC(2023,0,1+st+i)));
+  const f=o=>new Intl.DateTimeFormat(LANG,{...o,timeZone:'UTC'});
+  return {long:ds.map(d=>capF(f({weekday:'long'}).format(d))),short:ds.map(d=>capF(f({weekday:'short'}).format(d)))};
+}
+function layR(md,W,H){
+  const p=newPage(),o=p.ops,pa=P(),bw=BW(),x0=M,w0=W-2*M;let y=M;
+  const title=capF(md.tt!=null?md.tt:(md.tpl?L['rt_'+md.tpl]:L.rt_def)),nm=md.nm&&NAME.trim(),bandH=clamp(H*.085,13,20);
+  if(title||nm){
+    o.push({k:'r',x:x0,y,w:w0,h:bandH,r:4,fill:bw?'#fff':pa.s,stroke:bw?C.ink:null,sw:.5});
+    const th=bandH*.62,nw=nm?nameTag(p,x0+w0-bandH*.19,y+(bandH-th)/2,th,w0*.3):0;
+    if(title){const mw=w0-2*(nw?nw+6:6),F=fitT(title,700,bandH*.5,mw,bandH*.92,1);textOps(o,F,x0+(w0-mw)/2,y,mw,bandH,{fill:bw?C.ink:pa.a});o.push({k:'hit',x:x0+(w0-mw)/2,y,w:mw,h:bandH,id:'tt'})}
+    y+=bandH+5;
+  }
+  const rows=md.rows.length?md.rows.map((it,i)=>({inf:info(it),i})):[null,null,null,null];
+  const med=MED_TPL.has(md.tpl)||md.rows.some(it=>MEDK.has(it.r));
+  const noteH=med?8:0,goalH=md.goal?clamp(H*.1,15,24):0;
+  const bottom=H-M-CRED+3-noteH-(goalH?goalH+5:0);
+  const nC=md.cols==='w'?7:md.n,labW=clamp(w0*(nC>9?.24:W<H?.36:.3),40,85),cw=(w0-labW)/nC,headH=clamp(H*.055,8,12);
+  const rh=Math.min((bottom-y-headH)/rows.length,42),tH=headH+rh*rows.length,last=rows.length-1;
+  o.push({k:'r',x:x0,y,w:w0,h:tH,r:3,fill:'#fff'});
+  if(!bw)rows.forEach((r,i)=>{if(i%2)o.push({k:'path',d:rrc(x0,y+headH+i*rh,w0,rh,0,0,i===last?3:0,i===last?3:0),fill:C.tint})});
+  let heads;
+  if(md.cols==='w'){const dh=dayHeads(md.ws),fs=headH*.48,mn=a=>Math.min(...a.map(s=>fitT(s,700,fs,cw-2,headH*.9,1).s));heads=mn(dh.long)>=fs*.82?dh.long:dh.short}
+  else heads=Array.from({length:nC},(_,j)=>String(j+1));
+  heads.forEach((s,j)=>textOps(o,fitT(s,700,headH*.48,cw-2,headH*.9,1),x0+labW+j*cw+1,y,cw-2,headH,{fill:bw?C.ink:pa.a}));
+  const lc=bw?C.grey:C.rule,strong=bw?C.ink:pa.a;
+  for(let i=1;i<rows.length;i++)o.push({k:'l',x1:x0,y1:y+headH+i*rh,x2:x0+w0,y2:y+headH+i*rh,stroke:lc,sw:.3});
+  for(let j=1;j<nC;j++)o.push({k:'l',x1:x0+labW+j*cw,y1:y,x2:x0+labW+j*cw,y2:y+tH,stroke:lc,sw:.3});
+  o.push({k:'l',x1:x0,y1:y+headH,x2:x0+w0,y2:y+headH,stroke:strong,sw:.5});
+  o.push({k:'l',x1:x0+labW,y1:y,x2:x0+labW,y2:y+tH,stroke:strong,sw:.5});
+  const pp=clamp(rh*.1,1.2,3),side=Math.min(rh-2*pp,labW*.38),fs0=clamp(rh*.24,2.8,6);
+  const cells=rows.map(r=>{if(!r)return null;const lx=x0+pp*1.4+(r.inf.src?side+pp*1.4:0);return {lab:capF(r.inf.label),lx,mw:x0+labW-pp*1.4-lx}});
+  const fits=cells.filter(c=>c&&c.lab&&c.mw>4).map(c=>fitT(c.lab,700,fs0,c.mw,rh-2*pp,3).s),fsR=fits.length?Math.min(...fits):fs0;
+  rows.forEach((r,i)=>{
+    const ry=y+headH+i*rh,c=cells[i];
+    if(!r){o.push({k:'l',x1:x0+4,y1:ry+rh*.7,x2:x0+labW-4,y2:ry+rh*.7,stroke:C.soft,sw:.3,dash:[1.2,1.2]});return}
+    if(r.inf.src)o.push({k:'i',x:x0+pp*1.4,y:ry+(rh-side)/2,w:side,h:side,src:r.inf.src,fit:r.inf.src.type==='p'?'cover':'contain'});
+    if(c.lab&&c.mw>4)textOps(o,fitT(c.lab,700,fsR,c.mw,rh-2*pp,3),c.lx,ry,c.mw,rh,{a:'start'});
+    o.push({k:'hit',x:x0,y:ry,w:labW,h:rh,id:'row:'+r.i});
+  });
+  const d=Math.min(cw,rh)*.7;
+  rows.forEach((r,i)=>{const cy=y+headH+(i+.5)*rh;for(let j=0;j<nC;j++){const cx=x0+labW+(j+.5)*cw;
+    o.push(md.cell==='c'?circ(cx,cy,d/2,{fill:'#fff',stroke:C.grey,sw:.4}):{k:'r',x:cx-d/2,y:cy-d/2,w:d,h:d,r:clamp(d*.12,.8,2.5),fill:'#fff',stroke:C.grey,sw:.4})}});
+  o.push({k:'r',x:x0,y,w:w0,h:tH,r:3,fill:'none',stroke:strong,sw:.7});
+  y+=tH;
+  if(md.goal){
+    y+=5;
+    o.push({k:'r',x:x0,y,w:w0,h:goalH,r:4,fill:bw?'#fff':pa.s,stroke:strong,sw:.5});
+    const gi=info(md.gp),pp=goalH*.12,side=goalH-2*pp,sr=goalH*.32;
+    o.push(starOp(x0+pp+sr,y+goalH/2+sr*.05,sr,false,.5));
+    const tx=x0+pp*2+2*sr;let tx2=x0+w0-pp;
+    if(gi.src){o.push({k:'i',x:tx2-side,y:y+pp,w:side,h:side,src:gi.src,fit:gi.src.type==='p'?'cover':'contain'});tx2-=side+pp}
+    const gt=capF(md.gt!=null?md.gt:L.goalDef),mw=tx2-tx,F1=fitT(pl(L.goalLead,md.gn),400,goalH*.24,mw,goalH*.34,1),F2=fitT(gt,700,goalH*.3,mw,goalH*.5,2);
+    const ty=y+(goalH-F1.h-F2.h)/2;
+    textOps(o,F1,tx,ty,mw,F1.h,{a:'start',wt:400,fill:C.ink2});
+    if(gt)textOps(o,F2,tx,ty+F1.h,mw,F2.h,{a:'start'});
+    o.push({k:'hit',x:x0,y,w:w0,h:goalH,id:'gp'});
+    y+=goalH;
+  }
+  if(med)textOps(o,fitT(L.medNote,400,2.9,w0,noteH-2,2,UIF),x0,y+2,w0,noteH-2,{wt:400,fill:C.ink2,f:UIF});
+  p.desc=fmt(L.ariaR,{x:title,y:md.rows.map(it=>capF(info(it).label)).filter(Boolean).join(', ')});
+  return [p];
+}
+
+/* certificate, landscape */
+function dateText(md){
+  if(md.dm==='b')return '';
+  const f=new Intl.DateTimeFormat(LANG,{dateStyle:'long',timeZone:'UTC'});
+  if(md.dm==='p')return md.dt?f.format(new Date(Date.parse(md.dt+'T00:00:00Z'))):'';
+  const d=new Date();return f.format(new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())));
+}
+function layC(md,W,H){
+  const p=newPage(),o=p.ops,pa=P(),bw=BW(),oh=H-2*M-CRED+3,ow=W-2*M;
+  o.push({k:'r',x:M,y:M,w:ow,h:oh,r:6,fill:bw?'#fff':pa.s,stroke:pa.a,sw:1.2});
+  const b=7,ix=M+b,iy=M+b,iw=ow-2*b,ih=oh-2*b;
+  o.push({k:'r',x:ix,y:iy,w:iw,h:ih,r:4,fill:'#fff',stroke:pa.a,sw:.5});
+  const sr=clamp(ih*.035,4,6.5);
+  for(const [cx,cy] of [[ix+sr*1.8,iy+sr*1.8],[ix+iw-sr*1.8,iy+sr*1.8],[ix+sr*1.8,iy+ih-sr*1.8],[ix+iw-sr*1.8,iy+ih-sr*1.8]])o.push(starOp(cx,cy,sr,false,.45));
+  const cx0=ix+sr*4,cw=iw-sr*8;
+  const title=capF(md.tt!=null?md.tt:L['ti_'+md.ti]),forT=md.ft!=null?md.ft:L['fo_'+md.fo],pic=info(md.pic),nm=NAME.trim();
+  const blocks=[];
+  if(title)blocks.push(['t',ih*.17]);
+  if(pic.src)blocks.push(['p',ih*.27]);
+  blocks.push(['n',ih*.13]);
+  if(forT.trim())blocks.push(['f',ih*.15]);
+  blocks.push(['b',ih*.16]);
+  const top=iy+sr*1.2,bot=iy+ih-sr*1.2,sum=blocks.reduce((a,x)=>a+x[1],0),gap=Math.max(1.5,(bot-top-sum)/(blocks.length+1));
+  let y=top+gap;
+  for(const [k,h] of blocks){
+    if(k==='t'){textOps(o,fitT(title,700,h*.66,cw,h,2),cx0,y,cw,h,{fill:bw?C.ink:pa.a});o.push({k:'hit',x:cx0,y,w:cw,h,id:'tt'})}
+    else if(k==='p'){const x=cx0+(cw-h)/2,ph=pic.src.type==='p';
+      o.push({k:'i',x,y,w:h,h,src:pic.src,fit:ph?'cover':'contain',clip:ph?'c':null});
+      if(ph)o.push(circ(x+h/2,y+h/2,h/2,{fill:'none',stroke:pa.a,sw:.6}));
+      o.push({k:'hit',x,y,w:h,h,id:'pic'})}
+    else if(k==='n'){const lw=cw*.62,lx=cx0+(cw-lw)/2;
+      if(nm)textOps(o,fitT(nm,700,h*.72,lw,h*.95,1),lx,y,lw,h*.95,{});
+      o.push({k:'l',x1:lx,y1:y+h,x2:lx+lw,y2:y+h,stroke:C.grey,sw:.4});o.push({k:'hit',x:lx,y,w:lw,h,id:'name'})}
+    else if(k==='f'){textOps(o,fitT(forT,400,h*.36,cw*.9,h,2),cx0+cw*.05,y,cw*.9,h,{wt:400});o.push({k:'hit',x:cx0,y,w:cw,h,id:'ft'})}
+    else{
+      const cols=['d'];for(let i=1;i<=md.sg;i++)cols.push('s'+i);
+      const n=cols.length,bwid=Math.min(cw/n-10,78),sp=(cw-n*bwid)/(n+1),ly=y+h*.62;
+      cols.forEach((c,i)=>{const bx=cx0+sp+i*(bwid+sp),val=c==='d'?dateText(md):'',cap=c==='d'?L.dateCap:(md[c]!=null?md[c]:L.sig);
+        if(val)textOps(o,fitT(val,400,h*.22,bwid,h*.4,1),bx,y,bwid,ly-y-1,{wt:400,v:'bottom'});
+        o.push({k:'l',x1:bx,y1:ly,x2:bx+bwid,y2:ly,stroke:C.ink2,sw:.4});
+        if(cap)textOps(o,fitT(cap,400,h*.16,bwid,h*.3,1,UIF),bx,ly+1.2,bwid,h*.3,{wt:400,fill:C.muted,f:UIF,v:'top'});
+        if(c==='d')o.push({k:'hit',x:bx,y,w:bwid,h,id:'date'})});
+    }
+    y+=h+gap;
+  }
+  p.desc=fmt(L.ariaC,{x:title,y:forT});
+  return [p];
+}
+
+/* countdown: N numbered squares, then the big day */
+function layD(md,W,H){
+  const p=newPage(),o=p.ops,pa=P(),bw=BW(),x0=M,w0=W-2*M,strong=bw?C.ink:pa.a;let y=M;
+  const hh=clamp(H*.17,24,42),ev=info(md.ep),lab=capF(md.et!=null?md.et:L['ev_'+md.ev]);
+  let tx=x0;
+  if(ev.src){const pp=hh*.08;o.push({k:'r',x:x0,y,w:hh,h:hh,r:4,fill:'#fff',stroke:strong,sw:.7});
+    o.push({k:'i',x:x0+pp,y:y+pp,w:hh-2*pp,h:hh-2*pp,src:ev.src,fit:ev.src.type==='p'?'cover':'contain'});o.push({k:'hit',x:x0,y,w:hh,h:hh,id:'ep'});tx+=hh+6}
+  const nm=md.nm&&NAME.trim(),nw=nm?nameTag(p,x0+w0,y,clamp(hh*.3,7,11),w0*.3)+5:0;
+  textOps(o,fitT(L['head_'+md.u],700,hh*.24,x0+w0-nw-tx,hh*.34,1),tx,y,x0+w0-nw-tx,hh*.36,{a:'start',fill:strong});
+  if(lab){textOps(o,fitT(lab,700,hh*.4,x0+w0-tx,hh*.62,2),tx,y+hh*.36,x0+w0-tx,hh*.64,{a:'start'});o.push({k:'hit',x:tx,y:y+hh*.36,w:x0+w0-tx,h:hh*.64,id:'et'})}
+  y+=hh+7;
+  const instrH=7,ah=H-M-CRED+3-instrH-y,kc=md.n+1,g=clamp(Math.min(w0,ah)*.025,2.5,5);
+  let best=null;for(let c=1;c<=kc;c++){const r=Math.ceil(kc/c),s=Math.min((w0-(c-1)*g)/c,(ah-(r-1)*g)/r,64);if(!best||s>best.s+.05)best={c,r,s}}
+  const {c,r,s}=best,gx=x0+(w0-(c*s+(c-1)*g))/2,gH=r*s+(r-1)*g;
+  const ev0=md.dt?Date.parse(md.dt+'T00:00:00Z'):NaN,dates=!isNaN(ev0);
+  const fW=new Intl.DateTimeFormat(LANG,{weekday:'short',timeZone:'UTC'}),fD=new Intl.DateTimeFormat(LANG,{day:'numeric',month:'short',timeZone:'UTC'});
+  const dl=left=>{if(!dates)return '';const d=new Date(ev0-left*864e5);return capF(fW.format(d))+' '+fD.format(d)};
+  for(let i=0;i<kc;i++){
+    const cx=gx+(i%c)*(s+g),cy=y+Math.floor(i/c)*(s+g),rr=clamp(s*.1,1.5,4),left=md.n-i,dt=dl(left);
+    if(i<md.n){
+      o.push({k:'r',x:cx,y:cy,w:s,h:s,r:rr,fill:'#fff',stroke:strong,sw:.6});
+      const fs=s*.42;textOps(o,{a:[String(left)],s:fs,h:fs*LH},cx,cy,s,dt?s*.76:s,{});
+    }else{
+      o.push({k:'r',x:cx,y:cy,w:s,h:s,r:rr,fill:bw?'#fff':pa.s,stroke:strong,sw:1.3});
+      const ih2=dt?s*.74:s,pp=s*.12,side=ih2-2*pp;
+      if(ev.src)o.push({k:'i',x:cx+(s-side)/2,y:cy+pp,w:side,h:side,src:ev.src,fit:ev.src.type==='p'?'cover':'contain'});
+      else o.push(starOp(cx+s/2,cy+ih2/2,side*.45,false,.6));
+      o.push({k:'hit',x:cx,y:cy,w:s,h:s,id:'ep'});
+    }
+    if(dt)textOps(o,fitT(dt,400,s*.12,s-3,s*.2,1,UIF),cx+1.5,cy+s*.72,s-3,s*.22,{wt:400,fill:C.muted,f:UIF});
+  }
+  textOps(o,fitT(L.dInstr,400,3.4,w0,instrH-1,1,UIF),x0,y+gH+2,w0,instrH-1,{wt:400,fill:C.muted,f:UIF});
+  p.desc=fmt(L.ariaD,{n:md.n,x:lab});
+  return [p];
+}
+
+function footOps(p,W,H,i,n,anyA){
+  const s=(anyA?L.credit+'  ·  ':'')+'almerico.org'+(n>1?`  ·  ${i+1} / ${n}`:'');
+  let fs=2.3;const w=tw(s,400,fs,UIF),mw=W-2*M;if(w>mw)fs*=mw/w;
+  p.ops.push({k:'t',x:W/2,y:H-6.2,s,fs,wt:400,f:UIF,fill:C.foot,a:'middle'});
+}
+function modeItems(md){return [md.rw,md.tok,md.gp,md.pic,md.ep,...(md.rows||[])].filter(Boolean)}
+function layout(){
+  const md=cur(),Pp=PAPER[S.paper],land=S.mode==='t'?md.lay===1:S.mode==='c'?true:md.o==='l';
+  const W=land?Pp.h:Pp.w,H=land?Pp.w:Pp.h;
+  const pages={t:layT,r:layR,c:layC,d:layD}[S.mode](md,W,H);
+  /* the ARASAAC credit goes on every page of a sheet that uses a pictogram */
+  const anyA=pages.some(p=>p.ops.some(o=>o.k==='i'&&o.src.type==='a'));
+  pages.forEach((p,i)=>footOps(p,W,H,i,pages.length,anyA));
+  return {W,H,pages,missing:modeItems(md).some(it=>it.r.startsWith('p:')&&!PHOTOS[it.r.slice(2)])};
+}
+
+/* ---------- renderers: SVG preview and canvas for the PDF ---------- */
+function svgOf(p,W,H,aria,pi){
+  let s=`<svg class="sheet" viewBox="0 0 ${f2(W)} ${f2(H)}" role="img" aria-label="${esc(aria)}" xmlns="http://www.w3.org/2000/svg"><rect width="${f2(W)}" height="${f2(H)}" fill="#fff"/>`,n=0;
+  const paint=o=>`fill="${o.fill||'none'}"${o.stroke?` stroke="${o.stroke}" stroke-width="${f2(o.sw)}"`:''}${o.dash?` stroke-dasharray="${o.dash.join(' ')}"`:''}${o.lc?' stroke-linecap="round" stroke-linejoin="round"':''}`;
+  for(const o of p.ops){
+    if(o.k==='r')s+=`<rect x="${f2(o.x)}" y="${f2(o.y)}" width="${f2(o.w)}" height="${f2(o.h)}" rx="${f2(o.r||0)}" ${paint(o)}/>`;
+    else if(o.k==='path')s+=`<path d="${o.d}" ${paint(o)}/>`;
+    else if(o.k==='l')s+=`<line x1="${f2(o.x1)}" y1="${f2(o.y1)}" x2="${f2(o.x2)}" y2="${f2(o.y2)}" ${paint({...o,fill:null})}/>`;
+    else if(o.k==='i'){
+      let cp='';
+      if(o.clip==='c'){const id=`chc${pi}_${n++}`;s+=`<clipPath id="${id}"><circle cx="${f2(o.x+o.w/2)}" cy="${f2(o.y+o.h/2)}" r="${f2(Math.min(o.w,o.h)/2)}"/></clipPath>`;cp=` clip-path="url(#${id})"`}
+      s+=`<image href="${esc(srcURL(o.src,500))}" x="${f2(o.x)}" y="${f2(o.y)}" width="${f2(o.w)}" height="${f2(o.h)}" preserveAspectRatio="xMidYMid ${o.fit==='cover'?'slice':'meet'}"${o.op!=null&&o.op<1?` opacity="${o.op}"`:''}${cp}/>`;
+    }
+    else if(o.k==='t')s+=`<text x="${f2(o.x)}" y="${f2(o.y)}" font-family="${o.f===UIF?"'Golos Text'":'Andika'},sans-serif" font-weight="${o.wt}" font-size="${+o.fs.toFixed(3)}" fill="${o.fill}"${o.a==='middle'?' text-anchor="middle"':o.a==='end'?' text-anchor="end"':''}>${esc(o.s)}</text>`;
+    else if(o.k==='hit')s+=`<rect class="ch-hit" data-id="${esc(o.id)}" x="${f2(o.x)}" y="${f2(o.y)}" width="${f2(o.w)}" height="${f2(o.h)}" rx="2" fill="transparent"/>`;
+  }
+  return s+'</svg>';
+}
+const skey=src=>src.type+src.id;
+function drawPage(ctx,p,k,imgs){
+  const c=ctx.canvas;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  const stroke=o=>{ctx.lineWidth=o.sw;ctx.strokeStyle=o.stroke;ctx.setLineDash(o.dash||[]);ctx.lineCap=o.lc?'round':'butt';ctx.lineJoin=o.lc?'round':'miter'};
+  for(const o of p.ops){
+    ctx.setTransform(k,0,0,k,0,0);
+    if(o.k==='r'||o.k==='path'){
+      const path=new Path2D(o.k==='r'?rrc(o.x,o.y,o.w,o.h,o.r||0,o.r||0,o.r||0,o.r||0):o.d);
+      if(o.fill&&o.fill!=='none'){ctx.fillStyle=o.fill;ctx.fill(path)}
+      if(o.stroke){stroke(o);ctx.stroke(path)}
+    }else if(o.k==='l'){stroke(o);ctx.beginPath();ctx.moveTo(o.x1,o.y1);ctx.lineTo(o.x2,o.y2);ctx.stroke()}
+    else if(o.k==='i'){
+      const im=imgs.get(skey(o.src));if(!im)continue;
+      const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;
+      ctx.save();ctx.globalAlpha=o.op!=null?o.op:1;
+      if(o.clip==='c'){ctx.beginPath();ctx.arc(o.x+o.w/2,o.y+o.h/2,Math.min(o.w,o.h)/2,0,Math.PI*2);ctx.clip()}
+      if(o.fit==='cover'){const q=Math.max(o.w/iw,o.h/ih),sw=o.w/q,sh=o.h/q;ctx.drawImage(im,(iw-sw)/2,(ih-sh)/2,sw,sh,o.x,o.y,o.w,o.h)}
+      else{const q=Math.min(o.w/iw,o.h/ih),dw=iw*q,dh=ih*q;ctx.drawImage(im,o.x+(o.w-dw)/2,o.y+(o.h-dh)/2,dw,dh)}
+      ctx.restore();
+    }else if(o.k==='t'){
+      ctx.setTransform(1,0,0,1,0,0);ctx.font=`${o.wt} ${o.fs*k}px "${o.f||FONT}"`;
+      ctx.textAlign=o.a==='middle'?'center':o.a==='end'?'right':'left';ctx.textBaseline='alphabetic';ctx.fillStyle=o.fill;ctx.fillText(o.s,o.x*k,o.y*k);
+    }
+  }
+}
+const ICACHE=new Map();
+function loadSrc(src){
+  const key=skey(src);if(ICACHE.has(key))return ICACHE.get(key);
+  const pr=(async()=>{
+    let url;const im=new Image();im.decoding='async';
+    if(src.type==='a'){
+      try{const r=await fetch(IMG(src.id,500),{mode:'cors',credentials:'omit'});if(!r.ok)throw new Error('img');url=URL.createObjectURL(await r.blob())}
+      catch(e){im.crossOrigin='anonymous';url=IMG(src.id,500)}
+    }else url=photoURL(src.id);
+    im.src=url;await im.decode();return im;
+  })().catch(()=>{ICACHE.delete(key);return null});
+  ICACHE.set(key,pr);return pr;
+}
+
+/* ---------- preview ---------- */
+let LAST=null,RAF=0,PREV=[];
+function update(){SUSPEND=false;persist();if(RAF)return;RAF=requestAnimationFrame(()=>{RAF=0;draw()})}
+function draw(){
+  if(!READY)return;
+  const Lo=LAST=layout(),n=Lo.pages.length,box=$('#pages');
+  const html=Lo.pages.map((p,i)=>`<figure class="ch-page" style="--ar:${f2(Lo.W/Lo.H)}">${n>1?`<figcaption class="ch-pno">${esc(fmt(L.pageNo,{n:i+1,m:n}))}</figcaption>`:''}${svgOf(p,Lo.W,Lo.H,fmt(L.sheetAria,{n:i+1,m:n,x:p.desc||''}),i)}</figure>`);
+  if(html.length!==PREV.length||box.querySelector('#wait'))box.innerHTML=html.join('');
+  else html.forEach((h,i)=>{if(h!==PREV[i]){const t=document.createElement('template');t.innerHTML=h;box.children[i].replaceWith(t.content.firstChild)}});
+  PREV=html;
+  box.classList.toggle('multi',n>1);
+  $('#count').textContent=`${pl(L.nPages,n)} · ${PAPER[S.paper].n}`;
+  $('#ch-pagecss').textContent=`@page{size:${f2(Lo.W)}mm ${f2(Lo.H)}mm;margin:0}@media print{body.tool-charts .ch-page .sheet{width:${f2(Lo.W)}mm!important;height:${f2(Lo.H-.6)}mm!important}}`;
+  if(Lo.missing&&!$('#note').textContent)note(L.photoMissing);
+}
+
+/* ---------- status, notes, undo ---------- */
+let STT=0;
+function status(msg,ok,keep){const s=$('#status');clearTimeout(STT);s.textContent=msg||'';s.classList.toggle('ok',!!ok);if(ok&&!keep)STT=setTimeout(()=>{s.textContent=''},7000)}
+const announce=msg=>{const r=$('#res');r.textContent='';setTimeout(()=>{r.textContent=msg},30)};
+function note(msg,undo){
+  const n=$('#note');n.textContent='';if(!msg)return;
+  const t=document.createElement('span');t.textContent=msg;n.appendChild(t);
+  if(undo){UNDO=undo;const b=document.createElement('button');b.type='button';b.className='link-btn';b.textContent=L.undo;b.onclick=doUndo;n.appendChild(b)}else UNDO=null;
+}
+const snapshot=all=>all?{all:JSON.stringify(S)}:{mode:S.mode,data:JSON.stringify(cur())};
+function doUndo(){
+  if(!UNDO)return;
+  if(UNDO.all)S=cleanState(JSON.parse(UNDO.all));else S.m[UNDO.mode]=cleanMode(UNDO.mode,JSON.parse(UNDO.data));
+  UNDO=null;note('');TARGET=defTarget();refreshAll();update();announce(L.undone);
+}
+
+/* ---------- controls ---------- */
+const ICON={
+  up:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+  down:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
+  del:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  photo:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg>',
+  none:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2" stroke-dasharray="3 2.4"/></svg>',
+  pen:'<span class="ch-pen" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg></span>'
+};
+const defTarget=()=>({t:'rw',r:null,c:'pic',d:'ep'})[S.mode];
+const defCat=()=>({t:'ch',r:'routine',c:'ch',d:'places'})[S.mode];
+const TXDEF={hd:()=>L.workFor,tt:()=>S.mode==='r'?(cur().tpl?L['rt_'+cur().tpl]:L.rt_def):L['ti_'+cur().ti],gt:()=>L.goalDef,ft:()=>L['fo_'+cur().fo],s1:()=>L.sig,s2:()=>L.sig,et:()=>L['ev_'+cur().ev]};
+const panel=()=>$(`.ch-panel[data-for="${S.mode}"]`);
+function setRadio(name,v){$$(`input[name="${name}"]`).forEach(r=>{r.checked=r.value===String(v)})}
+function thumbInner(it){const inf=info(it);return (inf.src?`<img src="${esc(srcURL(inf.src,300))}" alt="" width="42" height="42">`:inf.missing?ICON.photo:ICON.none)+ICON.pen}
+function placeName(){const slot=$(`.ch-nameslot[data-m="${S.mode}"]`),box=$('#namebox');if(slot&&box.parentElement!==slot)slot.appendChild(box);$('#nm-row').hidden=S.mode==='c'}
+function syncForm(){
+  const md=cur(),pan=panel();
+  setRadio('mode',S.mode);$('#mdesc').textContent=L['mInfo_'+S.mode];setRadio('paper',S.paper);setRadio('col',S.col);
+  $$('.ch-panel').forEach(el=>{el.hidden=el.dataset.for!==S.mode});
+  placeName();
+  pan.querySelectorAll('input[data-k]').forEach(inp=>{const v=md[inp.dataset.k];
+    if(inp.type==='radio')inp.checked=String(v)===inp.value;else if(inp.type==='checkbox')inp.checked=!!v;else if(document.activeElement!==inp)inp.value=v??''});
+  pan.querySelectorAll('[data-tx]').forEach(inp=>{const k=inp.dataset.tx;if(document.activeElement!==inp)inp.value=md[k]!=null?md[k]:TXDEF[k]()});
+  if(document.activeElement!==$('#name'))$('#name').value=NAME;
+  if(S.mode==='t')$('#t-tok').hidden=md.look!=='pic';
+  if(S.mode==='r'){$('#r-ws-f').hidden=md.cols!=='w';$('#r-n-f').hidden=md.cols!=='n';$('#r-goal-f').hidden=!md.goal}
+  if(S.mode==='c'){$('#c-dt').hidden=md.dm!=='p';$('#c-s1').hidden=md.sg<1;$('#c-s2').hidden=md.sg<2}
+  syncChips();
+}
+function syncChips(){
+  const md=cur();
+  $$('[data-tpl]').forEach(b=>b.setAttribute('aria-pressed',String(S.mode==='r'&&b.dataset.tpl===md.tpl)));
+  $$('[data-cti]').forEach(b=>b.setAttribute('aria-pressed',String(S.mode==='c'&&md.tt==null&&b.dataset.cti===md.ti)));
+  $$('[data-cfo]').forEach(b=>b.setAttribute('aria-pressed',String(S.mode==='c'&&md.ft==null&&b.dataset.cfo===md.fo)));
+  $$('[data-dev]').forEach(b=>b.setAttribute('aria-pressed',String(S.mode==='d'&&md.et==null&&b.dataset.dev===md.ev)));
+}
+function renderSlots(){
+  const md=cur();
+  const set=(id,it,tg,aria)=>{const b=$(id);b.innerHTML=thumbInner(it);b.setAttribute('aria-pressed',String(TARGET===tg));b.setAttribute('aria-label',aria)};
+  if(S.mode==='t'){set('#t-rw-pic',md.rw,'rw',L.tRewardPic);set('#t-tok-pic',md.tok,'tok',L.tTokPic);
+    const inp=$('#t-rw-t'),inf=info(md.rw);if(document.activeElement!==inp)inp.value=inf.label;inp.placeholder=inf.def||''}
+  else if(S.mode==='r'){set('#r-gp-pic',md.gp,'gp',L.rGoalPic);renderRows()}
+  else if(S.mode==='c')set('#c-pic',md.pic,'pic',L.cPicAria);
+  else set('#d-ep-pic',md.ep,'ep',L.dPicAria);
+  syncTarget();
+}
+function rowHTML(it,i,n){
+  const inf=info(it),nm=esc(nameOf(inf));
+  return `<li class="ch-row" data-ix="${i}"><button type="button" class="ch-thumb" data-act="pic" aria-pressed="${TARGET==='row:'+i}" aria-label="${esc(fmt(L.changePic,{x:nameOf(inf)}))}">${thumbInner(it)}</button>`
+    +`<input type="text" data-f="t" value="${esc(inf.label)}" placeholder="${esc(inf.def||'')}" maxlength="80" autocomplete="off" aria-label="${esc(fmt(L.rowAria,{n:i+1}))}">`
+    +`<span class="ch-acts"><button type="button" class="ch-ib" data-act="up" aria-label="${esc(fmt(L.up,{x:nameOf(inf)}))}"${i===0?' disabled':''}>${ICON.up}</button>`
+    +`<button type="button" class="ch-ib" data-act="down" aria-label="${esc(fmt(L.down,{x:nameOf(inf)}))}"${i===n-1?' disabled':''}>${ICON.down}</button>`
+    +`<button type="button" class="ch-ib del" data-act="del" aria-label="${esc(fmt(L.remove,{x:nameOf(inf)}))}">${ICON.del}</button></span></li>`;
+}
+function renderRows(){
+  const md=S.m.r,n=md.rows.length;
+  $('#r-list').innerHTML=md.rows.map((it,i)=>rowHTML(it,i,n)).join('');
+  $('#r-empty').hidden=n>0;$('#r-hint').hidden=n===0;$('#r-clear').hidden=n===0;$('#r-count').textContent=pl(L.nRows,n);
+}
+function focusRow(i,act){
+  const li=$(`#r-list li[data-ix="${i}"]`);if(!li)return;
+  let el=act?li.querySelector(`[data-act="${act}"]`):li.querySelector('input');
+  if(el&&el.disabled)el=li.querySelector(act==='up'?'[data-act="down"]':'[data-act="up"]');
+  if(!el||el.disabled)el=li.querySelector('input');
+  el.focus({preventScroll:!!act});
+}
+const rowTarget=()=>S.mode==='r'&&TARGET&&TARGET.startsWith('row:')&&S.m.r.rows[+TARGET.slice(4)]?+TARGET.slice(4):-1;
+function syncTarget(){
+  const md=cur();let msg,cancel=false;
+  if(S.mode==='t')msg=TARGET==='tok'?L.tg_tok:L.tg_rw;
+  else if(S.mode==='r'){const i=rowTarget();
+    if(TARGET==='gp'){msg=L.tg_gp;cancel=true}else if(i>=0){msg=fmt(L.tg_row,{x:nameOf(info(md.rows[i]))});cancel=true}else{TARGET=null;msg=L.tg_add}}
+  else msg=S.mode==='c'?L.tg_pic:L.tg_ep;
+  $('#target-t').textContent=msg;$('#target-x').hidden=!cancel;
+  const put=!(S.mode==='r'&&TARGET==null);
+  $$('#grid .ch-pic').forEach(b=>b.setAttribute('aria-label',fmt(put?L.putAria:L.addAria,{x:b.textContent})));
+  $('#nopic-t').textContent=S.mode==='r'&&TARGET==null?L.textOnly:L.noPic;
+}
+function refreshAll(){CAT=$('#q').value.trim()?CAT:defCat();syncForm();renderSlots();renderLib()}
+function focusLabel(){
+  const md=cur();
+  if(S.mode==='t'&&TARGET!=='tok'){const i=$('#t-rw-t');i.focus();i.select()}
+  else if(S.mode==='d'){const i=$('#d-et');i.focus()}
+}
+/* put a picture where the target says; a library pick brings its own words, a photo keeps the old words */
+function place(it,keep){
+  const md=cur(),kl=old=>{const inf=info(old),o={r:it.r};if(inf.label)o.t=inf.label;return o};
+  let msg=fmt(L.replaced,{x:nameOf(info(it))}),row=-1;
+  if(S.mode==='t'){if(TARGET==='tok'){md.tok={r:it.r};md.look='pic'}else md.rw=keep?kl(md.rw):it}
+  else if(S.mode==='r'){
+    const i=rowTarget();
+    if(TARGET==='gp'){md.gp={r:it.r};md.goal=true;TARGET=null}
+    else if(i>=0){md.rows[i]=keep?kl(md.rows[i]):it;TARGET=null;row=i}
+    else{if(md.rows.length>=MAXROWS){const m=fmt(L.full,{n:MAXROWS});note(m);announce(m);return false}
+      md.rows.push(keep?{r:it.r,t:''}:it);row=md.rows.length-1;msg=fmt(L.added,{x:nameOf(info(md.rows[row]))})}
+  }
+  else if(S.mode==='c')md.pic={r:it.r};
+  else md.ep={r:it.r};
+  syncForm();renderSlots();update();announce(msg);
+  return {row};
+}
+
+/* ---------- picture library and search ---------- */
+function buildLib(j){
+  const items=[],byKey=Object.create(null),byId=Object.create(null),cats={ch:{[LANG]:L.catCh}};
+  if(j&&Array.isArray(j.items))for(const x of j.items)if(x&&typeof x.key==='string'&&x.id&&!byKey[x.key]){byKey[x.key]=x;byId[x.id]=byId[x.id]||x;items.push(x)}
+  if(j&&j.cats&&typeof j.cats==='object')for(const c in j.cats)if(c!=='ch')cats[c]=j.cats[c];
+  const ex=[];
+  for(const k in XP){const id=XP[k];if(byKey[k])continue;if(byId[id]){byKey[k]=byId[id];continue}
+    const x={key:k,id,cat:'ch',[LANG]:L.px[k]||k};byKey[k]=x;ex.push(x)}
+  const extra=REWARDS.map(k=>byKey[k]).filter(Boolean);
+  LIB={cats,items:[...ex,...items],byKey,ch:[...ex,...extra]};
+}
+function picBtn(e){
+  const put=!(S.mode==='r'&&TARGET==null);
+  return `<button type="button" class="ch-pic" data-r="${esc(e.r)}"${e.t!=null?` data-t="${esc(e.t)}"`:''} aria-label="${esc(fmt(put?L.putAria:L.addAria,{x:e.label}))}"><img src="${IMG(e.id,300)}" alt="" loading="lazy" width="64" height="64"><span>${esc(e.label)}</span></button>`;
+}
+const libEntry=x=>({r:x.key,id:x.id,label:x[LANG]||x.en||x.key});
+function renderCats(){
+  $('#cats').innerHTML=Object.keys(LIB.cats).map(c=>`<button type="button" class="chip" data-cat="${esc(c)}" aria-pressed="${!$('#q').value.trim()&&c===CAT}">${esc((LIB.cats[c]||{})[LANG]||c)}</button>`).join('');
+}
+function renderLib(){
+  if(!LIB)return;
+  const q=$('#q').value.trim();renderCats();
+  if(q)return search(q);
+  $('#res').textContent='';
+  const list=CAT==='ch'?LIB.ch:LIB.items.filter(x=>x.cat===CAT);
+  $('#grid').innerHTML=list.map(x=>picBtn(libEntry(x))).join('');
+}
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;CAT=b.dataset.cat;$('#q').value='';renderLib()});
+$('#grid').addEventListener('click',e=>{
+  const b=e.target.closest('.ch-pic');if(!b)return;
+  const it={r:b.dataset.r};if(b.dataset.t!=null)it.t=b.dataset.t;
+  const res=place(it,false);
+  if(res&&S.mode==='r'&&res.row>=0&&rowTarget()<0&&!$('#q').value.trim()){/* stay in the library to add more */}
+});
+let SQ=0,SAB=null,ST=0;
+$('#q').addEventListener('input',()=>{clearTimeout(ST);ST=setTimeout(renderLib,300)});
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(ST);renderLib()}});
+async function search(q){
+  const my=++SQ,nq=norm(q);
+  const local=LIB.items.filter(x=>[x[LANG],x.en].some(s=>s&&norm(s).includes(nq))).map(libEntry);
+  const grid=$('#grid'),res=$('#res');
+  grid.innerHTML=local.map(picBtn).join('');
+  if(nq.length<2){res.textContent=local.length?fmt(L.found,{n:local.length}):L.noRes;return}
+  res.textContent=L.searching;
+  if(SAB)SAB.abort();SAB=typeof AbortController==='function'?new AbortController():null;
+  const langs=LANG==='uk'?['ru','en']:[LANG];let api=[],failed=false;
+  await Promise.all(langs.map(async l=>{
+    try{const r=await fetch(API+l+'/search/'+encodeURIComponent(q),{signal:SAB&&SAB.signal,credentials:'omit'});
+      if(r.status===404)return;if(!r.ok)throw new Error('api');
+      const j=await r.json();if(Array.isArray(j))api.push(...j)}
+    catch(e){if(!e||e.name!=='AbortError')failed=true}
+  }));
+  if(my!==SQ)return;
+  const seen=new Set(local.map(x=>x.id)),more=[];
+  for(const p of api){
+    const id=+p._id;if(!id||seen.has(id))continue;seen.add(id);
+    const kws=Array.isArray(p.keywords)?p.keywords.map(k=>k&&k.keyword).filter(Boolean):[];
+    const kw=kws.find(k=>norm(k)===nq)||kws.find(k=>norm(k).includes(nq))||kws[0]||q;
+    const label=String(LANG==='uk'?q:kw).slice(0,80);
+    more.push({r:'a'+id,id,label,t:label});if(more.length>=36)break;
+  }
+  if(more.length)grid.insertAdjacentHTML('beforeend',`<p class="ch-gh">${esc(L.fromArasaac)}</p>`+more.map(picBtn).join(''));
+  const total=local.length+more.length;
+  res.textContent=total?fmt(L.found,{n:total})+(failed&&!more.length?' · '+L.offline:''):(failed?L.offline:L.noRes);
+}
+
+/* ---------- own photos, no picture ---------- */
+$('#photoBtn').onclick=()=>$('#photo').click();
+$('#photo').onchange=async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  const url=await shrink(f);if(!url){note(L.photoErr);return}
+  const id=(Math.random().toString(36).slice(2)+'0000000000').replace(/[^a-z0-9]/g,'').slice(0,10);PHOTOS[id]=url;
+  const res=place({r:'p:'+id},true);savePhotos();
+  if(res&&S.mode==='r'&&res.row>=0){const inp=$(`#r-list li[data-ix="${res.row}"] input`);if(inp){inp.focus();inp.select()}}
+  else if(res)focusLabel();
+};
+function shrink(file){
+  return new Promise(res=>{
+    if(!file||!/^image\//.test(file.type||'image/'))return res(null);
+    const u=URL.createObjectURL(file),im=new Image();
+    im.onload=()=>{try{const mx=900,q=Math.min(1,mx/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*q));c.height=Math.max(1,Math.round(im.naturalHeight*q));
+      const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.86))}catch(err){URL.revokeObjectURL(u);res(null)}};
+    im.onerror=()=>{URL.revokeObjectURL(u);res(null)};im.src=u;
+  });
+}
+function noPic(slot){
+  const md=cur(),tg=slot||TARGET;
+  if(S.mode==='r'&&tg==null){
+    if(md.rows.length>=MAXROWS)return note(fmt(L.full,{n:MAXROWS}));
+    md.rows.push({r:'',t:''});renderSlots();update();focusRow(md.rows.length-1);return;
+  }
+  if(S.mode==='t'){if(tg==='tok')md.look='star';else md.rw={r:'',t:info(md.rw).label}}
+  else if(S.mode==='r'){if(tg==='gp')md.gp={r:''};else{const i=rowTarget();if(i>=0)md.rows[i]={r:'',t:info(md.rows[i]).label};TARGET=null}}
+  else if(S.mode==='c')md.pic={r:''};
+  else md.ep={r:''};
+  syncForm();renderSlots();update();
+}
+$('#nopic').onclick=()=>noPic();
+
+/* ---------- events ---------- */
+function goLib(){$('#lib').scrollIntoView({block:'start',behavior:RM.matches?'auto':'smooth'});$('#q').focus({preventScroll:true})}
+function setMode(m){S.mode=m;TARGET=defTarget();if(!$('#q').value.trim())CAT=defCat();note('');syncForm();renderSlots();renderLib();update()}
+$('#app').addEventListener('click',e=>{
+  const t=e.target,md=cur();
+  const tg=t.closest('[data-tg]');
+  if(tg){const v=tg.dataset.tg;TARGET=S.mode==='r'&&TARGET===v?null:v;if(v==='tok'||v==='rw')CAT=$('#q').value.trim()?CAT:'ch';renderSlots();renderLib();if(TARGET)goLib();return}
+  const nb=t.closest('[data-none]');if(nb){noPic(nb.dataset.none);return}
+  const st=t.closest('[data-step]');
+  if(st){const inp=$('#'+st.dataset.tgt),k=inp.dataset.k,v=clamp((md[k]||0)+ +st.dataset.step,+inp.min,+inp.max);md[k]=v;inp.value=v;update();return}
+  const tp=t.closest('[data-tpl]');
+  if(tp){const k=tp.dataset.tpl,snap=snapshot();md.rows=tplRows(k);md.tpl=k;md.tt=null;if(MED_TPL.has(k))md.goal=false;TARGET=null;syncForm();renderSlots();update();note(fmt(L.tplApplied,{x:tp.textContent}),snap);return}
+  const ct=t.closest('[data-cti]');
+  if(ct){md.ti=ct.dataset.cti;md.tt=null;syncForm();update();return}
+  const cf=t.closest('[data-cfo]');
+  if(cf){const k=cf.dataset.cfo,snap=snapshot();md.fo=k;md.ft=null;md.pic={r:CFO[k]};syncForm();renderSlots();update();note(fmt(L.tplApplied,{x:cf.textContent}),snap);return}
+  const dv=t.closest('[data-dev]');
+  if(dv){const k=dv.dataset.dev,snap=snapshot();md.ev=k;md.et=null;md.ep={r:DEV[k]};syncForm();renderSlots();update();note(fmt(L.tplApplied,{x:dv.textContent}),snap);return}
+});
+$('#app').addEventListener('change',e=>{
+  const t=e.target;
+  if(t.name==='mode')return setMode(t.value);
+  if(t.name==='paper'){S.paper=t.value;return update()}
+  if(t.name==='col'){S.col=t.value;return update()}
+  const k=t.dataset.k;if(!k||t.closest('#lib'))return;
+  const md=cur();
+  if(t.type==='checkbox')md[k]=t.checked;
+  else if(t.type==='radio')md[k]=t.hasAttribute('data-num')?+t.value:t.value;
+  else if(t.type==='number'){md[k]=int(t.value,+t.min,+t.max,md[k]);t.value=md[k]}
+  else if(t.type==='date')md[k]=day(t.value);
+  else return;
+  if(S.mode==='c'&&k==='dm'&&md.dm==='p'&&!md.dt){const d=new Date();md.dt=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+  if(k==='look'&&md.look==='pic'&&S.mode==='t'){TARGET='tok';renderSlots()}
+  if(k==='look'&&md.look!=='pic'&&TARGET==='tok'){TARGET='rw';renderSlots()}
+  syncForm();update();
+});
+$('#app').addEventListener('input',e=>{
+  const t=e.target;
+  if(t.id==='name'){NAME=str(t.value,40)||'';saveName();update();return}
+  if(t.dataset.tx){const k=t.dataset.tx,v=str(t.value,+t.maxLength||80)||'';cur()[k]=v===TXDEF[k]()?null:v;syncChips();update();return}
+  if(t.id==='t-rw-t'){const md=cur(),inf=info(md.rw),v=str(t.value,80)||'';md.rw={...md.rw};if(v===inf.def&&!md.rw.r.startsWith('a'))delete md.rw.t;else md.rw.t=v;update();return}
+  if(t.type==='number'&&t.dataset.k){const v=Math.round(+t.value);if(t.value!==''&&Number.isFinite(v)&&v>=+t.min&&v<=+t.max){cur()[t.dataset.k]=v;update()}}
+});
+/* the task list */
+$('#r-list').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const md=S.m.r,i=+b.closest('li').dataset.ix,a=b.dataset.act;
+  if(a==='pic'){TARGET=TARGET==='row:'+i?null:'row:'+i;CAT=$('#q').value.trim()?CAT:defCat();renderSlots();renderLib();if(TARGET)goLib();else focusRow(i,'pic');return}
+  if(a==='del'){const snap=snapshot(),[it]=md.rows.splice(i,1);TARGET=null;renderSlots();update();note(fmt(L.removed,{x:nameOf(info(it))}),snap);
+    if(md.rows.length)focusRow(Math.min(i,md.rows.length-1),'del');else $('#q').focus();return}
+  const to=a==='up'?i-1:i+1;if(to<0||to>=md.rows.length)return;
+  const [it]=md.rows.splice(i,1);md.rows.splice(to,0,it);TARGET=null;renderSlots();update();focusRow(to,a);
+  announce(fmt(L.moved,{x:nameOf(info(it)),n:to+1,m:md.rows.length}));
+});
+$('#r-list').addEventListener('input',e=>{
+  const t=e.target;if(t.dataset.f!=='t')return;
+  const i=+t.closest('li').dataset.ix,it=S.m.r.rows[i];if(!it)return;
+  const inf=info(it),v=str(t.value,80)||'';
+  if((inf.e||it.k)&&v===inf.def)delete it.t;else it.t=v;
+  const nm=nameOf(info(it)),li=t.closest('li');
+  li.querySelector('[data-act="pic"]').setAttribute('aria-label',fmt(L.changePic,{x:nm}));
+  for(const a of ['up','down','del'])li.querySelector(`[data-act="${a}"]`).setAttribute('aria-label',fmt(L[a==='del'?'remove':a],{x:nm}));
+  update();
+});
+$('#r-clear').onclick=()=>{const snap=snapshot(),md=S.m.r;md.rows=[];md.tpl=null;TARGET=null;syncForm();renderSlots();update();note(L.cleared,snap);$('#q').focus()};
+$('#target-x').onclick=()=>{const i=rowTarget(),was=TARGET;TARGET=null;renderSlots();if(i>=0)focusRow(i,'pic');else if(was==='gp')$('#r-gp-pic').focus()};
+$('#d-dt-x').onclick=()=>{S.m.d.dt='';syncForm();update();$('#d-dt').focus()};
+$('#reset').onclick=()=>{const snap=snapshot(true),m=S.mode;S=cleanState(null);S.mode=m;TARGET=defTarget();$('#q').value='';refreshAll();update();note(L.resetDone,snap)};
+/* clicking the sheet jumps to the matching control */
+$('#pages').addEventListener('click',e=>{
+  const h=e.target.closest('.ch-hit');if(!h)return;const id=h.dataset.id,md=cur();let el=null;
+  if(id==='name')el=$('#name');
+  else if(id==='hd')el=$('#t-hd');
+  else if(id==='rw'){TARGET='rw';renderSlots();el=$('#t-rw-pic')}
+  else if(id==='tok'){if(md.look==='pic'){TARGET='tok';renderSlots();el=$('#t-tok-pic')}else el=$('input[name="t_look"]:checked')}
+  else if(id==='tt')el=S.mode==='r'?$('#r-tt'):$('#c-tt');
+  else if(id.startsWith('row:'))el=$(`#r-list li[data-ix="${id.slice(4)}"] input`);
+  else if(id==='gp')el=$('#r-gt');
+  else if(id==='pic')el=$('#c-pic');
+  else if(id==='ft')el=$('#c-ft');
+  else if(id==='date')el=$('input[name="c_dm"]:checked');
+  else if(id==='ep')el=$('#d-ep-pic');
+  else if(id==='et')el=$('#d-et');
+  if(!el)return;el.scrollIntoView({block:'center',behavior:RM.matches?'auto':'smooth'});el.focus({preventScroll:true});
+});
+
+/* ---------- delete everything this page saved on the device ---------- */
+$('#del').onclick=()=>{$('#delask').hidden=false;$('#del').hidden=true;$('#delyes').focus()};
+$('#delno').onclick=()=>{$('#delask').hidden=true;$('#del').hidden=false;$('#del').focus()};
+$('#delyes').onclick=()=>{
+  try{localStorage.removeItem(KEY);localStorage.removeItem(NKEY);localStorage.removeItem(PKEY)}catch(e){}
+  clearTimeout(saveT);
+  for(const k in PURL){try{if(PURL[k].startsWith('blob:'))URL.revokeObjectURL(PURL[k])}catch(e){}delete PURL[k]}
+  for(const k of [...ICACHE.keys()])if(k.startsWith('p'))ICACHE.delete(k);
+  NAME='';PHOTOS=Object.create(null);
+  const m=S.mode;S=cleanState(null);S.mode=m;SUSPEND=true;TARGET=defTarget();
+  $('#delask').hidden=true;$('#del').hidden=false;note('');
+  refreshAll();PREV=[];draw();
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  $$('.langs a').forEach(a=>{a.href=a.href.split('#')[0]});
+  status(L.delDone,true,1);$('#name').focus();
+};
+
+/* ---------- PDF, print, link ---------- */
+let JSP=null;
+const jspdf=()=>JSP||(JSP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.async=true;
+  s.onload=()=>window.jspdf?res(window.jspdf):rej(new Error('lib'));s.onerror=()=>{JSP=null;s.remove();rej(new Error('lib'))};document.head.appendChild(s)}));
+function fileName(){
+  const md=cur(),t={t:()=>info(md.rw).label,r:()=>md.tt!=null?md.tt:(md.tpl?L['rt_'+md.tpl]:''),c:()=>md.tt!=null?md.tt:L['ti_'+md.ti],d:()=>md.et!=null?md.et:L['ev_'+md.ev]}[S.mode]();
+  const base=`${L['m_'+S.mode]} ${t||''}`.replace(/[^\p{L}\p{N} ._-]/gu,' ').replace(/\s+/g,' ').trim().slice(0,60)||'almerico';
+  return base+'.pdf';
+}
+$('#pdf').onclick=async()=>{
+  if(!LAST)return;const b=$('#pdf'),tl=b.querySelector('.tl');b.disabled=true;status('');
+  try{
+    const {jsPDF}=await jspdf(),{W,H,pages}=LAST,k=200/25.4,orient=W>H?'landscape':'portrait';
+    const srcs=new Map();pages.forEach(p=>p.ops.forEach(o=>{if(o.k==='i')srcs.set(skey(o.src),o.src)}));
+    const imgs=new Map();let miss=0;
+    await Promise.all([...srcs].map(async([key,src])=>{const im=await loadSrc(src);if(im)imgs.set(key,im);else miss++}));
+    const doc=new jsPDF({unit:'mm',format:[W,H],orientation:orient,compress:true});
+    const cv=document.createElement('canvas');cv.width=Math.round(W*k);cv.height=Math.round(H*k);const ctx=cv.getContext('2d');
+    for(let i=0;i<pages.length;i++){
+      tl.textContent=fmt(L.prep,{n:i+1,m:pages.length});await new Promise(r=>setTimeout(r,0));
+      drawPage(ctx,pages[i],k,imgs);
+      if(i)doc.addPage([W,H],orient);
+      const photo=pages[i].ops.some(o=>o.k==='i'&&o.src.type==='p');
+      doc.addImage(cv.toDataURL(photo?'image/jpeg':'image/png',.9),photo?'JPEG':'PNG',0,0,W,H,undefined,'FAST');
+    }
+    doc.setProperties({title:fileName().replace(/\.pdf$/,''),subject:document.title,author:'almerico.org',creator:'almerico.org'});
+    try{doc.setLanguage(LANG)}catch(e){}
+    const blob=doc.output('blob'),a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download=fileName();document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+    if(miss)status(L.eImg);else status(fmt(L.saved,{f:a.download}),true,1);
+  }catch(e){status(e&&e.message==='lib'?L.eLib:L.eGen)}
+  finally{b.disabled=false;tl.textContent=L.pdf}
+};
+$('#print').onclick=()=>{status(L.printTip,true,1);window.print()};
+$('#copy').onclick=async()=>{
+  const url=location.href.split('#')[0]+hashNow();let ok=false;
+  try{await navigator.clipboard.writeText(url);ok=true}catch(e){}
+  if(!ok){const ta=document.createElement('textarea');ta.value=url;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(e){}ta.remove()}
+  const ph=modeItems(cur()).some(it=>it.r.startsWith('p:'));
+  status(ok?[L.copied,NAME.trim()?L.copiedName:'',ph?L.copiedPh:''].filter(Boolean).join(' '):L.copyFail,ok,ok);
+};
+window.addEventListener('hashchange',()=>{
+  const snap={all:JSON.stringify(S)};
+  if(!fromHash())return;
+  TARGET=defTarget();refreshAll();update();
+  if(snap.all!==JSON.stringify(S))note(L.fromLink,snap);
+});
+
+/* ---------- start ---------- */
+load();TARGET=defTarget();CAT=defCat();syncForm();persist();
+const fontsReady=()=>Promise.race([Promise.all([`700 40px "${FONT}"`,`400 40px "${FONT}"`,`400 40px "${UIF}"`].map(f=>document.fonts?document.fonts.load(f,'AaЯяЇїҐґÉé’'):0)).catch(()=>{}),new Promise(r=>setTimeout(r,3000))]);
+const libP=fetch('/assets/visual/pictos.json').then(r=>{if(!r.ok)throw new Error('lib');return r.json()}).catch(()=>null);
+Promise.all([libP,fontsReady()]).then(([j])=>{
+  buildLib(j);READY=true;measureInit();
+  renderSlots();renderLib();draw();
+  if(!j)$('#res').textContent=L.libFail;
+  if(LINKUNDO)note(L.fromLink,LINKUNDO);
+});
+if(document.fonts)document.fonts.addEventListener('loadingdone',()=>{if(READY){measureInit();PREV=[];update()}});
+}</script>
