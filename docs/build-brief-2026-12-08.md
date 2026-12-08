@@ -2,16 +2,17 @@
 
 The owner chose four directions after the research in `docs/research/2026-12-07/`:
 reward charts and token boards; picture stories and step strips; an "All about me" passport;
-search-friendly tracing pages plus a lined-paper maker. Six builders work at the same time,
-each in an **isolated git worktree**.
+search-friendly tracing pages plus a lined-paper maker. Builders A, B, C, D and F work at the same
+time in the **same repository** (`/home/claude/almerico-site`), each only in its own folder.
+Builder E (shared build and menu) runs afterwards, on top of their pages.
 
 ## Rules for every builder
 
-- Work only inside your own worktree (your current directory; `git rev-parse --show-toplevel`).
-  Never touch `/home/claude/almerico-site`. Commit to your branch. **Do not push, merge or rebase onto main.**
-  Commit messages end with these two lines:
-  `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>` and
-  `Claude-Session: https://claude.ai/code/session_01Vfs3p85eQPSdYqVZjRJbbt`.
+- Edit only the files you own (listed in your task). Other builders are editing other folders right now.
+- **Do not run any git command that changes state** (no add, commit, push, stash, checkout, reset, restore,
+  clean). The coordinator reviews and commits your folder when you report back. `git diff`/`git status` are fine.
+- The build reads every page's meta.json; if it fails because of another builder's half-written file, wait a
+  minute and retry (don't touch their files).
 - Read first: `README.md`, `docs/page-contract.md` (all its rules apply, including help links,
   "?" tips, the print-size status message, i18n, URL settings, sticky bar, accessibility),
   `src/shared/site.css`, and the research report(s) named in your task.
@@ -43,7 +44,7 @@ each in an **isolated git worktree**.
 
 ## Groups and order (for the menu)
 
-The menu will be grouped (builder E implements it in `build.mjs`):
+The menu will be grouped (builder E implements it in `build.mjs` after the others finish):
 
 | group | id | order | owner |
 |---|---|---|---|
@@ -75,5 +76,5 @@ their new `meta.json`.
 
 ## Report back (final message, under 300 words)
 
-Branch name and last commit hash; what you built; URLs (all languages); anything skipped; strings you were
+The list of files you created or changed; what you built; URLs (all languages); anything skipped; strings you were
 unsure of; any change you need in a shared file.
