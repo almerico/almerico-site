@@ -1496,6 +1496,393 @@
 "fr": "pied",
 "ru": "стопа",
 "uk": "стопа"
+},
+{
+"key": "pants_down",
+"cat": "routine",
+"id": 10143,
+"en": "pants down",
+"fr": "baisser le pantalon",
+"ru": "спустить штаны",
+"uk": "спустити штани"
+},
+{
+"key": "sit_toilet",
+"cat": "routine",
+"id": 10177,
+"en": "sit on the toilet",
+"fr": "s’asseoir sur les toilettes",
+"ru": "сесть на унитаз",
+"uk": "сісти на унітаз"
+},
+{
+"key": "pee_poop",
+"cat": "routine",
+"id": 3428,
+"en": "pee or poop",
+"fr": "faire pipi ou caca",
+"ru": "пописать или покакать",
+"uk": "пописати або покакати"
+},
+{
+"key": "toilet_paper",
+"cat": "routine",
+"id": 2862,
+"en": "toilet paper",
+"fr": "papier de toilette",
+"ru": "туалетная бумага",
+"uk": "туалетний папір"
+},
+{
+"key": "wipe",
+"cat": "routine",
+"id": 10170,
+"en": "wipe",
+"fr": "s’essuyer",
+"ru": "вытереть попу",
+"uk": "витерти попу"
+},
+{
+"key": "pants_up",
+"cat": "routine",
+"id": 10180,
+"en": "pants up",
+"fr": "remonter le pantalon",
+"ru": "натянуть штаны",
+"uk": "натягнути штани"
+},
+{
+"key": "flush",
+"cat": "routine",
+"id": 10184,
+"en": "flush",
+"fr": "tirer la chasse d’eau",
+"ru": "спустить воду",
+"uk": "змити воду"
+},
+{
+"key": "seat_up",
+"cat": "routine",
+"id": 10168,
+"en": "lift the seat",
+"fr": "lever le siège",
+"ru": "поднять сиденье",
+"uk": "підняти сидіння"
+},
+{
+"key": "seat_down",
+"cat": "routine",
+"id": 10144,
+"en": "put the seat down",
+"fr": "baisser le siège",
+"ru": "опустить сиденье",
+"uk": "опустити сидіння"
+},
+{
+"key": "diaper",
+"cat": "routine",
+"id": 22017,
+"en": "diaper",
+"fr": "couche",
+"ru": "подгузник",
+"uk": "підгузок"
+},
+{
+"key": "tap_on",
+"cat": "routine",
+"id": 2414,
+"en": "water on",
+"fr": "ouvrir le robinet",
+"ru": "открыть кран",
+"uk": "відкрити кран"
+},
+{
+"key": "wet_hands",
+"cat": "routine",
+"id": 8975,
+"en": "wet hands",
+"fr": "se mouiller les mains",
+"ru": "намочить руки",
+"uk": "намочити руки"
+},
+{
+"key": "soap",
+"cat": "routine",
+"id": 2964,
+"en": "soap",
+"fr": "savon",
+"ru": "мыло",
+"uk": "мило"
+},
+{
+"key": "rub_hands",
+"cat": "routine",
+"id": 6547,
+"en": "rub hands",
+"fr": "se savonner les mains",
+"ru": "намылить руки",
+"uk": "намилити руки"
+},
+{
+"key": "rinse",
+"cat": "routine",
+"id": 8978,
+"en": "rinse",
+"fr": "rincer",
+"ru": "смыть мыло",
+"uk": "змити мило"
+},
+{
+"key": "tap_off",
+"cat": "routine",
+"id": 37022,
+"en": "water off",
+"fr": "fermer le robinet",
+"ru": "закрыть кран",
+"uk": "закрити кран"
+},
+{
+"key": "dry_hands",
+"cat": "routine",
+"id": 2593,
+"en": "dry hands",
+"fr": "s’essuyer les mains",
+"ru": "вытереть руки",
+"uk": "витерти руки"
+},
+{
+"key": "toothbrush",
+"cat": "routine",
+"id": 38813,
+"en": "toothbrush",
+"fr": "brosse à dents",
+"ru": "зубная щётка",
+"uk": "зубна щітка"
+},
+{
+"key": "toothpaste",
+"cat": "routine",
+"id": 11961,
+"en": "toothpaste",
+"fr": "dentifrice",
+"ru": "зубная паста",
+"uk": "зубна паста"
+},
+{
+"key": "spit",
+"cat": "routine",
+"id": 7090,
+"en": "spit",
+"fr": "cracher",
+"ru": "сплюнуть",
+"uk": "сплюнути"
+},
+{
+"key": "rinse_mouth",
+"cat": "routine",
+"id": 8559,
+"en": "rinse mouth",
+"fr": "se rincer la bouche",
+"ru": "прополоскать рот",
+"uk": "прополоскати рот"
+},
+{
+"key": "rinse_brush",
+"cat": "routine",
+"id": 11963,
+"en": "rinse the brush",
+"fr": "rincer la brosse",
+"ru": "помыть щётку",
+"uk": "помити щітку"
+},
+{
+"key": "wipe_mouth",
+"cat": "routine",
+"id": 17271,
+"en": "wipe mouth",
+"fr": "s’essuyer la bouche",
+"ru": "вытереть рот",
+"uk": "витерти рот"
+},
+{
+"key": "undress",
+"cat": "routine",
+"id": 11233,
+"en": "get undressed",
+"fr": "se déshabiller",
+"ru": "раздеться",
+"uk": "роздягнутися"
+},
+{
+"key": "wash_hair",
+"cat": "routine",
+"id": 8976,
+"en": "wash hair",
+"fr": "se laver les cheveux",
+"ru": "помыть голову",
+"uk": "помити голову"
+},
+{
+"key": "shampoo",
+"cat": "routine",
+"id": 2699,
+"en": "shampoo",
+"fr": "shampoing",
+"ru": "шампунь",
+"uk": "шампунь"
+},
+{
+"key": "dry_off",
+"cat": "routine",
+"id": 2593,
+"en": "dry off",
+"fr": "se sécher",
+"ru": "вытереться",
+"uk": "витертися"
+},
+{
+"key": "underpants",
+"cat": "routine",
+"id": 2303,
+"en": "underwear",
+"fr": "sous-vêtement",
+"ru": "трусики",
+"uk": "трусики"
+},
+{
+"key": "tshirt",
+"cat": "routine",
+"id": 2309,
+"en": "T-shirt",
+"fr": "t-shirt",
+"ru": "футболка",
+"uk": "футболка"
+},
+{
+"key": "trousers",
+"cat": "routine",
+"id": 2565,
+"en": "pants",
+"fr": "pantalon",
+"ru": "штаны",
+"uk": "штани"
+},
+{
+"key": "socks",
+"cat": "routine",
+"id": 2298,
+"en": "socks",
+"fr": "chaussettes",
+"ru": "носки",
+"uk": "шкарпетки"
+},
+{
+"key": "sweater",
+"cat": "routine",
+"id": 2436,
+"en": "sweater",
+"fr": "chandail",
+"ru": "свитер",
+"uk": "светр"
+},
+{
+"key": "snow_pants",
+"cat": "routine",
+"id": 29933,
+"en": "snow pants",
+"fr": "pantalon de neige",
+"ru": "зимние штаны",
+"uk": "зимові штани"
+},
+{
+"key": "boots",
+"cat": "routine",
+"id": 4580,
+"en": "winter boots",
+"fr": "bottes d’hiver",
+"ru": "зимние ботинки",
+"uk": "зимові черевики"
+},
+{
+"key": "winter_coat",
+"cat": "routine",
+"id": 27978,
+"en": "winter coat",
+"fr": "manteau d’hiver",
+"ru": "зимняя куртка",
+"uk": "зимова куртка"
+},
+{
+"key": "zip_up",
+"cat": "routine",
+"id": 16897,
+"en": "zip up",
+"fr": "fermer son manteau",
+"ru": "застегнуть молнию",
+"uk": "застебнути блискавку"
+},
+{
+"key": "winter_hat",
+"cat": "routine",
+"id": 36985,
+"en": "winter hat",
+"fr": "tuque",
+"ru": "шапка",
+"uk": "шапка"
+},
+{
+"key": "scarf",
+"cat": "routine",
+"id": 2290,
+"en": "scarf",
+"fr": "foulard",
+"ru": "шарф",
+"uk": "шарф"
+},
+{
+"key": "mittens",
+"cat": "routine",
+"id": 2927,
+"en": "mittens",
+"fr": "mitaines",
+"ru": "варежки",
+"uk": "рукавиці"
+},
+{
+"key": "gloves",
+"cat": "routine",
+"id": 2415,
+"en": "gloves",
+"fr": "gants",
+"ru": "перчатки",
+"uk": "рукавички"
+},
+{
+"key": "shoes_off",
+"cat": "routine",
+"id": 14536,
+"en": "take off shoes",
+"fr": "enlever ses chaussures",
+"ru": "разуться",
+"uk": "роззутися"
+},
+{
+"key": "coat_off",
+"cat": "routine",
+"id": 27049,
+"en": "take off coat",
+"fr": "enlever son manteau",
+"ru": "снять куртку",
+"uk": "зняти куртку"
+},
+{
+"key": "snow",
+"cat": "places",
+"id": 3135,
+"en": "snow",
+"fr": "neige",
+"ru": "снег",
+"uk": "сніг"
 }
 ]
 }
