@@ -1,0 +1,44 @@
+{
+ "kind": "tool",
+ "group": "support",
+ "order": 60,
+ "slug": {
+  "ru": "istorii-v-kartinkakh",
+  "uk": "istorii-v-kartynkakh",
+  "en": "picture-stories",
+  "fr": "histoires-en-images"
+ },
+ "nav": {
+  "ru": "Истории",
+  "uk": "Історії",
+  "en": "Stories",
+  "fr": "Histoires"
+ },
+ "title": {
+  "ru": "Истории в картинках для ребёнка: анализ крови, МРТ, школа",
+  "uk": "Історії в картинках для дитини: аналіз крові, МРТ, школа",
+  "en": "Visual Story Maker for Kids: Blood Test, MRI, School",
+  "fr": "Histoire en images pour enfant : prise de sang, IRM, école"
+ },
+ "description": {
+  "ru": "Социальная история в картинках, чтобы подготовить ребёнка: анализ крови, прививка, МРТ, операция, стоматолог, стрижка, школа. Печать бесплатно.",
+  "uk": "Соціальна історія в картинках, щоб підготувати дитину: аналіз крові, щеплення, МРТ, операція, стоматолог, стрижка, школа. Друк безкоштовно.",
+  "en": "Free picture stories (social narratives) that prepare a child for a blood test, vaccine, MRI, surgery, dentist, haircut or school. Edit and print.",
+  "fr": "Scénario social en images pour préparer votre enfant : prise de sang, vaccin, IRM, opération, dentiste, coiffeur, école. Gratuit, sans inscription."
+ },
+ "card": {
+  "ru": "Истории в картинках о том, что будет: анализ крови, МРТ, стоматолог, стрижка, первый день в школе.",
+  "uk": "Історії в картинках про те, що буде: аналіз крові, МРТ, стоматолог, стрижка, перший день у школі.",
+  "en": "Picture stories that show a child what will happen: blood test, MRI, dentist, haircut, first day of school.",
+  "fr": "Histoires en images sur ce qui va se passer : prise de sang, IRM, dentiste, coiffeur, premier jour d’école."
+ },
+ "fonts": [
+  "Andika:wght@400;700"
+ ],
+ "credits": {
+  "ru": "Пиктограммы: Серхио Палао. Источник: ARASAAC (<a href=\"https://arasaac.org\">https://arasaac.org</a>). Лицензия: <a href=\"https://creativecommons.org/licenses/by-nc-sa/4.0/deed.ru\">CC BY-NC-SA</a>. Владелец: Правительство Арагона (Испания). Шрифт Andika: <a href=\"https://openfontlicense.org\">SIL Open Font License</a>.",
+  "uk": "Піктограми: Серхіо Палао. Джерело: ARASAAC (<a href=\"https://arasaac.org\">https://arasaac.org</a>). Ліцензія: <a href=\"https://creativecommons.org/licenses/by-nc-sa/4.0/deed.uk\">CC BY-NC-SA</a>. Власник: Уряд Арагону (Іспанія). Шрифт Andika: <a href=\"https://openfontlicense.org\">SIL Open Font License</a>.",
+  "en": "Pictograms: Sergio Palao. Origin: ARASAAC (<a href=\"https://arasaac.org\">https://arasaac.org</a>). Licence: <a href=\"https://creativecommons.org/licenses/by-nc-sa/4.0/\">CC BY-NC-SA</a>. Owner: Government of Aragón (Spain). Andika font: <a href=\"https://openfontlicense.org\">SIL Open Font License</a>.",
+  "fr": "Pictogrammes&nbsp;: Sergio Palao. Origine&nbsp;: ARASAAC (<a href=\"https://arasaac.org\">https://arasaac.org</a>). Licence&nbsp;: <a href=\"https://creativecommons.org/licenses/by-nc-sa/4.0/deed.fr\">CC BY-NC-SA</a>. Propriétaire&nbsp;: Gouvernement d’Aragon (Espagne). Police Andika&nbsp;: <a href=\"https://openfontlicense.org\">SIL Open Font License</a>."
+ }
+}

@@ -1,0 +1,1724 @@
+<style>
+/* Picture stories ("what will happen"). Each sheet is laid out once in millimetres as a list of
+   drawing operations, then drawn as SVG for the preview and onto a canvas for the PDF. */
+body.tool-stories .st-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;margin:-1px;padding:0;border:0}
+body.tool-stories .st-app{display:grid;grid-template-columns:minmax(340px,450px) minmax(0,1fr);grid-template-areas:"ctrl side";gap:18px 32px;align-items:start}
+
+/* preview column */
+body.tool-stories .st-side{grid-area:side;position:sticky;top:12px;display:flex;flex-direction:column;gap:12px;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}
+body.tool-stories .st-bar{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:10px 12px}
+body.tool-stories .st-bar .btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body.tool-stories .status.ok{color:var(--green-2)}
+body.tool-stories .st-short,body.tool-stories .st-ps{display:none}
+body.tool-stories .st-preview{flex:1 1 auto;overflow:auto;background:var(--cream);border:1px solid var(--line);border-radius:var(--radius);padding:22px;display:flex;flex-direction:column;align-items:center;gap:22px;min-height:320px;overscroll-behavior:contain}
+body.tool-stories .st-page{margin:0;width:min(100%,calc((100vh - 190px) * var(--ar)));width:min(100%,calc((100dvh - 190px) * var(--ar)));flex:none}
+body.tool-stories .st-page .sheet{width:100%;height:auto}
+body.tool-stories .st-pno{font-size:14px;color:var(--muted);margin:0 0 6px;font-weight:550}
+body.tool-stories .st-wait{margin:auto;color:var(--muted);font-size:15px;text-align:center;max-width:36ch}
+body.tool-stories .st-hit{cursor:pointer}
+body.tool-stories .st-hit:hover{fill:rgba(207,58,47,.05);stroke:var(--red);stroke-width:.5}
+
+/* controls column */
+body.tool-stories .st-ctrl{grid-area:ctrl;display:grid;gap:16px}
+body.tool-stories .st-ctrl .panel h2{font-size:18px;margin:0}
+body.tool-stories .st-ph{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 12px}
+body.tool-stories .st-n{color:var(--muted);font-size:15px;white-space:nowrap}
+body.tool-stories .st-grp{margin:0 0 12px}
+body.tool-stories .st-grp .label{font-size:14px;color:var(--muted);font-weight:600;margin:0 0 6px}
+body.tool-stories .st-tpl-foot{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 14px}
+body.tool-stories .st-tpl-foot .hint{margin:0}
+body.tool-stories .st-note{margin:12px 0 0;font-size:15px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline}
+body.tool-stories .st-note:empty{display:none}
+body.tool-stories .st-note .link-btn{padding:2px 0;font-weight:600}
+
+/* title, name, cover */
+body.tool-stories .st-head{display:grid;grid-template-columns:72px minmax(0,1fr);gap:4px 12px;align-items:start;margin:0 0 6px}
+body.tool-stories .st-head .st-thumb{grid-row:1/4;margin-top:26px}
+body.tool-stories .st-head .field{margin:0 0 12px}
+body.tool-stories .st-head .hint{margin-top:4px}
+
+/* the steps */
+body.tool-stories .st-sh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:18px 0 6px}
+body.tool-stories .st-sh h3{margin:0;font-size:17px;font-weight:650}
+body.tool-stories .st-lhint{margin:0 0 10px}
+body.tool-stories .st-list{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+body.tool-stories .st-step{display:grid;grid-template-columns:72px minmax(0,1fr);gap:6px 12px;padding:12px 0 8px;border-bottom:1px solid var(--line)}
+body.tool-stories .st-left{display:flex;flex-direction:column;align-items:center;gap:4px}
+body.tool-stories .st-no{font-weight:650;font-size:15px;color:var(--muted);line-height:1}
+body.tool-stories .st-thumb{position:relative;width:72px;height:72px;padding:4px;border:1px solid var(--line-2);border-radius:9px;background:#fff;cursor:pointer;display:grid;place-items:center;color:var(--ink);font:700 17px var(--font)}
+body.tool-stories .st-thumb img{width:62px;height:62px;object-fit:contain;display:block}
+body.tool-stories .st-thumb>svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:1.7}
+body.tool-stories .st-thumb:hover{border-color:var(--ink)}
+body.tool-stories .st-pen{position:absolute;right:-6px;bottom:-6px;width:22px;height:22px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;box-shadow:0 0 0 2px var(--panel)}
+body.tool-stories .st-pen svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+body.tool-stories .st-txt{display:grid;gap:6px}
+body.tool-stories .st-txt textarea{min-height:0;padding:8px 10px;font-size:16px;line-height:1.4}
+body.tool-stories .st-txt textarea[data-f=u]{font-size:15px;color:#3b4541}
+body.tool-stories .st-chk{margin:0;font-size:14px;color:var(--red-2)}
+body.tool-stories .st-acts{grid-column:1/-1;display:flex;justify-content:flex-end;gap:0;margin-top:-4px}
+body.tool-stories .st-ib{width:44px;height:40px;padding:0;border:0;background:none;border-radius:8px;color:var(--ink);cursor:pointer;display:grid;place-items:center}
+body.tool-stories .st-ib svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+body.tool-stories .st-ib:hover{background:var(--cream)}
+body.tool-stories .st-ib:disabled{opacity:.28;cursor:default;background:none}
+body.tool-stories .st-ib.del:hover{color:var(--red-2)}
+body.tool-stories .st-empty{margin:12px 0 4px;color:var(--muted);font-size:15px}
+body.tool-stories .st-add{margin-top:12px}
+body.tool-stories .st-add svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+body.tool-stories .st-warn{margin:12px 0 0;padding:10px 14px;border-radius:8px;background:#fdecea;border:1px solid #efbdb7;font-size:15px;line-height:1.45}
+body.tool-stories .st-tnote{margin:14px 0 0;padding:10px 14px;border-radius:8px;background:var(--cream);font-size:15px;line-height:1.45}
+body.tool-stories .st-tnote b{font-weight:650}
+
+/* print settings */
+body.tool-stories .st-set .seg span{padding:8px 8px}
+body.tool-stories .st-layinfo{margin:8px 2px 0;font-size:15px;line-height:1.4}
+body.tool-stories .st-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 12px}
+body.tool-stories .st-priv{margin:6px 0 0;padding-top:14px;border-top:1px solid var(--line)}
+body.tool-stories .st-priv p{margin:0 0 10px;font-size:15px;color:var(--muted)}
+body.tool-stories .st-del{color:var(--red-2);border-color:#d9a19b}
+body.tool-stories .st-del:hover{color:var(--red-2);border-color:var(--red-2)}
+body.tool-stories .st-del svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+/* picture picker */
+body.tool-stories .st-dlg{width:min(760px,calc(100vw - 24px));max-width:none;max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px);padding:0;border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--ink);box-shadow:0 24px 60px -20px rgba(0,0,0,.45)}
+body.tool-stories .st-dlg::backdrop{background:rgba(29,37,34,.5)}
+body.tool-stories .st-dlg-in{display:flex;flex-direction:column;max-height:calc(100vh - 26px);max-height:calc(100dvh - 26px)}
+body.tool-stories .st-dlg-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 12px 10px 20px;border-bottom:1px solid var(--line)}
+body.tool-stories .st-dlg-head h2{margin:0;font-size:19px;font-weight:650}
+body.tool-stories .st-x{width:44px;height:44px;border:0;background:none;border-radius:8px;cursor:pointer;color:var(--ink);display:grid;place-items:center;flex:none}
+body.tool-stories .st-x:hover{background:var(--cream)}
+body.tool-stories .st-x svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+body.tool-stories .st-dlg-body{padding:14px 20px 8px;overflow:auto;overscroll-behavior:contain;flex:1 1 auto}
+body.tool-stories .st-dlg-body .field{margin-bottom:12px}
+body.tool-stories .st-cats{margin:0 0 10px}
+body.tool-stories .st-res{margin:0 0 8px;font-size:14px;color:var(--muted)}
+body.tool-stories .st-res:empty{margin:0}
+body.tool-stories .st-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;padding:2px}
+body.tool-stories .st-gh{grid-column:1/-1;margin:8px 0 0;font-size:14px;font-weight:650;color:var(--muted)}
+body.tool-stories .st-pic{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-height:44px;padding:7px 4px 8px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font:500 13.5px/1.25 var(--font);text-align:center;cursor:pointer;overflow-wrap:anywhere}
+body.tool-stories .st-pic img{width:68px;height:68px;object-fit:contain;display:block}
+body.tool-stories .st-pic:hover{border-color:var(--red)}
+body.tool-stories .st-pic[aria-current=true]{border-color:var(--ink);box-shadow:0 0 0 2px var(--ink)}
+body.tool-stories .st-dlg-foot{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;padding:12px 20px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line)}
+body.tool-stories .st-dlg-foot .btn svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+body.tool-stories .st-dlg-foot .hint{flex:1 0 100%;margin:0}
+
+@media(max-width:899px){
+  body.tool-stories .st-app{display:flex;flex-direction:column;align-items:stretch;gap:16px}
+  body.tool-stories .st-side{display:contents}
+  body.tool-stories .st-preview{order:1;padding:14px;min-height:0;overflow:visible;max-height:none}
+  body.tool-stories .st-ctrl{order:2}
+  body.tool-stories .st-bar{order:3;border:0;border-radius:0}
+  body.tool-stories .st-bar .count{display:none}
+  body.tool-stories .st-bar .btn{flex:1 1 auto;padding:11px 12px}
+  body.tool-stories .st-page{width:100%}
+  body.tool-stories .st-preview.multi{flex-direction:row;align-items:flex-start;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px}
+  body.tool-stories .st-preview.multi .st-page{flex:0 0 88%;scroll-snap-align:center}
+}
+@media(max-width:599px){
+  body.tool-stories .panel{padding:16px 14px}
+  body.tool-stories .st-step,body.tool-stories .st-head{grid-template-columns:60px minmax(0,1fr);gap:6px 10px}
+  body.tool-stories .st-thumb{width:60px;height:60px}
+  body.tool-stories .st-thumb img{width:50px;height:50px}
+  body.tool-stories .st-bar .btn-ghost{flex:0 1 auto;padding:11px 10px;gap:6px}
+  body.tool-stories .st-bar .st-long{display:none}
+  body.tool-stories .st-bar .st-short{display:inline}
+}
+@media(max-width:479px){
+  body.tool-stories .st-bar .st-pl{display:none}
+  body.tool-stories .st-bar .st-ps{display:inline}
+  body.tool-stories .st-dlg{width:100vw;height:100vh;height:100dvh;max-height:none;margin:0;border:0;border-radius:0}
+  body.tool-stories .st-dlg-in{height:100%;max-height:none}
+  body.tool-stories .st-dlg-body{padding:12px 14px 8px}
+  body.tool-stories .st-dlg-foot{padding-inline:14px}
+  body.tool-stories .st-grid{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
+}
+@media(forced-colors:active){
+  body.tool-stories .st-pen{forced-color-adjust:none;background:CanvasText;color:Canvas}
+  body.tool-stories .st-pic[aria-current=true]{outline:3px solid Highlight}
+}
+@media print{
+  body.tool-stories .st-ctrl,body.tool-stories .st-bar,body.tool-stories .st-pno,body.tool-stories .st-dlg{display:none!important}
+  body.tool-stories main,body.tool-stories .stage,body.tool-stories .stage .wrap{padding:0!important;margin:0!important;max-width:none!important}
+  body.tool-stories .st-app,body.tool-stories .st-side,body.tool-stories .st-preview{display:block!important;position:static!important;max-height:none!important;overflow:visible!important;background:none!important;border:0!important;padding:0!important;margin:0!important}
+  body.tool-stories .st-page{width:auto!important;margin:0!important;break-after:page;page-break-after:always}
+  body.tool-stories .st-page:last-child{break-after:auto;page-break-after:auto}
+  body.tool-stories .sheet{box-shadow:none!important;border-radius:0!important;display:block}
+  body.tool-stories .st-hit{stroke:none!important;fill:transparent!important}
+}
+</style>
+<style id="st-pagecss"></style>
+
+<section class="hero"><div class="wrap">
+  <h1 data-i="h1">Picture stories</h1>
+  <p class="lede" data-i="lede">.</p>
+  <!--HELP-LINKS-->
+</div></section>
+
+<div class="stage"><div class="wrap">
+<div class="st-app" id="app">
+
+  <div class="st-side">
+    <div class="bar sticky st-bar">
+      <button class="btn btn-primary" id="pdf" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 19.5h14"/></svg><span class="st-pl" data-i="pdf">Download PDF</span><span class="st-ps" data-i="pdfS">PDF</span></button>
+      <button class="btn btn-ghost" id="print" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3.5h10V9M7 17H4.5V9h15v8H17"/><path d="M7 13.5h10V20.5H7z"/></svg><span class="st-long" data-i="print">Print</span><span class="st-short" data-i="printS">Print</span></button>
+      <button class="btn btn-ghost" id="copy" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.2 4.2 0 0 0 6 0l3-3a4.2 4.2 0 0 0-6-6l-1 1"/><path d="M14 10a4.2 4.2 0 0 0-6 0l-3 3a4.2 4.2 0 0 0 6 6l1-1"/></svg><span class="st-long" data-i="copy">Copy link</span><span class="st-short" data-i="copyS">Link</span></button>
+      <span class="count" id="count"></span>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </div>
+    <div class="st-preview" id="pages" role="region" data-i-attr="aria-label:previewAria"><p class="st-wait" id="wait" data-i="loading">.</p></div>
+  </div>
+
+  <div class="st-ctrl">
+
+    <section class="panel" aria-labelledby="h-tpl">
+      <div class="st-ph"><h2 id="h-tpl" data-i="hTpl">1 · Choose a story</h2></div>
+      <div class="st-grp">
+        <p class="label" id="g-med" data-i="gMed">.</p>
+        <div class="chips" role="group" aria-labelledby="g-med" id="tpl-med">
+          <button type="button" class="chip" data-tpl="blood" data-i="t_blood">.</button>
+          <button type="button" class="chip" data-tpl="vaccine" data-i="t_vaccine">.</button>
+          <button type="button" class="chip" data-tpl="xray" data-i="t_xray">.</button>
+          <button type="button" class="chip" data-tpl="mri" data-i="t_mri">.</button>
+          <button type="button" class="chip" data-tpl="surgery" data-i="t_surgery">.</button>
+          <button type="button" class="chip" data-tpl="cast" data-i="t_cast">.</button>
+          <button type="button" class="chip" data-tpl="dentist" data-i="t_dentist">.</button>
+        </div>
+      </div>
+      <div class="st-grp">
+        <p class="label" id="g-life" data-i="gLife">.</p>
+        <div class="chips" role="group" aria-labelledby="g-life" id="tpl-life">
+          <button type="button" class="chip" data-tpl="haircut" data-i="t_haircut">.</button>
+          <button type="button" class="chip" data-tpl="school" data-i="t_school">.</button>
+          <button type="button" class="chip" data-tpl="plane" data-i="t_plane">.</button>
+        </div>
+      </div>
+      <div class="st-tpl-foot">
+        <p class="hint" data-i="tplHint">.</p>
+        <button type="button" class="link-btn" id="blank" data-i="blank">.</button>
+      </div>
+      <div class="st-note" id="note" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="h-story">
+      <div class="st-ph"><h2 id="h-story" data-i="hStory">2 · The story</h2></div>
+      <div class="st-head">
+        <button type="button" class="st-thumb" id="coverBtn" data-i-attr="aria-label:coverAria"></button>
+        <div class="field">
+          <label for="title" data-i="title">Title</label>
+          <input id="title" type="text" maxlength="80" autocomplete="off">
+        </div>
+        <div class="field" id="title2-f" hidden>
+          <label for="title2" id="title2-l">.</label>
+          <input id="title2" type="text" maxlength="80" autocomplete="off">
+        </div>
+        <div class="field">
+          <label for="name" data-i="name">Name</label>
+          <input id="name" type="text" maxlength="40" autocomplete="off" spellcheck="false">
+          <p class="hint" data-i="nameHint">.</p>
+        </div>
+      </div>
+      <p class="hint" data-i="coverHint">.</p>
+
+      <div class="st-sh"><h3 id="h-steps" data-i="stepsH">Steps</h3><span class="st-n" id="nsteps"></span></div>
+      <p class="hint st-lhint" data-i="stepsHint">.</p>
+      <ol class="st-list" id="list" aria-labelledby="h-steps"></ol>
+      <p class="st-empty" id="empty" data-i="emptySteps" hidden>.</p>
+      <button type="button" class="btn btn-ghost st-add" id="add"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span data-i="addStep">Add a step</span></button>
+      <p class="st-warn" id="warn" role="status" aria-live="polite" hidden></p>
+      <p class="st-tnote" id="tnote" hidden></p>
+      <p class="st-sr" id="live" aria-live="polite"></p>
+    </section>
+
+    <section class="panel st-set" aria-labelledby="h-print">
+      <div class="st-ph"><h2 id="h-print" data-i="hPrint">3 · Print</h2></div>
+      <fieldset class="field">
+        <legend data-i="layout">Layout</legend>
+        <div class="seg">
+          <label><input type="radio" name="lay" value="b"><span data-i="lay_b">Booklet</span></label>
+          <label><input type="radio" name="lay" value="g"><span data-i="lay_g">4 per page</span></label>
+          <label><input type="radio" name="lay" value="o"><span data-i="lay_o">1 per page</span></label>
+          <label><input type="radio" name="lay" value="s"><span data-i="lay_s">List</span></label>
+        </div>
+        <p class="st-layinfo" id="layinfo" aria-live="polite"></p>
+      </fieldset>
+      <div class="field">
+        <label for="lang2" data-i="lang2">Second line</label>
+        <select id="lang2"></select>
+        <p class="hint" data-i="lang2Hint">.</p>
+      </div>
+      <fieldset class="field">
+        <legend data-i="paper">Paper</legend>
+        <div class="seg"><label><input type="radio" name="paper" value="letter"><span data-i="pLetter">Letter</span></label><label><input type="radio" name="paper" value="a4"><span>A4</span></label></div>
+      </fieldset>
+      <div class="tip-row"><label class="check"><input type="checkbox" id="noteChk"><span data-i="noteChk">.</span></label><button type="button" class="tip" aria-expanded="false" aria-controls="tipNote" data-i-attr="aria-label:tipNoteQ">?</button></div>
+      <p class="tip-body" id="tipNote" data-i="tipNote" hidden>.</p>
+      <div class="st-priv">
+        <p data-i="privText">.</p>
+        <button type="button" class="btn btn-ghost st-del" id="delAll"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5"/></svg><span data-i="delAll">Delete everything on this device</span></button>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<dialog class="st-dlg" id="pick" aria-labelledby="pick-h">
+  <div class="st-dlg-in">
+    <div class="st-dlg-head"><h2 id="pick-h">.</h2><button type="button" class="st-x" id="pick-x" data-i-attr="aria-label:close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+    <div class="st-dlg-body">
+      <div class="field">
+        <label for="q" data-i="q">Find a picture</label>
+        <input id="q" type="search" autocomplete="off" spellcheck="false" data-i-attr="placeholder:qPh">
+        <p class="hint" data-i="qHint">.</p>
+      </div>
+      <div class="chips st-cats" id="cats" role="group" data-i-attr="aria-label:catsLabel"></div>
+      <p class="st-res" id="res" role="status" aria-live="polite"></p>
+      <div class="st-grid" id="grid"></div>
+    </div>
+    <div class="st-dlg-foot">
+      <button type="button" class="btn btn-ghost" id="photoBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg><span data-i="photo">Own photo</span></button>
+      <button type="button" class="btn btn-ghost" id="noPicBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 6h14M12 6v13M9 19h6"/></svg><span data-i="noPic">No picture</span></button>
+      <input type="file" id="photo" accept="image/*" hidden>
+      <p class="hint" data-i="photoHint">.</p>
+    </div>
+  </div>
+</dialog>
+</div></div>
+
+<section class="help" aria-labelledby="help-h"><div class="wrap">
+  <h2 id="help-h" data-i="helpTitle">.</h2>
+  <div class="cols">
+    <div data-i-html="helpA"></div>
+    <div data-i-html="helpB"></div>
+  </div>
+</div></section>
+
+<script type="application/json" id="i18n">
+{
+"en":{"h1":"Picture stories: what will happen",
+"lede":"A short story in pictures helps a child get ready for something new: a blood test, an MRI, the dentist, a haircut, the first day of school. Pick a story, make the words and pictures match your day, and print it. Free, no sign-up.",
+"pdf":"Download PDF",
+"print":"Print",
+"copy":"Copy link",
+"pdfS":"PDF",
+"printS":"Print",
+"copyS":"Link",
+"previewAria":"Story preview",
+"loading":"Preparing the story…",
+"hTpl":"1 · Choose a story",
+"gMed":"Doctor and hospital",
+"gLife":"Everyday",
+"t_blood":"Blood test",
+"t_vaccine":"Vaccine",
+"t_xray":"X-ray",
+"t_mri":"MRI",
+"t_surgery":"Surgery day",
+"t_cast":"Getting a cast",
+"t_dentist":"Dentist",
+"t_haircut":"Haircut",
+"t_school":"First day at school",
+"t_plane":"Airplane trip",
+"tplHint":"A new story replaces the one below. You can undo it.",
+"blank":"Start a blank story",
+"hStory":"2 · The story",
+"title":"Title",
+"title2":"Title in {l}",
+"name":"Child’s name (optional)",
+"nameHint":"Printed on the cover. Kept only on this device and never put in the link.",
+"coverAria":"Change the cover picture",
+"coverHint":"The picture on the left goes on the cover of the booklet and of the 1-per-page book.",
+"stepsH":"Steps",
+"nSteps":{"one":"{n} step",
+"other":"{n} steps"},"stepsHint":"Tap a picture to change it. Write as the child: “I…”. A good story tells what happens first, what I will see, hear and feel, what I can do to cope, and what happens at the end.",
+"stepAria":"Step {n}: what happens",
+"step2Aria":"Step {n} in {l}",
+"stepPh":"What happens? One or two short sentences.",
+"step2Ph":"The same in {l}",
+"picAria":"Change the picture for step {n}",
+"up":"Move step {n} up",
+"down":"Move step {n} down",
+"remove":"Remove step {n}",
+"addStep":"Add a step",
+"full":"A story can have up to {n} steps.",
+"check2":"You changed the sentence above: check that this line still says the same.",
+"emptySteps":"No steps yet. Add one below.",
+"noteLead":"Before you print:",
+"blankNote":"Write the steps that will really happen. If you are not sure, ask the staff or the teacher.",
+"moved":"The step is now number {n} of {m}.",
+"removed":"Step {n} removed.",
+"added":"Step {n} added.",
+"tplApplied":"New story: “{x}”.",
+"blankApplied":"New blank story.",
+"undo":"Undo",
+"undone":"Undone.",
+"hPrint":"3 · Print",
+"layout":"Layout",
+"lay_b":"Booklet",
+"lay_g":"4 per page",
+"lay_o":"1 per page",
+"lay_s":"One-page list",
+"layInfo_b":"Two half-page cards on each sheet: cut along the dashed line, stack them in order and staple on the left.",
+"layInfo_g":"Four steps on each page, with the title at the top.",
+"layInfo_o":"One step on each page with a very large picture, like a big book.",
+"layInfo_s":"All the steps in a list, on one page if they fit: for the fridge or to take along.",
+"lang2":"Second line in another language",
+"lang2None":"None",
+"lang2Hint":"For example, a Ukrainian story with an English line for the nurse or the teacher. The ready-made stories are written in all four languages; for sentences you write yourself, type the second line too.",
+"paper":"Paper",
+"pLetter":"US Letter",
+"noteChk":"Note for adults at the end",
+"tipNoteQ":"What is the note for adults?",
+"tipNote":"One line in small print after the last step, for you and the staff: every clinic does things a little differently, so the steps can be changed to match.",
+"privText":"The story is saved in this browser. The name and your photos are never put in the link.",
+"delAll":"Delete everything on this device",
+"delConfirm":"Delete the story, the name and the photos saved in this browser?",
+"deleted":"Everything saved on this device was deleted. Here is a new story.",
+"pickStep":"Picture for step {n}",
+"pickCover":"Picture for the cover",
+"close":"Close",
+"q":"Find a picture",
+"qPh":"for example, nurse",
+"qHint":"Search our selection and the whole ARASAAC library.",
+"catsLabel":"Picture groups",
+"catStory":"For stories",
+"searching":"Searching ARASAAC…",
+"found":"Found: {n}",
+"fromArasaac":"More from ARASAAC",
+"noRes":"Nothing found. Try a simpler word, or add your own photo.",
+"offline":"ARASAAC search is not available right now; only our selection is shown.",
+"useAria":"Use: {x}",
+"photo":"Own photo",
+"noPic":"No picture",
+"photoHint":"A photo stays on this device: it is not uploaded and not put in the link. Follow the hospital’s rules about photos and keep other patients out of them.",
+"photoErr":"This file could not be opened as a picture.",
+"photoMem":"The photos don’t fit in the browser’s storage and will be gone when you close the page.",
+"photoMissing":"Some photos are not on this device, so their places are empty. Tap the picture to add one.",
+"nSheets":{"one":"{n} sheet",
+"other":"{n} sheets"},"sheetAria":"Sheet {n} of {m}: {x}",
+"pageNo":"Sheet {n} of {m}",
+"coverWord":"cover",
+"stepWord":"step {n}",
+"prep":"Preparing sheet {n} of {m}…",
+"saved":"Saved “{f}”. When you print, choose Actual size (100%), not Fit to page.",
+"printTip":"In the print window, choose Actual size (100%), not Fit to page, so the letters keep their size.",
+"copied":"Link copied. It opens the same story, without the name or your photos.",
+"copyFail":"Could not copy. Copy the address from the browser’s address bar.",
+"eLib":"The PDF module didn’t load. Check your connection and try again.",
+"eGen":"The PDF could not be made. Please try again.",
+"eImg":"Some pictures didn’t load and are blank. Check your connection and try again.",
+"fromLink":"This story was opened from a link. Your previous story can be brought back.",
+"restored":"This is the story you made last time.",
+"startOver":"Start over",
+"longOne":"Step {n} is long, so its letters are smaller. Shorten it, or choose the booklet or 1 per page.",
+"longMany":"Steps {n} are long, so their letters are smaller. Shorten them, or choose the booklet or 1 per page.",
+"stripSmall":"To fit on one page, the letters on this list are {n} pt. For bigger letters, choose another layout or shorten the sentences.",
+"stripMore":"Even with smaller letters the list doesn’t fit on one page, so it takes {x}. Shorten some sentences, remove a step or choose another layout.",
+"ln_en":"English",
+"ln_fr":"French",
+"ln_uk":"Ukrainian",
+"ln_ru":"Russian",
+"helpTitle":"How to use picture stories",
+"helpA":"<h3>What a picture story is for</h3><p>Many children cope better when they know what is going to happen. A picture story walks through something new one step at a time, in the child’s own voice: what I will see, hear and feel, what I can do, and what happens at the end. It can help autistic children, anxious children and children still learning the language. Child life specialists in children’s hospitals prepare children for tests and surgery this way. Researchers call them social narratives; results vary from child to child.</p><h3 id=\"help-how\">Making a story</h3><ol><li>Choose a ready-made story, or start a blank one.</li><li>Change the words so they match what will really happen. Add, remove or move steps.</li><li>Tap a picture to change it: choose a pictogram, search ARASAAC or add your own photo.</li><li>Choose a layout and, if you like, a second line in another language for the staff or the teacher.</li><li>Download the PDF or print. Copy the link to send the story to the other parent or the school.</li></ol><h3>Reading it with your child</h3><ul><li>Start a few days before. Two or three days is often enough for a preschooler; older children may want more time.</li><li>Read it at a calm moment, more than once. Let your child hold it, point and ask questions.</li><li>Be honest about what may hurt or feel strange: a pinch, cold, loud, tight. Don’t promise “it won’t hurt” if it might.</li><li>Take the story along on the day and look at it while you wait.</li><li>Afterwards, praise how your child coped (“your slow breaths helped”), not whether they cried. Skip bribes and threats: they add pressure.</li></ul>",
+"helpB":"<h3>Make it match your hospital or clinic</h3><ul><li>When you book, ask what will happen, who can stay with your child and what helps with comfort.</li><li>Many children’s hospitals have child life specialists. Ask if one can help prepare your child or look over your story.</li><li>Clear, gentle words help: “special sleep medicine” rather than “put to sleep”, “a small opening” rather than “cut”.</li><li>Photos of the real place help a lot. Follow the hospital’s rules about photos and keep other patients out of them.</li></ul><h3 id=\"help-print\">Printing tips</h3><ul><li>Print at Actual size (100%), not Fit to page, so the letters stay 20 pt or more (a crowded one-page list can be smaller).</li><li>Booklet: cut each sheet along the dashed line, stack the cards in order and staple twice on the left.</li><li>One per page makes a big book; sheet protectors keep the pages safe.</li><li>The one-page list goes on the fridge or in the bag for the day.</li></ul><h3 id=\"help-faq\">Questions</h3><details><summary>Is it free?</summary><p>Yes, with no sign-up and no ads. The pictograms are by Sergio Palao for ARASAAC (CC BY-NC-SA): you can print and share stories for non-commercial use, keeping the credit line on each page.</p></details><details><summary>Is this medical advice?</summary><p>No. The stories describe typical steps in a calm, honest way. They don’t replace what your care team tells you: ask them about eating before surgery, medicines and pain relief.</p></details><details><summary>Are the name and photos uploaded?</summary><p>No. They stay in this browser on this device and are never put in the link. “Delete everything on this device” removes them.</p></details><details><summary>Can a story be in two languages?</summary><p>Yes: choose a second language under Print. The ready-made stories have every sentence in all four languages; for your own sentences, type the second line too.</p></details><details><summary>Can a hospital or school use it?</summary><p>Yes, free, for non-commercial use. Staff can make a story for one child, with photos of their own unit, and print it on the spot.</p></details>"},
+"fr":{"h1":"Histoires en images : ce qui va se passer",
+"lede":"Une courte histoire en images aide l’enfant à se préparer à quelque chose de nouveau : une prise de sang, une IRM, le dentiste, le coiffeur, le premier jour d’école. Choisissez une histoire, adaptez les mots et les images à votre journée, puis imprimez-la. Gratuit, sans inscription.",
+"pdf":"Télécharger le PDF",
+"print":"Imprimer",
+"copy":"Copier le lien",
+"pdfS":"PDF",
+"printS":"Imprimer",
+"copyS":"Lien",
+"previewAria":"Aperçu de l’histoire",
+"loading":"Préparation de l’histoire…",
+"hTpl":"1 · Choisir une histoire",
+"gMed":"Médecin et hôpital",
+"gLife":"Vie de tous les jours",
+"t_blood":"Prise de sang",
+"t_vaccine":"Vaccin",
+"t_xray":"Radiographie",
+"t_mri":"IRM",
+"t_surgery":"Jour de l’opération",
+"t_cast":"Pose d’un plâtre",
+"t_dentist":"Dentiste",
+"t_haircut":"Coiffeur",
+"t_school":"Premier jour d’école",
+"t_plane":"Voyage en avion",
+"tplHint":"Une nouvelle histoire remplace celle d’en dessous. Vous pouvez annuler.",
+"blank":"Commencer une histoire vide",
+"hStory":"2 · L’histoire",
+"title":"Titre",
+"title2":"Titre en {l}",
+"name":"Prénom de l’enfant (facultatif)",
+"nameHint":"Imprimé sur la couverture. Gardé seulement sur cet appareil, jamais dans le lien.",
+"coverAria":"Changer l’image de la couverture",
+"coverHint":"L’image de gauche va sur la couverture du livret et du grand livre (1 par page).",
+"stepsH":"Étapes",
+"nSteps":{"one":"{n} étape",
+"many":"{n} étapes",
+"other":"{n} étapes"},"stepsHint":"Touchez une image pour la changer. Écrivez comme l’enfant : « Je… ». Une bonne histoire dit ce qui se passe d’abord, ce que je vais voir, entendre et sentir, ce que je peux faire pour me calmer, et comment ça finit.",
+"stepAria":"Étape {n} : ce qui se passe",
+"step2Aria":"Étape {n} en {l}",
+"stepPh":"Que se passe-t-il ? Une ou deux phrases courtes.",
+"step2Ph":"La même chose en {l}",
+"picAria":"Changer l’image de l’étape {n}",
+"up":"Monter l’étape {n}",
+"down":"Descendre l’étape {n}",
+"remove":"Supprimer l’étape {n}",
+"addStep":"Ajouter une étape",
+"full":"Une histoire peut avoir jusqu’à {n} étapes.",
+"check2":"Vous avez changé la phrase ci-dessus : vérifiez que cette ligne dit toujours la même chose.",
+"emptySteps":"Aucune étape pour l’instant. Ajoutez-en une ci-dessous.",
+"noteLead":"Avant d’imprimer :",
+"blankNote":"Écrivez les étapes qui vont vraiment se passer. En cas de doute, demandez au personnel ou à l’enseignante.",
+"moved":"L’étape est maintenant la numéro {n} sur {m}.",
+"removed":"Étape {n} supprimée.",
+"added":"Étape {n} ajoutée.",
+"tplApplied":"Nouvelle histoire : « {x} ».",
+"blankApplied":"Nouvelle histoire vide.",
+"undo":"Annuler",
+"undone":"C’est annulé.",
+"hPrint":"3 · Imprimer",
+"layout":"Mise en page",
+"lay_b":"Livret",
+"lay_g":"4 par page",
+"lay_o":"1 par page",
+"lay_s":"Liste sur 1 page",
+"layInfo_b":"Deux cartes d’une demi-page par feuille : coupez sur le pointillé, empilez-les dans l’ordre et agrafez à gauche.",
+"layInfo_g":"Quatre étapes par page, avec le titre en haut.",
+"layInfo_o":"Une étape par page, avec une très grande image, comme un grand livre.",
+"layInfo_s":"Toutes les étapes en liste, sur une page si elles y tiennent : pour le frigo ou pour emporter.",
+"lang2":"Deuxième ligne dans une autre langue",
+"lang2None":"Aucune",
+"lang2Hint":"Par exemple, une histoire en ukrainien avec une ligne en anglais pour l’infirmière ou l’enseignante. Les histoires toutes prêtes sont écrites dans les quatre langues. Pour vos propres phrases, tapez aussi la deuxième ligne.",
+"paper":"Papier",
+"pLetter":"Lettre US",
+"noteChk":"Note pour les adultes à la fin",
+"tipNoteQ":"Qu’est-ce que la note pour les adultes ?",
+"tipNote":"Une ligne en petits caractères après la dernière étape, pour vous et le personnel : chaque clinique fait les choses un peu différemment, et on peut changer les étapes pour qu’elles correspondent.",
+"privText":"L’histoire est gardée dans ce navigateur. Le prénom et vos photos ne sont jamais mis dans le lien.",
+"delAll":"Tout effacer sur cet appareil",
+"delConfirm":"Effacer l’histoire, le prénom et les photos gardés dans ce navigateur ?",
+"deleted":"Tout ce qui était gardé sur cet appareil est effacé. Voici une nouvelle histoire.",
+"pickStep":"Image de l’étape {n}",
+"pickCover":"Image de la couverture",
+"close":"Fermer",
+"q":"Chercher une image",
+"qPh":"par exemple, infirmière",
+"qHint":"Recherche dans notre sélection et dans toute la bibliothèque ARASAAC.",
+"catsLabel":"Groupes d’images",
+"catStory":"Pour les histoires",
+"searching":"Recherche dans ARASAAC…",
+"found":"Trouvé : {n}",
+"fromArasaac":"Plus d’images ARASAAC",
+"noRes":"Rien trouvé. Essayez un mot plus simple, ou ajoutez votre propre photo.",
+"offline":"La recherche ARASAAC n’est pas disponible pour le moment : seule notre sélection est affichée.",
+"useAria":"Choisir : {x}",
+"photo":"Votre photo",
+"noPic":"Sans image",
+"photoHint":"La photo reste sur cet appareil : elle n’est pas envoyée et ne fait pas partie du lien. Respectez les règles de l’hôpital sur les photos et ne photographiez pas les autres patients.",
+"photoErr":"Impossible d’ouvrir ce fichier comme image.",
+"photoMem":"Les photos n’ont pas pu être gardées dans le navigateur et disparaîtront à la fermeture de la page.",
+"photoMissing":"Certaines photos ne sont pas sur cet appareil : leur place est vide. Touchez l’image pour en ajouter une.",
+"nSheets":{"one":"{n} feuille",
+"many":"{n} feuilles",
+"other":"{n} feuilles"},"sheetAria":"Feuille {n} sur {m} : {x}",
+"pageNo":"Feuille {n} sur {m}",
+"coverWord":"couverture",
+"stepWord":"étape {n}",
+"prep":"Préparation de la feuille {n} sur {m}…",
+"saved":"« {f} » est enregistré. À l’impression, choisissez Taille réelle (100 %), et non Ajuster à la page.",
+"printTip":"Dans la fenêtre d’impression, choisissez Taille réelle (100 %), et non Ajuster à la page, pour garder la taille des lettres.",
+"copied":"Lien copié. Il ouvre la même histoire, sans le prénom ni vos photos.",
+"copyFail":"Impossible de copier. Copiez l’adresse dans la barre d’adresse du navigateur.",
+"eLib":"Le module PDF n’a pas pu être chargé. Vérifiez la connexion et réessayez.",
+"eGen":"Impossible de créer le PDF. Veuillez réessayer.",
+"eImg":"Certaines images n’ont pas été chargées et sont vides. Vérifiez la connexion et réessayez.",
+"fromLink":"Cette histoire vient d’un lien. Vous pouvez récupérer votre histoire précédente.",
+"restored":"Voici l’histoire que vous avez faite la dernière fois.",
+"startOver":"Recommencer",
+"longOne":"L’étape {n} est longue : ses lettres sont plus petites. Raccourcissez-la, ou choisissez le livret ou 1 par page.",
+"longMany":"Les étapes {n} sont longues : leurs lettres sont plus petites. Raccourcissez-les, ou choisissez le livret ou 1 par page.",
+"stripSmall":"Pour tenir sur une page, les lettres de cette liste font {n} points. Pour de plus grosses lettres, choisissez une autre mise en page ou raccourcissez les phrases.",
+"stripMore":"Même avec de plus petites lettres, la liste ne tient pas sur une page : elle prend {x}. Raccourcissez des phrases, supprimez une étape ou choisissez une autre mise en page.",
+"ln_en":"anglais",
+"ln_fr":"français",
+"ln_uk":"ukrainien",
+"ln_ru":"russe",
+"helpTitle":"Utiliser les histoires en images",
+"helpA":"<h3>À quoi sert une histoire en images</h3><p>Beaucoup d’enfants vivent mieux un moment nouveau quand ils savent ce qui va se passer. Une histoire en images le raconte étape par étape, avec les mots de l’enfant : ce que je vais voir, entendre et sentir, ce que je peux faire, et comment ça finit. Elle peut aider les enfants autistes, les enfants anxieux et ceux qui apprennent encore la langue. On parle aussi de scénarios sociaux ; l’effet varie d’un enfant à l’autre.</p><h3 id=\"help-how\">Créer une histoire</h3><ol><li>Choisissez une histoire toute prête ou une histoire vide.</li><li>Adaptez les mots à ce qui va vraiment se passer. Ajoutez, supprimez ou déplacez des étapes.</li><li>Touchez une image pour la changer : un pictogramme, une recherche ARASAAC ou votre propre photo.</li><li>Choisissez la mise en page et, au besoin, une deuxième ligne dans une autre langue.</li><li>Téléchargez le PDF ou imprimez. Copiez le lien pour envoyer l’histoire à l’autre parent ou à l’école.</li></ol><h3>La lire avec votre enfant</h3><ul><li>Commencez quelques jours avant : deux ou trois jours suffisent souvent à un enfant d’âge préscolaire.</li><li>Lisez-la plusieurs fois, à un moment calme. Laissez l’enfant la tenir, montrer du doigt et poser des questions.</li><li>Dites honnêtement ce qui peut faire mal ou sembler bizarre : une piqûre, du froid, du bruit. Ne promettez pas « ça ne fera pas mal » si ça peut faire mal.</li><li>Apportez l’histoire le jour même et regardez-la en attendant.</li><li>Après, félicitez l’enfant pour sa façon de faire face (« ton souffle t’a aidé »), pas parce qu’il n’a pas pleuré. Évitez les récompenses promises et les menaces.</li></ul>",
+"helpB":"<h3>L’adapter à votre hôpital ou clinique</h3><ul><li>Au moment du rendez-vous, demandez comment ça se passe, qui peut rester avec l’enfant et ce qui est offert pour son confort.</li><li>Beaucoup d’hôpitaux pour enfants ont des spécialistes du milieu de vie de l’enfant (child life). Demandez si l’un d’eux peut vous aider ou relire votre histoire.</li><li>Les mots comptent : « un médicament spécial pour dormir » plutôt que « on va t’endormir », « une petite ouverture » plutôt que « couper ».</li><li>Des photos du vrai lieu aident beaucoup. Respectez les règles de l’hôpital sur les photos et ne photographiez pas les autres patients.</li></ul><h3 id=\"help-print\">Conseils d’impression</h3><ul><li>Imprimez en Taille réelle (100 %), et non Ajuster à la page : les lettres gardent 20 points ou plus (une liste chargée sur une page peut être plus petite).</li><li>Livret : coupez chaque feuille sur le pointillé, empilez les cartes dans l’ordre et agrafez deux fois à gauche.</li><li>Une étape par page donne un grand livre ; des pochettes de plastique protègent les pages.</li><li>La liste sur une page va sur le frigo ou dans le sac pour la journée.</li></ul><h3 id=\"help-faq\">Questions</h3><details><summary>Est-ce gratuit ?</summary><p>Oui, sans inscription ni publicité. Les pictogrammes sont de Sergio Palao pour ARASAAC (CC BY-NC-SA) : usage non commercial, avec la ligne de crédit de chaque page.</p></details><details><summary>Est-ce un avis médical ?</summary><p>Non. Les histoires décrivent des étapes habituelles, avec calme et honnêteté. Pour le jeûne avant une opération, les médicaments ou la douleur, posez vos questions à l’équipe soignante.</p></details><details><summary>Le prénom et les photos sont-ils envoyés ?</summary><p>Non. Ils restent dans ce navigateur, sur cet appareil, et ne sont jamais mis dans le lien. « Tout effacer sur cet appareil » les supprime.</p></details><details><summary>Une histoire peut-elle être en deux langues ?</summary><p>Oui : choisissez une deuxième langue sous Imprimer. Les histoires toutes prêtes ont chaque phrase dans les quatre langues ; pour vos propres phrases, tapez aussi la deuxième ligne.</p></details>"},
+"uk":{"h1":"Історії в картинках: що на мене чекає",
+"lede":"Коротка історія в картинках допомагає дитині підготуватися до нового: аналізу крові, МРТ, стоматолога, стрижки, першого дня в школі. Оберіть історію, змініть слова й картинки так, як буде у вас, і надрукуйте. Безкоштовно, без реєстрації.",
+"pdf":"Завантажити PDF",
+"print":"Друк",
+"copy":"Скопіювати посилання",
+"pdfS":"PDF",
+"printS":"Друк",
+"copyS":"Посилання",
+"previewAria":"Попередній перегляд історії",
+"loading":"Готуємо історію…",
+"hTpl":"1 · Оберіть історію",
+"gMed":"Лікар і лікарня",
+"gLife":"Повсякдення",
+"t_blood":"Аналіз крові",
+"t_vaccine":"Щеплення",
+"t_xray":"Рентген",
+"t_mri":"МРТ",
+"t_surgery":"День операції",
+"t_cast":"Гіпс",
+"t_dentist":"Стоматолог",
+"t_haircut":"Стрижка",
+"t_school":"Перший день у школі",
+"t_plane":"Політ літаком",
+"tplHint":"Нова історія замінить ту, що нижче. Це можна скасувати.",
+"blank":"Почати порожню історію",
+"hStory":"2 · Історія",
+"title":"Назва",
+"title2":"Назва {l}",
+"name":"Ім’я дитини (не обов’язково)",
+"nameHint":"Друкується на обкладинці. Зберігається лише на цьому пристрої й ніколи не потрапляє в посилання.",
+"coverAria":"Змінити картинку на обкладинці",
+"coverHint":"Картинка ліворуч іде на обкладинку книжечки й великої книжки (1 на сторінці).",
+"stepsH":"Кроки",
+"nSteps":{"one":"{n} крок",
+"few":"{n} кроки",
+"many":"{n} кроків",
+"other":"{n} кроку"},"stepsHint":"Натисніть на картинку, щоб змінити її. Пишіть від імені дитини: «Я…». Добра історія розповідає, що буде спочатку, що я побачу, почую й відчую, що я можу зробити, щоб заспокоїтися, і що буде наприкінці.",
+"stepAria":"Крок {n}: що відбувається",
+"step2Aria":"Крок {n} {l}",
+"stepPh":"Що відбувається? Одне-два коротких речення.",
+"step2Ph":"Те саме {l}",
+"picAria":"Змінити картинку для кроку {n}",
+"up":"Перемістити крок {n} вище",
+"down":"Перемістити крок {n} нижче",
+"remove":"Видалити крок {n}",
+"addStep":"Додати крок",
+"full":"В історії може бути до {n} кроків.",
+"check2":"Ви змінили речення вище: перевірте, чи цей рядок означає те саме.",
+"emptySteps":"Кроків поки немає. Додайте перший нижче.",
+"noteLead":"Перед друком:",
+"blankNote":"Напишіть кроки, які справді будуть. Якщо не впевнені, запитайте в персоналу чи вчителя.",
+"moved":"Тепер це крок {n} з {m}.",
+"removed":"Крок {n} видалено.",
+"added":"Крок {n} додано.",
+"tplApplied":"Нова історія: «{x}».",
+"blankApplied":"Нова порожня історія.",
+"undo":"Повернути як було",
+"undone":"Повернули як було.",
+"hPrint":"3 · Друк",
+"layout":"Вигляд",
+"lay_b":"Книжечка",
+"lay_g":"4 на сторінці",
+"lay_o":"1 на сторінці",
+"lay_s":"Список на 1 сторінку",
+"layInfo_b":"Дві картки на півсторінки на кожному аркуші: розріжте по пунктиру, складіть по порядку й скріпіть степлером ліворуч.",
+"layInfo_g":"Чотири кроки на кожній сторінці, назва вгорі.",
+"layInfo_o":"Один крок на сторінці з дуже великою картинкою, як велика книжка.",
+"layInfo_s":"Усі кроки списком, на одній сторінці, якщо вміщаються: на холодильник або з собою.",
+"lang2":"Другий рядок іншою мовою",
+"lang2None":"Не потрібен",
+"lang2Hint":"Наприклад, історія українською з рядком англійською для медсестри чи вчителя. Готові історії написані всіма чотирма мовами; для власних речень другий рядок напишіть самі.",
+"paper":"Папір",
+"pLetter":"Letter",
+"noteChk":"Примітка для дорослих наприкінці",
+"tipNoteQ":"Що таке примітка для дорослих?",
+"tipNote":"Один рядок дрібним шрифтом після останнього кроку, для вас і персоналу: у кожній клініці все роблять трохи по-різному, тож кроки можна змінити.",
+"privText":"Історія зберігається в цьому браузері. Ім’я та ваші фото ніколи не потрапляють у посилання.",
+"delAll":"Видалити все з цього пристрою",
+"delConfirm":"Видалити історію, ім’я та фото, збережені в цьому браузері?",
+"deleted":"Усе, що зберігалося на цьому пристрої, видалено. Ось нова історія.",
+"pickStep":"Картинка для кроку {n}",
+"pickCover":"Картинка для обкладинки",
+"close":"Закрити",
+"q":"Знайти картинку",
+"qPh":"наприклад, медсестра",
+"qHint":"Шукаємо в нашій добірці, а потім в ARASAAC російською та англійською: українською ARASAAC поки не шукає.",
+"catsLabel":"Розділи картинок",
+"catStory":"Для історій",
+"searching":"Шукаємо в ARASAAC…",
+"found":"Знайдено: {n}",
+"fromArasaac":"Ще з ARASAAC",
+"noRes":"Нічого не знайшлося. Спробуйте інше, простіше слово (можна російською чи англійською) або додайте своє фото.",
+"offline":"Пошук ARASAAC зараз недоступний, показано лише картинки з добірки.",
+"useAria":"Обрати: {x}",
+"photo":"Своє фото",
+"noPic":"Без картинки",
+"photoHint":"Фото залишається на цьому пристрої: воно нікуди не завантажується і не потрапляє в посилання. Дотримуйтеся правил лікарні щодо фото й не знімайте інших пацієнтів.",
+"photoErr":"Не вдалося відкрити цей файл як картинку.",
+"photoMem":"Фото не вмістилися в пам’ять браузера і зникнуть, коли ви закриєте сторінку.",
+"photoMissing":"Деяких фото немає на цьому пристрої, тож їхнє місце порожнє. Натисніть на картинку, щоб додати фото.",
+"nSheets":{"one":"{n} аркуш",
+"few":"{n} аркуші",
+"many":"{n} аркушів",
+"other":"{n} аркуша"},"sheetAria":"Аркуш {n} з {m}: {x}",
+"pageNo":"Аркуш {n} з {m}",
+"coverWord":"обкладинка",
+"stepWord":"крок {n}",
+"prep":"Готуємо аркуш {n} з {m}…",
+"saved":"Збережено «{f}». Під час друку оберіть «Фактичний розмір» (100%), а не «Припасувати до сторінки».",
+"printTip":"У вікні друку оберіть «Фактичний розмір» (100%), а не «Припасувати до сторінки», щоб літери не змінили розмір.",
+"copied":"Посилання скопійовано. За ним відкриється така сама історія, без імені та ваших фото.",
+"copyFail":"Не вдалося скопіювати. Скопіюйте адресу з адресного рядка браузера.",
+"eLib":"Не вдалося завантажити модуль PDF. Перевірте інтернет і спробуйте ще раз.",
+"eGen":"Не вдалося зробити PDF. Спробуйте ще раз.",
+"eImg":"Частина картинок не завантажилася, на їхньому місці порожньо. Перевірте інтернет і спробуйте ще раз.",
+"fromLink":"Історію відкрито за посиланням. Вашу попередню історію можна повернути.",
+"restored":"Це історія, яку ви зробили минулого разу.",
+"startOver":"Почати спочатку",
+"longOne":"Крок {n} довгий, тому літери в ньому дрібніші. Скоротіть його або оберіть книжечку чи «1 на сторінці».",
+"longMany":"Кроки {n} довгі, тому літери в них дрібніші. Скоротіть їх або оберіть книжечку чи «1 на сторінці».",
+"stripSmall":"Щоб усе вмістилося на одну сторінку, літери в цьому списку мають {n} пт. Для більших літер оберіть інший вигляд або скоротіть речення.",
+"stripMore":"Навіть з дрібнішими літерами список не вміщається на одну сторінку і займає {x}. Скоротіть кілька речень, видаліть крок або оберіть інший вигляд.",
+"ln_en":"англійською",
+"ln_fr":"французькою",
+"ln_uk":"українською",
+"ln_ru":"російською",
+"helpTitle":"Як користуватися історіями в картинках",
+"helpA":"<h3>Навіщо історія в картинках</h3><p>Багатьом дітям легше, коли вони знають, що на них чекає. Історія в картинках розповідає про нову подію крок за кроком, від імені самої дитини: що я побачу, почую й відчую, що я можу зробити і чим усе закінчиться. Вона може допомогти дітям з аутизмом, тривожним дітям і тим, хто ще вчить мову, а дорослому підказує спокійні й чесні слова. У дитячих лікарнях фахівці child life саме так готують дітей до обстежень і операцій. Такі історії ще називають соціальними історіями; наскільки вони допомагають, залежить від дитини.</p><h3 id=\"help-how\">Як створити історію</h3><ol><li>Оберіть готову історію або почніть порожню.</li><li>Змініть слова так, щоб вони відповідали тому, що справді буде. Додавайте, видаляйте або переставляйте кроки.</li><li>Натисніть на картинку, щоб змінити її: оберіть піктограму, знайдіть у ARASAAC або додайте своє фото.</li><li>Оберіть вигляд і, якщо треба, другий рядок іншою мовою для персоналу чи вчителя.</li><li>Завантажте PDF або надрукуйте. Скопіюйте посилання, щоб надіслати історію другому з батьків чи в школу.</li></ol><h3>Як читати її з дитиною</h3><ul><li>Почніть за кілька днів. Дошкільняті часто вистачає двох-трьох днів; старшим дітям може знадобитися більше часу.</li><li>Читайте в спокійну хвилину, кілька разів. Дайте дитині потримати історію, показати пальцем і поставити запитання.</li><li>Чесно кажіть, що може бути боляче чи незвично: укол, холодно, гучно, тисне. Не обіцяйте «не буде боляче», якщо може бути.</li><li>Візьміть історію з собою і подивіться її, поки чекаєте.</li><li>Після всього хваліть за те, як дитина впоралася («тобі допомогло повільне дихання»), а не за те, що не плакала. Не обіцяйте нагород і не погрожуйте: це лише додає тиску.</li></ul>",
+"helpB":"<h3>Як підлаштувати під вашу лікарню</h3><ul><li>У кожній лікарні, клініці чи школі все роблять трохи по-різному. Коли записуєтеся, запитайте, що буде, хто може бути з дитиною і що допоможе їй почуватися спокійніше.</li><li>У багатьох дитячих лікарнях працюють фахівці child life. Запитайте, чи може такий фахівець допомогти підготувати дитину або переглянути вашу історію.</li><li>Важливі слова: «особливі ліки для сну» краще, ніж «тебе приспать», а «маленький отвір» м’якше, ніж «розріжуть».</li><li>Фото справжнього місця дуже допомагають. Дотримуйтеся правил лікарні щодо фото й не знімайте інших пацієнтів.</li></ul><h3 id=\"help-print\">Поради щодо друку</h3><ul><li>Друкуйте у «Фактичному розмірі» (100%), а не «Припасувати до сторінки», щоб літери лишалися 20 пт і більше (у переповненому списку на одну сторінку вони можуть бути дрібніші).</li><li>Книжечка: розріжте кожен аркуш по пунктиру, складіть картки по порядку й скріпіть двома скобами ліворуч.</li><li>«1 на сторінці» — це велика книжка; прозорі файли захистять сторінки.</li><li>Список на одну сторінку можна повісити на холодильник або взяти з собою.</li></ul><h3 id=\"help-faq\">Запитання</h3><details><summary>Це безкоштовно?</summary><p>Так, без реєстрації та реклами. Піктограми створив Серхіо Палао для ARASAAC (CC BY-NC-SA): історії можна друкувати й поширювати для некомерційного використання, зберігаючи рядок про авторство на кожній сторінці.</p></details><details><summary>Це медична порада?</summary><p>Ні. Історії спокійно й чесно описують звичайні кроки. Вони не замінюють того, що каже ваша медична команда: про їжу перед операцією, ліки та знеболення питайте в неї.</p></details><details><summary>Ім’я та фото кудись завантажуються?</summary><p>Ні. Вони залишаються в цьому браузері на цьому пристрої й ніколи не потрапляють у посилання. Кнопка «Видалити все з цього пристрою» стирає їх.</p></details><details><summary>Чи може історія бути двома мовами?</summary><p>Так. Оберіть другу мову в розділі «Друк». У готових історіях кожне речення є англійською, французькою, українською та російською. Для власних речень другий рядок напишіть самі.</p></details><details><summary>Чи можуть цим користуватися лікарня або школа?</summary><p>Так, безкоштовно й для некомерційного використання. Персонал може зробити історію для однієї дитини, з фото свого відділення, і одразу її надрукувати.</p></details>"},
+"ru":{"h1":"Истории в картинках: что меня ждёт",
+"lede":"Короткая история в картинках помогает ребёнку подготовиться к новому: анализу крови, МРТ, стоматологу, стрижке, первому дню в школе. Выберите историю, измените слова и картинки под свой случай и распечатайте. Бесплатно, без регистрации.",
+"pdf":"Скачать PDF",
+"print":"Печать",
+"copy":"Скопировать ссылку",
+"pdfS":"PDF",
+"printS":"Печать",
+"copyS":"Ссылка",
+"previewAria":"Предпросмотр истории",
+"loading":"Готовим историю…",
+"hTpl":"1 · Выберите историю",
+"gMed":"Врач и больница",
+"gLife":"Повседневная жизнь",
+"t_blood":"Анализ крови",
+"t_vaccine":"Прививка",
+"t_xray":"Рентген",
+"t_mri":"МРТ",
+"t_surgery":"День операции",
+"t_cast":"Гипс",
+"t_dentist":"Стоматолог",
+"t_haircut":"Стрижка",
+"t_school":"Первый день в школе",
+"t_plane":"Полёт на самолёте",
+"tplHint":"Новая история заменит ту, что ниже. Это можно отменить.",
+"blank":"Начать пустую историю",
+"hStory":"2 · История",
+"title":"Название",
+"title2":"Название {l}",
+"name":"Имя ребёнка (необязательно)",
+"nameHint":"Печатается на обложке. Хранится только на этом устройстве и никогда не попадает в ссылку.",
+"coverAria":"Сменить картинку на обложке",
+"coverHint":"Картинка слева идёт на обложку книжки и большой книги (1 на странице).",
+"stepsH":"Шаги",
+"nSteps":{"one":"{n} шаг",
+"few":"{n} шага",
+"many":"{n} шагов",
+"other":"{n} шага"},"stepsHint":"Нажмите на картинку, чтобы сменить её. Пишите от лица ребёнка: «Я…». Хорошая история рассказывает, что будет сначала, что я увижу, услышу и почувствую, что я могу сделать, чтобы успокоиться, и что будет в конце.",
+"stepAria":"Шаг {n}: что происходит",
+"step2Aria":"Шаг {n} {l}",
+"stepPh":"Что происходит? Одно-два коротких предложения.",
+"step2Ph":"То же {l}",
+"picAria":"Сменить картинку для шага {n}",
+"up":"Переместить шаг {n} выше",
+"down":"Переместить шаг {n} ниже",
+"remove":"Удалить шаг {n}",
+"addStep":"Добавить шаг",
+"full":"В истории может быть до {n} шагов.",
+"check2":"Вы изменили предложение выше: проверьте, что эта строка значит то же самое.",
+"emptySteps":"Шагов пока нет. Добавьте первый ниже.",
+"noteLead":"Перед печатью:",
+"blankNote":"Напишите шаги, которые действительно будут. Если не уверены, спросите у персонала или учителя.",
+"moved":"Теперь это шаг {n} из {m}.",
+"removed":"Шаг {n} удалён.",
+"added":"Шаг {n} добавлен.",
+"tplApplied":"Новая история: «{x}».",
+"blankApplied":"Новая пустая история.",
+"undo":"Вернуть как было",
+"undone":"Вернули как было.",
+"hPrint":"3 · Печать",
+"layout":"Вид",
+"lay_b":"Книжка",
+"lay_g":"4 на странице",
+"lay_o":"1 на странице",
+"lay_s":"Список на 1 страницу",
+"layInfo_b":"Две карточки на полстраницы на каждом листе: разрежьте по пунктиру, сложите по порядку и скрепите степлером слева.",
+"layInfo_g":"Четыре шага на каждой странице, название сверху.",
+"layInfo_o":"Один шаг на странице с очень большой картинкой, как большая книга.",
+"layInfo_s":"Все шаги списком, на одной странице, если помещаются: на холодильник или с собой.",
+"lang2":"Вторая строка на другом языке",
+"lang2None":"Не нужна",
+"lang2Hint":"Например, история на украинском со строкой на английском для медсестры или учителя. Готовые истории написаны на всех четырёх языках; для своих предложений вторую строку напишите сами.",
+"paper":"Бумага",
+"pLetter":"Letter",
+"noteChk":"Примечание для взрослых в конце",
+"tipNoteQ":"Что такое примечание для взрослых?",
+"tipNote":"Одна строка мелким шрифтом после последнего шага, для вас и персонала: в каждой клинике всё делают немного по-разному, поэтому шаги можно изменить.",
+"privText":"История хранится в этом браузере. Имя и ваши фото никогда не попадают в ссылку.",
+"delAll":"Удалить всё с этого устройства",
+"delConfirm":"Удалить историю, имя и фото, сохранённые в этом браузере?",
+"deleted":"Всё, что хранилось на этом устройстве, удалено. Вот новая история.",
+"pickStep":"Картинка для шага {n}",
+"pickCover":"Картинка для обложки",
+"close":"Закрыть",
+"q":"Найти картинку",
+"qPh":"например, медсестра",
+"qHint":"Ищем в нашей подборке и во всей библиотеке ARASAAC.",
+"catsLabel":"Разделы картинок",
+"catStory":"Для историй",
+"searching":"Ищем в ARASAAC…",
+"found":"Нашлось: {n}",
+"fromArasaac":"Ещё из ARASAAC",
+"noRes":"Ничего не нашлось. Попробуйте другое, более простое слово, или добавьте своё фото.",
+"offline":"Поиск ARASAAC сейчас недоступен, показаны только картинки из подборки.",
+"useAria":"Выбрать: {x}",
+"photo":"Своё фото",
+"noPic":"Без картинки",
+"photoHint":"Фото остаётся на этом устройстве: оно никуда не загружается и не попадает в ссылку. Соблюдайте правила больницы о фотосъёмке и не снимайте других пациентов.",
+"photoErr":"Не получилось открыть этот файл как картинку.",
+"photoMem":"Фото не поместились в память браузера и пропадут, когда вы закроете страницу.",
+"photoMissing":"Некоторых фото нет на этом устройстве, поэтому их место пустое. Нажмите на картинку, чтобы добавить фото.",
+"nSheets":{"one":"{n} лист",
+"few":"{n} листа",
+"many":"{n} листов",
+"other":"{n} листа"},"sheetAria":"Лист {n} из {m}: {x}",
+"pageNo":"Лист {n} из {m}",
+"coverWord":"обложка",
+"stepWord":"шаг {n}",
+"prep":"Готовим лист {n} из {m}…",
+"saved":"Сохранено: «{f}». При печати выберите «Фактический размер» (100%), а не «Подогнать по размеру страницы».",
+"printTip":"В окне печати выберите «Фактический размер» (100%), а не «Подогнать по размеру страницы», чтобы буквы не изменили размер.",
+"copied":"Ссылка скопирована. По ней откроется такая же история, без имени и ваших фото.",
+"copyFail":"Не получилось скопировать. Скопируйте адрес из адресной строки браузера.",
+"eLib":"Не удалось загрузить модуль PDF. Проверьте интернет и попробуйте ещё раз.",
+"eGen":"Не получилось сделать PDF. Попробуйте ещё раз.",
+"eImg":"Часть картинок не загрузилась, на их месте пусто. Проверьте интернет и попробуйте ещё раз.",
+"fromLink":"История открыта по ссылке. Вашу прежнюю историю можно вернуть.",
+"restored":"Это история, которую вы сделали в прошлый раз.",
+"startOver":"Начать заново",
+"longOne":"Шаг {n} длинный, поэтому буквы в нём мельче. Сократите его или выберите книжку либо «1 на странице».",
+"longMany":"Шаги {n} длинные, поэтому буквы в них мельче. Сократите их или выберите книжку либо «1 на странице».",
+"stripSmall":"Чтобы всё поместилось на одну страницу, буквы в этом списке — {n} пт. Для более крупных букв выберите другой вид или сократите предложения.",
+"stripMore":"Даже с мелкими буквами список не помещается на одну страницу и занимает {x}. Сократите несколько предложений, удалите шаг или выберите другой вид.",
+"ln_en":"на английском",
+"ln_fr":"на французском",
+"ln_uk":"на украинском",
+"ln_ru":"на русском",
+"helpTitle":"Как пользоваться историями в картинках",
+"helpA":"<h3>Зачем нужна история в картинках</h3><p>Многим детям легче, когда они знают, что их ждёт. История в картинках рассказывает о новом событии шаг за шагом, от лица самого ребёнка: что я увижу, услышу и почувствую, что я могу сделать и чем всё закончится. Она может помочь детям с аутизмом, тревожным детям и тем, кто ещё учит язык, а взрослому подсказывает спокойные и честные слова. В детских больницах специалисты child life именно так готовят детей к обследованиям и операциям. Такие истории ещё называют социальными историями; насколько они помогают, зависит от ребёнка.</p><h3 id=\"help-how\">Как сделать историю</h3><ol><li>Выберите готовую историю или начните пустую.</li><li>Измените слова так, чтобы они совпадали с тем, что будет на самом деле. Добавляйте, удаляйте или переставляйте шаги.</li><li>Нажмите на картинку, чтобы сменить её: выберите пиктограмму, найдите в ARASAAC или добавьте своё фото.</li><li>Выберите вид и, если нужно, вторую строку на другом языке для персонала или учителя.</li><li>Скачайте PDF или распечатайте. Скопируйте ссылку, чтобы отправить историю второму родителю или в школу.</li></ol><h3>Как читать её с ребёнком</h3><ul><li>Начните за несколько дней. Дошкольнику часто хватает двух-трёх дней; детям постарше может понадобиться больше времени.</li><li>Читайте в спокойную минуту, несколько раз. Дайте ребёнку подержать историю, показать пальцем и задать вопросы.</li><li>Честно говорите, что может быть больно или непривычно: укол, холодно, громко, давит. Не обещайте «не будет больно», если может быть.</li><li>Возьмите историю с собой и посмотрите её, пока ждёте.</li><li>После всего хвалите за то, как ребёнок справился («тебе помогло медленное дыхание»), а не за то, что он не плакал. Не обещайте наград и не угрожайте: это только добавляет давления.</li></ul>",
+"helpB":"<h3>Как подстроить под вашу больницу</h3><ul><li>В каждой больнице, клинике или школе всё делают немного по-разному. Когда записываетесь, спросите, что будет, кто может быть с ребёнком и что поможет ему чувствовать себя спокойнее.</li><li>Во многих детских больницах работают специалисты child life. Спросите, может ли такой специалист помочь подготовить ребёнка или посмотреть вашу историю.</li><li>Слова важны: «особое лекарство для сна» лучше, чем «тебя усыпят», а «маленькое отверстие» мягче, чем «разрежут».</li><li>Фото настоящего места очень помогают. Соблюдайте правила больницы о фотосъёмке и не снимайте других пациентов.</li></ul><h3 id=\"help-print\">Советы по печати</h3><ul><li>Печатайте в «Фактическом размере» (100%), а не «Подогнать по размеру страницы», чтобы буквы оставались 20 пт и больше (в переполненном списке на одну страницу они могут быть мельче).</li><li>Книжка: разрежьте каждый лист по пунктиру, сложите карточки по порядку и скрепите двумя скобами слева.</li><li>«1 на странице» — это большая книга; прозрачные файлы защитят страницы.</li><li>Список на одну страницу можно повесить на холодильник или взять с собой.</li></ul><h3 id=\"help-faq\">Вопросы</h3><details><summary>Это бесплатно?</summary><p>Да, без регистрации и рекламы. Пиктограммы нарисовал Серхио Палао для ARASAAC (CC BY-NC-SA): истории можно печатать и распространять для некоммерческого использования, сохраняя строку об авторстве на каждой странице.</p></details><details><summary>Это медицинский совет?</summary><p>Нет. Истории спокойно и честно описывают обычные шаги. Они не заменяют того, что говорит ваша медицинская команда: о еде перед операцией, лекарствах и обезболивании спрашивайте у неё.</p></details><details><summary>Имя и фото куда-то загружаются?</summary><p>Нет. Они остаются в этом браузере на этом устройстве и никогда не попадают в ссылку. Кнопка «Удалить всё с этого устройства» стирает их.</p></details><details><summary>Может ли история быть на двух языках?</summary><p>Да. Выберите второй язык в разделе «Печать». В готовых историях каждое предложение есть на английском, французском, украинском и русском. Для своих предложений вторую строку напишите сами.</p></details><details><summary>Могут ли этим пользоваться больница или школа?</summary><p>Да, бесплатно и для некоммерческого использования. Персонал может сделать историю для одного ребёнка, с фото своего отделения, и сразу её распечатать.</p></details>"}
+}
+</script>
+
+<script>{
+const L=JSON.parse(document.getElementById('i18n').textContent),LANG=document.documentElement.lang;
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const KEY='almerico:stories',PKEY='almerico:stories:private';
+const LANGS=['en','fr','uk','ru'],LAYS=['b','g','o','s'];
+const LNAME={ru:'Русский',uk:'Українська',en:'English',fr:'Français'};
+const IMG=(id,s)=>`https://static.arasaac.org/pictograms/${id}/${id}_${s||500}.png`;
+const API='https://api.arasaac.org/v1/pictograms/';
+const RM=matchMedia('(prefers-reduced-motion: reduce)');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=(s,o)=>String(s).replace(/\{(\w+)\}/g,(m,k)=>k in o?o[k]:m);
+const PR=new Intl.PluralRules(LANG);
+const pl=(f,n)=>fmt(f[PR.select(n)]||f.other,{n:n.toLocaleString(LANG)});
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const f2=n=>+n.toFixed(2);
+const norm=s=>String(s||'').toLocaleLowerCase(LANG).replace(/ё/g,'е').replace(/[’ʼ`]/g,"'").replace(/\s+/g,' ').trim();
+const own=(o,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(o,k);
+const PT=25.4/72,MAXS=16,MAXT=240;
+
+/* ---------- story templates ----------
+   TP: the ARASAAC picture for the cover and for each step. TT: title, steps and the note for adults,
+   in every language, because the optional second line prints a story in two languages at once.
+   Texts are first person and present tense, honest about what may hurt, with a coping step and an
+   ending step; uk/ru avoid past-tense verbs so they work for boys and girls. */
+const TP={
+ blood:{"cover":5901,"pics":[24633,2375,4550,30144,5901,34377,3404,35425]},
+ vaccine:{"cover":30073,"pics":[30073,24633,2375,2669,5601,34377,3404,11599]},
+ xray:{"cover":6198,"pics":[6198,24633,32282,33104,38865,31310,34377,28429]},
+ mri:{"cover":33112,"pics":[33112,31328,32282,38912,37857,31310,6517,34377,28429,6964]},
+ surgery:{"cover":3116,"pics":[4962,30790,32282,35341,28019,38906,2369,8988,2375,6964]},
+ cast:{"cover":16141,"pics":[28774,6198,16141,2985,6243,34377,6964,6517,39928]},
+ dentist:{"cover":2733,"pics":[24633,35173,2733,2663,39929,2694,8559,16885,11599]},
+ haircut:{"cover":2849,"pics":[2850,8109,35897,2849,8616,8084,37857,37922,11599]},
+ school:{"cover":3082,"pics":[2475,2262,6556,6028,9815,27575,2430,39457,31310,2458]},
+ plane:{"cover":6924,"pics":[38584,6031,31088,8109,5962,7018,5915,2430,5911,2931]}
+};
+const TT={
+"en":{
+"blood":{"title":"My blood test","steps":["We go to the clinic. I wait until they call my name.","A nurse says hello. The nurse will take a little blood from my arm to check how my body is doing.","I sit on Mom’s or Dad’s lap, or in a big chair. I can hold my favourite toy.","The nurse puts a stretchy band on my arm. It squeezes tight. Then the nurse wipes my arm. It feels cold.","Then I feel a pinch. It may hurt for a little while. I try to keep my arm still.","I can blow slow breaths, squeeze a hand or look at a book. It is okay to say “ouch” or to cry.","All done! The nurse presses a cotton ball on my arm and puts on a bandage.","I did it! I used my slow breaths. Maybe I get a sticker. Then we go home."],"note":"Every clinic and lab does blood tests a little differently. Ask the staff what will happen and change the steps to match."},
+"vaccine":{"title":"My vaccine","steps":["Today I get a vaccine. A vaccine is a medicine that helps my body fight some germs.","We wait for my turn. I can play or look at a book while I wait.","A nurse says hello. I sit on Mom’s or Dad’s lap, or on a chair.","I roll up my sleeve. The nurse wipes my arm. It feels cold and wet.","The nurse gives the vaccine with a small needle. I feel a pinch. It may sting for a few seconds.","I can take a big breath and blow it out slowly, squeeze my toy or look away. If I cry, that is okay.","All done! I get a bandage. My arm may feel a little sore later.","I did it! I used my big breaths. Then my day goes on."],"note":"Every clinic and school gives vaccines a little differently. Ask the nurse what will happen and change the steps to match."},
+"xray":{"title":"My X-ray","steps":["Today I have an X-ray. An X-ray is a special photo of the inside of my body, like my bones.","We wait in the waiting room until they call my name.","I may put on a hospital gown. I take off things made of metal, like a belt or a hair clip.","The X-ray room has a big camera on a long arm. The technologist shows me where to sit, stand or lie down.","Mom or Dad may stay with me and wear a heavy apron, or wait close by.","I hold very still like a statue for a few seconds while the camera takes the picture. The X-ray does not hurt.","If my arm or leg is sore, I tell the technologist. I can count or take slow breaths while I hold still.","All done! A doctor will look at the pictures. Then we go home."],"note":"Every hospital and clinic does X-rays a little differently. Ask the staff what will happen and change the steps to match."},
+"mri":{"title":"My MRI","steps":["Today I have an MRI. An MRI is a big machine that takes pictures of the inside of my body.","We check in and wait. Someone asks us some questions and tells us what will happen.","I put on a hospital gown. Metal can’t go into the MRI room, so I leave hair clips, jewellery and metal toys outside.","I lie down on a narrow bed. The bed slides slowly into the machine, like into a tunnel. The tunnel is open at both ends.","The machine makes loud knocking, beeping and buzzing sounds. I wear earplugs or headphones. Sometimes I can listen to music.","I lie very still like a statue so the pictures come out clear. The MRI does not hurt.","The technologist talks to me through a speaker. Sometimes Mom or Dad can stay in the room with me.","I can take slow breaths, count the knocks or think about my favourite place.","It can take a while. When the pictures are done, the bed slides out. I did it!","Then I get dressed and we go home."],"note":"Every hospital does MRIs a little differently. Some children get sleep medicine or a small tube for medicine. Ask the team and change the steps to match."},
+"surgery":{"title":"My operation day","steps":["Before my operation, my tummy needs to be empty. I stop eating and drinking at the time the hospital tells us.","At the hospital, a nurse puts a band with my name on my wrist.","I put on a hospital gown. The nurse checks my temperature and blood pressure. The cuff squeezes my arm.","I wait on a bed with Mom or Dad. I can play, hold my toy or take slow breaths. I can ask questions.","Then it is time to go to the operating room. It is bright and a little cold. The doctors and nurses wear hats and masks.","A special doctor gives me sleep medicine. I breathe it through a soft mask, or it goes in through a small tube in my hand.","This is a special kind of sleep. I do not feel the operation, and I wake up when it is done.","I wake up in another room. I may feel sleepy, sore or thirsty. Mom or Dad comes as soon as they can.","If something hurts or I feel sick, I tell the nurse. The nurse can help me feel better.","When it is time, I go home to rest. Some children stay in the hospital for a night or longer."],"note":"Every hospital does surgery day a little differently. Ask the team when to stop eating and drinking and who can stay with your child, and change the steps to match."},
+"cast":{"title":"My cast","steps":["My arm is hurt. The doctor says my bone needs to rest so it can get better.","First I may have an X-ray, a special photo of my bone. The X-ray does not hurt, but moving my sore arm may.","In the cast room, I sit on a chair or a bed. Mom or Dad can stay close to me.","First they slide a soft sock onto my arm and wrap it in soft padding.","Then they wrap wet cast tape around it. It feels warm, and then it gets hard.","I hold my arm still while the cast gets hard. I can count, sing or take slow breaths. If it hurts, I say so.","Now I have a cast! It stays on for a few weeks while my bone gets better. Then we go home.","I keep my cast dry. If it feels too tight, itchy or sore, I tell a grown-up.","When my bone is better, the cast comes off with a special tool. It is loud and buzzes, and it may feel warm or tickly."],"note":"Every clinic does casts a little differently, and some casts go on a leg. Ask the team what will happen and change the steps to match."},
+"dentist":{"title":"My visit to the dentist","steps":["Today I go to the dentist for a check-up. We wait in the waiting room.","I sit in a big chair. It moves up and leans back. A bright light shines above me. I may wear sunglasses.","The dentist or the hygienist says hello. They wear gloves and a mask, and they show me their tools.","I open my mouth wide like a lion. The dentist counts and checks my teeth with a little mirror.","I may have an X-ray of my teeth. I bite on a small piece of plastic and hold still for a moment.","My teeth get cleaned with a brush that buzzes and tickles. A little straw sucks up the water. It sounds like a vacuum.","I may rinse my mouth and spit. They may paint my teeth with something that helps keep them strong.","If I need a break, I raise my hand. I can take slow breaths or hold my toy.","All done! The dentist tells us how my teeth are doing. Then we go home."],"note":"Every dental office does check-ups a little differently. Ask the staff what will happen and change the steps to match."},
+"haircut":{"title":"My haircut","steps":["Today I get a haircut. We go to the hair salon or the barber.","I may wait for my turn. I can look at a book or play.","I sit in a special chair that goes up and down. I may sit on a booster seat or on Mom’s or Dad’s lap.","The hairdresser puts a cape around me so hair does not fall on my clothes. It may feel snug on my neck.","The hairdresser may spray my hair with water. It feels cool and wet.","Then the hairdresser cuts my hair with scissors or clippers. Cutting hair does not hurt. Clippers buzz and tickle.","If it is too loud, I can wear headphones. I can ask for a break or hold my toy.","Little bits of hair may tickle my face. At the end, the hairdresser brushes them off and I look in the mirror.","I have a new haircut! I did it. Then we go home."],"note":"Every salon and barber does things a little differently. Change the steps to match, for example if your child’s hair gets washed."},
+"school":{"title":"My first day at school","steps":["Soon I start school. In the morning I get dressed, eat breakfast and take my backpack.","Mom or Dad takes me to school. We may walk, take the bus or go by car.","At school I meet my teacher. The teacher helps the children and keeps everyone safe.","Mom or Dad says goodbye and leaves. I may feel sad or worried. That is okay. They will come back.","In my classroom there are lots of children, tables and toys. It may be noisy.","We sit together, sing and listen to stories. We play, draw and go outside.","When I need the washroom or a drink, I tell my teacher.","At lunchtime I eat the food from my lunch box.","If I feel worried, I can take slow breaths, look at my family photo or ask my teacher for help.","At the end of the day, Mom or Dad picks me up. I can tell them about my day."],"note":"Every school and daycare does things a little differently. Ask the teacher about the day and change the steps to match."},
+"plane":{"title":"My airplane trip","steps":["We are going on a trip by airplane. We pack our suitcases. I can pack a small bag with my favourite things.","At the airport there are lots of people and loud sounds. We stay together. We give our big suitcases to the airline.","At security, our bags go through a machine. I may put my toy in a bin and walk through a gate. I get my toy back on the other side.","We wait at the gate until it is time to get on the plane. I can play, read or have a snack.","On the plane I sit in my seat and buckle my seat belt. It may feel crowded.","The plane goes very fast and up into the sky. My ears may feel funny. I can swallow, yawn or have a drink.","During the flight I can watch a show, listen to music, draw or sleep. If I feel worried, I take slow breaths.","The plane has a small washroom. The toilet flush is very loud.","The plane comes down and lands with a bump. We stay in our seats until it is time to get off.","We get our suitcases and go to where we are staying. We did it!"],"note":"Every airport and airline does things a little differently. Change the steps to match your trip."}
+},
+"fr":{
+"blood":{"title":"Ma prise de sang","steps":["Nous allons à la clinique. J’attends qu’on dise mon nom.","Une infirmière me dit bonjour. Elle va prendre un peu de sang dans mon bras pour voir comment va mon corps.","Je m’assois sur les genoux de maman ou de papa, ou dans un grand fauteuil. Je peux tenir mon jouet préféré.","L’infirmière serre un élastique autour de mon bras. Puis elle frotte mon bras avec un coton. C’est froid.","Ensuite, je sens une piqûre. Ça peut faire mal un petit moment. J’essaie de garder mon bras immobile.","Je peux souffler doucement, serrer une main ou regarder un livre. J’ai le droit de dire « aïe » ou de pleurer.","C’est fini ! L’infirmière appuie un coton sur mon bras et met un pansement.","J’ai réussi ! J’ai soufflé doucement. J’aurai peut-être un autocollant. Ensuite, nous rentrons à la maison."],"note":"Chaque clinique fait les prises de sang un peu différemment. Demandez au personnel comment ça se passe et adaptez les étapes."},
+"vaccine":{"title":"Mon vaccin","steps":["Aujourd’hui, je reçois un vaccin. C’est un médicament qui aide mon corps à combattre certains microbes.","Nous attendons mon tour. Je peux jouer ou regarder un livre pendant que j’attends.","Une infirmière me dit bonjour. Je m’assois sur les genoux de maman ou de papa, ou sur une chaise.","Je remonte ma manche. L’infirmière frotte mon bras avec un coton. C’est froid et mouillé.","L’infirmière donne le vaccin avec une petite aiguille. Je sens une piqûre. Ça peut piquer quelques secondes.","Je peux prendre une grande inspiration et souffler doucement, serrer ma peluche ou regarder ailleurs. Si je pleure, ce n’est pas grave.","C’est fini ! J’ai un pansement. Plus tard, mon bras peut être un peu douloureux.","J’ai réussi ! J’ai pris de grandes respirations. Ensuite, ma journée continue."],"note":"Chaque clinique ou école donne les vaccins un peu différemment. Demandez à l’infirmière comment ça se passe et adaptez les étapes."},
+"xray":{"title":"Ma radiographie","steps":["Aujourd’hui, je passe une radiographie. C’est une photo spéciale de l’intérieur de mon corps, comme mes os.","Nous attendons dans la salle d’attente jusqu’à ce qu’on dise mon nom.","Je mets peut-être une jaquette d’hôpital. J’enlève les objets en métal, comme une ceinture ou une barrette.","Dans la salle de radiographie, il y a un gros appareil sur un long bras. Le technologue me montre où m’asseoir, me tenir debout ou m’allonger.","Maman ou papa peut rester avec moi avec un tablier lourd, ou attendre tout près.","Je reste immobile comme une statue pendant quelques secondes. La radiographie ne fait pas mal.","Si mon bras ou ma jambe me fait mal, je le dis au technologue. Je peux compter ou respirer doucement sans bouger.","C’est fini ! Un médecin va regarder les images. Ensuite, nous rentrons à la maison."],"note":"Chaque hôpital ou clinique fait les radiographies un peu différemment. Demandez au personnel comment ça se passe et adaptez les étapes."},
+"mri":{"title":"Mon IRM","steps":["Aujourd’hui, je passe une IRM. C’est une grosse machine qui prend des images de l’intérieur de mon corps.","Nous nous présentons à l’accueil et nous attendons. On nous pose des questions et on nous explique ce qui va se passer.","Je mets une jaquette d’hôpital. Le métal ne peut pas entrer dans la salle d’IRM : je laisse dehors mes barrettes, mes bijoux et mes jouets en métal.","Je m’allonge sur un lit étroit. Le lit glisse doucement dans la machine, comme dans un tunnel. Le tunnel est ouvert des deux côtés.","La machine fait de gros bruits : des coups, des bips, des bourdonnements. Je porte des bouchons ou un casque. Parfois, je peux écouter de la musique.","Je reste immobile comme une statue pour que les images soient claires. L’IRM ne fait pas mal.","Le technologue me parle par un haut-parleur. Parfois, maman ou papa peut rester dans la salle avec moi.","Je peux respirer doucement, compter les coups ou penser à mon endroit préféré.","Ça peut prendre un moment. Quand les images sont prises, le lit ressort. J’ai réussi !","Ensuite, je me rhabille et nous rentrons à la maison."],"note":"Chaque hôpital fait les IRM un peu différemment. Certains enfants reçoivent un médicament pour dormir ou un petit tube pour un médicament. Demandez à l’équipe et adaptez les étapes."},
+"surgery":{"title":"Le jour de mon opération","steps":["Avant mon opération, mon ventre doit être vide. J’arrête de manger et de boire à l’heure que l’hôpital nous donne.","À l’hôpital, une infirmière met un bracelet avec mon nom à mon poignet.","Je mets une jaquette d’hôpital. L’infirmière prend ma température et ma pression. Le brassard serre mon bras.","J’attends sur un lit avec maman ou papa. Je peux jouer, tenir ma peluche ou respirer doucement. Je peux poser des questions.","Puis c’est l’heure d’aller dans la salle d’opération. Il y a beaucoup de lumière et il fait un peu froid. On y porte un bonnet et un masque.","Un médecin spécial me donne un médicament pour dormir. Je le respire dans un masque doux, ou il passe par un petit tube dans ma main.","C’est un sommeil spécial. Je ne sens pas l’opération et je me réveille quand c’est fini.","Je me réveille dans une autre salle. J’ai peut-être sommeil, un peu mal ou soif. Maman ou papa vient dès que possible.","Si j’ai mal ou mal au cœur, je le dis à l’infirmière. Elle peut m’aider à me sentir mieux.","Quand c’est le moment, je rentre à la maison pour me reposer. Certains enfants restent à l’hôpital une nuit ou plus."],"note":"Chaque hôpital organise le jour de l’opération un peu différemment. Demandez à l’équipe quand arrêter de manger et de boire et qui peut rester avec votre enfant, puis adaptez les étapes."},
+"cast":{"title":"Mon plâtre","steps":["J’ai mal au bras. Le médecin dit que mon os doit se reposer pour guérir.","D’abord, je passe peut-être une radiographie, une photo spéciale de mon os. Elle ne fait pas mal, mais bouger mon bras peut faire mal.","Dans la salle des plâtres, je m’assois sur une chaise ou un lit. Maman ou papa peut rester près de moi.","D’abord, on enfile une chaussette douce sur mon bras et on l’entoure d’un rembourrage doux.","Ensuite, on enroule une bande de plâtre mouillée autour. C’est tiède, puis ça devient dur.","Je garde mon bras immobile pendant que le plâtre durcit. Je peux compter, chanter ou respirer doucement. Si j’ai mal, je le dis.","Maintenant, j’ai un plâtre ! Je le garde quelques semaines, le temps que mon os guérisse. Puis nous rentrons à la maison.","Je garde mon plâtre au sec. S’il serre trop, me gratte ou me fait mal, je le dis à un adulte.","Quand mon os est guéri, on enlève le plâtre avec un outil spécial. Il fait du bruit et vibre. Ça peut chauffer ou chatouiller."],"note":"Chaque clinique pose les plâtres un peu différemment, et certains plâtres vont sur la jambe. Demandez à l’équipe comment ça se passe et adaptez les étapes."},
+"dentist":{"title":"Ma visite chez le dentiste","steps":["Aujourd’hui, je vais chez le dentiste pour un examen. Nous attendons dans la salle d’attente.","Je m’assois dans un grand fauteuil qui monte et se penche en arrière. Une lumière forte brille au-dessus de moi. Je peux porter des lunettes de soleil.","Le dentiste ou l’hygiéniste me dit bonjour. Il porte des gants et un masque et me montre ses outils.","J’ouvre grand la bouche comme un lion. Le dentiste compte et regarde mes dents avec un petit miroir.","On prend peut-être une radiographie de mes dents. Je mords un petit morceau de plastique et je reste immobile un moment.","On nettoie mes dents avec une brosse qui vibre et chatouille. Une petite paille aspire l’eau. Ça fait le bruit d’un aspirateur.","Je me rince peut-être la bouche et je crache. On met peut-être un produit sur mes dents pour les garder fortes.","Si j’ai besoin d’une pause, je lève la main. Je peux respirer doucement ou tenir ma peluche.","C’est fini ! Le dentiste nous dit comment vont mes dents. Ensuite, nous rentrons à la maison."],"note":"Chaque clinique dentaire fait les examens un peu différemment. Demandez au personnel comment ça se passe et adaptez les étapes."},
+"haircut":{"title":"Ma coupe de cheveux","steps":["Aujourd’hui, je me fais couper les cheveux. Nous allons au salon de coiffure ou chez le barbier.","J’attends peut-être mon tour. Je peux regarder un livre ou jouer.","Je m’assois dans un fauteuil spécial qui monte et descend. Je m’assois peut-être sur un rehausseur ou sur les genoux de maman ou de papa.","Le coiffeur met une cape autour de moi pour que les cheveux ne tombent pas sur mes vêtements. Elle peut serrer un peu mon cou.","Le coiffeur vaporise peut-être de l’eau sur mes cheveux. C’est frais et mouillé.","Ensuite, le coiffeur coupe mes cheveux avec des ciseaux ou une tondeuse. Couper les cheveux ne fait pas mal. La tondeuse vibre et chatouille.","Si c’est trop bruyant, je peux mettre un casque. Je peux demander une pause ou tenir ma peluche.","Des petits bouts de cheveux peuvent chatouiller mon visage. À la fin, le coiffeur les enlève avec une brosse et je me regarde dans le miroir.","J’ai une nouvelle coupe ! J’ai réussi. Ensuite, nous rentrons à la maison."],"note":"Chaque salon fait les choses un peu différemment. Adaptez les étapes, par exemple si on lave les cheveux de votre enfant."},
+"school":{"title":"Ma première journée d’école","steps":["Bientôt, je commence l’école. Le matin, je m’habille, je mange mon petit-déjeuner et je mets mon sac à dos.","Maman ou papa m’emmène à l’école. Nous y allons peut-être à pied, en autobus ou en auto.","À l’école, je rencontre mon enseignante. Elle aide les enfants et veille à ce que tout le monde soit en sécurité.","Maman ou papa me dit au revoir et s’en va. Je peux avoir de la peine ou un peu peur. C’est normal. Maman ou papa va revenir.","Dans ma classe, il y a beaucoup d’enfants, de tables et de jouets. Ça peut être bruyant.","Nous nous asseyons ensemble, nous chantons et nous écoutons des histoires. Nous jouons, nous dessinons et nous allons dehors.","Quand j’ai besoin d’aller aux toilettes ou de boire, je le dis à mon enseignante.","À midi, je mange le repas de ma boîte à lunch.","Si j’ai peur, je peux respirer doucement, regarder la photo de ma famille ou demander de l’aide à mon enseignante.","À la fin de la journée, maman ou papa vient me chercher. Je peux raconter ma journée."],"note":"Chaque école et chaque garderie fonctionne un peu différemment. Demandez au personnel comment se passe la journée et adaptez les étapes."},
+"plane":{"title":"Mon voyage en avion","steps":["Nous partons en voyage en avion. Nous faisons nos valises. Je peux préparer un petit sac avec mes choses préférées.","À l’aéroport, il y a beaucoup de monde et de bruit. Nous restons ensemble. Nous donnons nos grosses valises à la compagnie aérienne.","Au contrôle de sécurité, nos sacs passent dans une machine. Je mets peut-être mon jouet dans un bac et je passe sous une arche. Je le récupère de l’autre côté.","Nous attendons à la porte d’embarquement jusqu’à l’heure de monter dans l’avion. Je peux jouer, lire ou manger une collation.","Dans l’avion, je m’assois à ma place et j’attache ma ceinture. Il peut y avoir beaucoup de monde.","L’avion roule très vite et monte dans le ciel. Mes oreilles peuvent faire drôle. Je peux avaler, bâiller ou boire un peu.","Pendant le vol, je peux regarder une émission, écouter de la musique, dessiner ou dormir. Si j’ai peur, je respire doucement.","Dans l’avion, il y a de petites toilettes. La chasse d’eau fait beaucoup de bruit.","L’avion descend et touche le sol avec une secousse. Nous restons à nos places jusqu’au moment de sortir.","Nous récupérons nos valises et nous allons là où nous logeons. Nous avons réussi !"],"note":"Chaque aéroport et chaque compagnie aérienne fonctionnent un peu différemment. Adaptez les étapes à votre voyage."}
+},
+"uk":{
+"blood":{"title":"Мій аналіз крові","steps":["Ми приходимо до клініки. Я чекаю, поки мене покличуть на ім’я.","Медсестра вітається зі мною. Вона візьме трохи крові з моєї руки, щоб перевірити, чи все добре з моїм тілом.","Я сідаю на коліна до мами чи тата або у велике крісло. Я можу тримати свою улюблену іграшку.","Медсестра затягує на моїй руці гумку. Вона міцно стискає. Потім медсестра протирає руку. Стає холодно.","Потім я відчуваю укол. Трохи може бути боляче. Я намагаюся тримати руку нерухомо.","Я можу повільно дихати, стискати чиюсь руку або дивитися книжку. Можна сказати «ой» або поплакати.","Готово! Медсестра притискає до руки ватку й наклеює пластир.","У мене вийшло! Мені допомогло повільне дихання. Можливо, мені дадуть наліпку. А потім ми йдемо додому."],"note":"Аналіз крові в кожній клініці роблять трохи по-різному. Запитайте в персоналу, як це буде, і змініть кроки."},
+"vaccine":{"title":"Моє щеплення","steps":["Сьогодні мені роблять щеплення. Це ліки, які допомагають моєму тілу боротися з деякими мікробами.","Ми чекаємо своєї черги. Поки я чекаю, можу гратися або дивитися книжку.","Медсестра вітається зі мною. Я сідаю на коліна до мами чи тата або на стілець.","Я закочую рукав. Медсестра протирає мені руку. Холодно й мокро.","Медсестра робить щеплення тоненькою голкою. Я відчуваю укол. Кілька секунд може щипати.","Я можу глибоко вдихнути й повільно видихнути, стиснути іграшку або подивитися вбік. Якщо я заплачу, нічого страшного.","Готово! Мені наклеюють пластир. Пізніше рука може трохи боліти.","У мене вийшло! Мені допомогли глибокі вдихи. А тепер мій день іде далі."],"note":"У кожній клініці чи школі щеплення роблять трохи по-різному. Запитайте медсестру, як це буде, і змініть кроки."},
+"xray":{"title":"Мій рентген","steps":["Сьогодні мені роблять рентген. Це особливе фото того, що в мене всередині, наприклад кісток.","Ми чекаємо в залі очікування, поки мене покличуть.","Можливо, я перевдягнуся в лікарняну сорочку. Я знімаю металеві речі, наприклад пасок або заколку.","У рентген-кабінеті є великий апарат на довгій руці. Лаборант показує, де мені сісти, стати або лягти.","Мама чи тато можуть бути зі мною у важкому фартусі або чекати поруч.","Кілька секунд я не рухаюся, як статуя, поки апарат фотографує. Рентген — це не боляче.","Якщо рука чи нога болить, я кажу про це лаборантові. Поки я не рухаюся, можу рахувати або повільно дихати.","Готово! Лікар подивиться на знімки. А потім ми йдемо додому."],"note":"У кожній лікарні чи клініці рентген роблять трохи по-різному. Запитайте в персоналу, як це буде, і змініть кроки."},
+"mri":{"title":"Моя МРТ","steps":["Сьогодні мені роблять МРТ. Це великий апарат, який фотографує те, що в мене всередині.","Ми реєструємося й чекаємо. Нам ставлять запитання й пояснюють, що буде.","Я перевдягаюся в лікарняну сорочку. У кабінет МРТ не можна з металом, тому заколки, прикраси й металеві іграшки я залишаю за дверима.","Я лягаю на вузьке ліжко. Воно повільно заїжджає в апарат, наче в тунель. Тунель відкритий з обох боків.","Апарат голосно стукає, пищить і гуде. На мені беруші або навушники. Іноді можна слухати музику.","Я лежу нерухомо, як статуя, щоб знімки вийшли чіткими. МРТ — це не боляче.","Лаборант говорить зі мною через динамік. Іноді мама чи тато можуть бути в кабінеті поруч зі мною.","Я можу повільно дихати, рахувати стуки або думати про своє улюблене місце.","Це може тривати довго. Коли знімки готові, ліжко виїжджає. У мене вийшло!","Потім я одягаюся, і ми йдемо додому."],"note":"У кожній лікарні МРТ роблять трохи по-різному. Деяким дітям дають ліки для сну або ставлять маленьку трубочку для ліків. Запитайте в команди і змініть кроки."},
+"surgery":{"title":"День моєї операції","steps":["Перед операцією мій животик має бути порожнім. Я перестаю їсти й пити тоді, коли скажуть у лікарні.","У лікарні медсестра надягає мені на зап’ясток браслет з моїм ім’ям.","Я перевдягаюся в лікарняну сорочку. Медсестра міряє мені температуру й тиск. Манжета стискає руку.","Я чекаю на ліжку з мамою чи татом. Я можу гратися, тримати іграшку або повільно дихати. Я можу ставити запитання.","Потім настає час іти в операційну. Там світло й трохи прохолодно. Лікарі й медсестри в шапочках і масках.","Особливий лікар дає мені ліки для сну. Я вдихаю їх через м’яку маску, або вони потрапляють через тоненьку трубочку в руці.","Це особливий сон. Я не відчуваю операції і прокидаюся, коли все закінчено.","Я прокидаюся в іншій кімнаті. Мені може хотітися спати чи пити, щось може боліти. Мама чи тато прийдуть, щойно зможуть.","Якщо щось болить або нудить, я кажу медсестрі. Медсестра може допомогти, щоб мені стало краще.","Коли настане час, я поїду додому відпочивати. Деякі діти залишаються в лікарні на ніч або довше."],"note":"У кожній лікарні день операції проходить трохи по-різному. Запитайте в команди, коли припинити їсти й пити і хто може бути з дитиною, і змініть кроки."},
+"cast":{"title":"Мій гіпс","steps":["У мене болить рука. Лікар каже, що моїй кістці потрібен спокій, щоб вона загоїлася.","Спершу мені, можливо, зроблять рентген — особливе фото кістки. Рентген не болить, а от рухати рукою може бути боляче.","У гіпсовому кабінеті я сідаю на стілець або на ліжко. Мама чи тато можуть бути поруч.","Спочатку мені надягають на руку м’яку панчішку й обгортають м’якою підкладкою.","Потім руку обмотують мокрим гіпсовим бинтом. Він теплий, а потім твердне.","Я тримаю руку нерухомо, поки гіпс твердне. Я можу рахувати, співати або повільно дихати. Якщо боляче, я кажу про це.","Тепер у мене гіпс! Він буде на руці кілька тижнів, поки кістка загоюється. А потім ми йдемо додому.","Я бережу гіпс від води. Якщо він тисне, свербить чи болить, я кажу дорослому.","Коли кістка загоїться, гіпс знімуть спеціальним інструментом. Він гучно гуде, може гріти чи лоскотати."],"note":"У кожній клініці гіпс накладають трохи по-різному, а іноді гіпс буває на нозі. Запитайте в команди, як це буде, і змініть кроки."},
+"dentist":{"title":"Я йду до стоматолога","steps":["Сьогодні я йду до стоматолога на огляд. Ми чекаємо в залі очікування.","Я сідаю у велике крісло. Воно піднімається й відкидається назад. Наді мною світить яскрава лампа. Можна вдягнути сонцезахисні окуляри.","Стоматолог або асистент вітається зі мною. На них рукавички й маска. Вони показують мені свої інструменти.","Я широко відкриваю рот, як лев. Стоматолог рахує й оглядає мої зуби маленьким дзеркальцем.","Можливо, мені зроблять знімок зубів. Я кусаю маленьку пластинку й кілька секунд не рухаюся.","Мені чистять зуби щіточкою, яка гуде й лоскоче. Маленька трубочка відсмоктує воду. Вона шумить, як пилосос.","Можливо, я прополощу рот і сплюну. Можливо, мені намажуть зуби засобом, щоб вони були міцними.","Якщо мені треба перерва, я піднімаю руку. Я можу повільно дихати або тримати іграшку.","Готово! Стоматолог розповідає, як мої зуби. А потім ми йдемо додому."],"note":"У кожній стоматології огляд проходить трохи по-різному. Запитайте в персоналу, як це буде, і змініть кроки."},
+"haircut":{"title":"Я йду стригтися","steps":["Сьогодні я йду стригтися. Ми йдемо в перукарню.","Можливо, треба почекати своєї черги. Я можу дивитися книжку або гратися.","Я сідаю в особливе крісло, яке піднімається й опускається. Можливо, я сиджу на подушці-підставці або на колінах у мами чи тата.","Перукар накидає на мене накидку, щоб волосся не падало на одяг. Вона може трохи тиснути на шию.","Можливо, перукар збризне моє волосся водою. Прохолодно й мокро.","Потім перукар стриже мене ножицями або машинкою. Стригти волосся не боляче. Машинка гуде й лоскоче.","Якщо надто гучно, я можу вдягнути навушники. Я можу попросити перерву або тримати іграшку.","Дрібні волосинки можуть лоскотати обличчя. Наприкінці перукар змітає їх щіточкою, і я дивлюся в дзеркало.","У мене нова зачіска! У мене вийшло. А потім ми йдемо додому."],"note":"У кожній перукарні все роблять трохи по-різному. Змініть кроки, наприклад, якщо дитині миють голову."},
+"school":{"title":"Мій перший день у школі","steps":["Скоро я піду до школи. Уранці я одягаюся, снідаю і беру рюкзак.","Мама чи тато відводять мене до школи. Ми йдемо пішки, їдемо автобусом чи машиною.","У школі я знайомлюся зі своєю вчителькою. Вона допомагає дітям і дбає, щоб усі були в безпеці.","Мама чи тато прощаються й ідуть. Мені може бути сумно чи тривожно. Це нормально. Вони повернуться по мене.","У класі багато дітей, столів та іграшок. Там може бути гамірно.","Ми сидимо разом, співаємо й слухаємо казки. Ми граємося, малюємо й гуляємо надворі.","Коли мені треба в туалет або попити, я кажу вчительці.","Під час обіду я їм те, що лежить у моєму ланчбоксі.","Якщо мені тривожно, я можу повільно дихати, подивитися на фото родини або попросити вчительку допомогти.","Наприкінці дня мама чи тато забирають мене. Я можу розповісти їм про свій день."],"note":"У кожній школі й садочку все влаштовано трохи по-різному. Запитайте у вчителя, як минає день, і змініть кроки."},
+"plane":{"title":"Я лечу літаком","steps":["Ми летимо літаком. Ми пакуємо валізи. Я можу зібрати маленьку сумку зі своїми улюбленими речами.","В аеропорту багато людей і гучних звуків. Ми тримаємося разом. Великі валізи ми здаємо в багаж.","На перевірці безпеки наші сумки проїжджають через апарат. Можливо, я покладу іграшку в лоток і пройду через рамку. З іншого боку я заберу іграшку.","Ми чекаємо біля виходу на посадку, поки не настане час сідати в літак. Я можу гратися, читати або перекусити.","У літаку я сідаю на своє місце й застібаю пасок безпеки. Там може бути тісно.","Літак розганяється й піднімається в небо. У вухах може бути дивне відчуття. Я можу ковтати, позіхати або попити.","Під час польоту я можу дивитися мультик, слухати музику, малювати чи спати. Якщо мені тривожно, я повільно дихаю.","У літаку є маленький туалет. Вода в ньому зливається дуже гучно.","Літак знижується й торкається землі з поштовхом. Ми сидимо на місцях, поки не можна буде виходити.","Ми забираємо валізи і їдемо туди, де зупинимося. У нас вийшло!"],"note":"У кожному аеропорту й авіакомпанії все трохи по-різному. Змініть кроки під свою подорож."}
+},
+"ru":{
+"blood":{"title":"Мой анализ крови","steps":["Мы приходим в клинику. Я жду, пока меня позовут по имени.","Медсестра здоровается со мной. Она возьмёт немного крови из моей руки, чтобы проверить, всё ли хорошо с моим телом.","Я сажусь на колени к маме или папе или в большое кресло. Я могу держать свою любимую игрушку.","Медсестра затягивает на руке резинку. Она крепко сжимает. Потом медсестра протирает руку. Становится холодно.","Потом я чувствую укол. Немного может быть больно. Я стараюсь держать руку неподвижно.","Я могу медленно дышать, сжимать чью-то руку или смотреть книжку. Можно сказать «ой» или поплакать.","Готово! Медсестра прижимает к руке ватку и наклеивает пластырь.","У меня получилось! Мне помогло медленное дыхание. Может быть, мне дадут наклейку. А потом мы идём домой."],"note":"В каждой клинике анализ крови берут немного по-разному. Спросите у персонала, как всё будет, и измените шаги."},
+"vaccine":{"title":"Моя прививка","steps":["Сегодня мне делают прививку. Это лекарство, которое помогает моему телу бороться с некоторыми микробами.","Мы ждём своей очереди. Пока я жду, могу играть или смотреть книжку.","Медсестра здоровается со мной. Я сажусь на колени к маме или папе или на стул.","Я закатываю рукав. Медсестра протирает мне руку. Холодно и мокро.","Медсестра делает прививку тонкой иголкой. Я чувствую укол. Несколько секунд может щипать.","Я могу глубоко вдохнуть и медленно выдохнуть, сжать игрушку или посмотреть в сторону. Если я заплачу, ничего страшного.","Готово! Мне наклеивают пластырь. Потом рука может немного болеть.","У меня получилось! Мне помогли глубокие вдохи. А теперь мой день идёт дальше."],"note":"В каждой клинике или школе прививки делают немного по-разному. Спросите медсестру, как всё будет, и измените шаги."},
+"xray":{"title":"Мой рентген","steps":["Сегодня мне делают рентген. Это особая фотография того, что у меня внутри, например костей.","Мы ждём в зале ожидания, пока меня позовут.","Может быть, я переоденусь в больничную рубашку. Я снимаю металлические вещи, например ремень или заколку.","В рентген-кабинете есть большой аппарат на длинной руке. Лаборант показывает, где мне сесть, встать или лечь.","Мама или папа могут остаться со мной в тяжёлом фартуке или ждать рядом.","Несколько секунд я не шевелюсь, как статуя, пока аппарат фотографирует. Рентген — это не больно.","Если рука или нога болит, я говорю об этом лаборанту. Пока я не шевелюсь, могу считать или медленно дышать.","Готово! Врач посмотрит на снимки. А потом мы идём домой."],"note":"В каждой больнице или клинике рентген делают немного по-разному. Спросите у персонала, как всё будет, и измените шаги."},
+"mri":{"title":"Моя МРТ","steps":["Сегодня мне делают МРТ. Это большой аппарат, который фотографирует то, что у меня внутри.","Мы регистрируемся и ждём. Нам задают вопросы и объясняют, что будет.","Я переодеваюсь в больничную рубашку. В кабинет МРТ нельзя металл, поэтому заколки, украшения и металлические игрушки я оставляю за дверью.","Я ложусь на узкую кровать. Она медленно заезжает в аппарат, как в туннель. Туннель открыт с обеих сторон.","Аппарат громко стучит, пищит и гудит. На мне беруши или наушники. Иногда можно слушать музыку.","Я лежу неподвижно, как статуя, чтобы снимки получились чёткими. МРТ — это не больно.","Лаборант разговаривает со мной через динамик. Иногда мама или папа могут быть в кабинете рядом со мной.","Я могу медленно дышать, считать стуки или думать о своём любимом месте.","Это может занять много времени. Когда снимки готовы, кровать выезжает. У меня получилось!","Потом я одеваюсь, и мы идём домой."],"note":"В каждой больнице МРТ делают немного по-разному. Некоторым детям дают лекарство для сна или ставят маленькую трубочку для лекарства. Спросите у команды и измените шаги."},
+"surgery":{"title":"День моей операции","steps":["Перед операцией мой животик должен быть пустым. Я перестаю есть и пить тогда, когда скажут в больнице.","В больнице медсестра надевает мне на запястье браслет с моим именем.","Я переодеваюсь в больничную рубашку. Медсестра измеряет мне температуру и давление. Манжета сжимает руку.","Я жду на кровати с мамой или папой. Я могу играть, держать игрушку или медленно дышать. Я могу задавать вопросы.","Потом приходит время идти в операционную. Там светло и немного прохладно. Врачи и медсёстры в шапочках и масках.","Особый врач даёт мне лекарство для сна. Я вдыхаю его через мягкую маску, или оно попадает через тоненькую трубочку в руке.","Это особый сон. Я не чувствую операцию и просыпаюсь, когда всё закончилось.","Я просыпаюсь в другой комнате. Мне может хотеться спать или пить, что-то может болеть. Мама или папа придут, как только смогут.","Если что-то болит или тошнит, я говорю медсестре. Медсестра может помочь, чтобы мне стало лучше.","Когда придёт время, я поеду домой отдыхать. Некоторые дети остаются в больнице на ночь или дольше."],"note":"В каждой больнице день операции проходит немного по-разному. Спросите у команды, когда перестать есть и пить и кто может быть с ребёнком, и измените шаги."},
+"cast":{"title":"Мой гипс","steps":["У меня болит рука. Врач говорит, что моей косточке нужен покой, чтобы она зажила.","Сначала мне, может быть, сделают рентген — особую фотографию кости. Рентген не болит, а вот двигать рукой может быть больно.","В гипсовом кабинете я сажусь на стул или на кровать. Мама или папа могут быть рядом.","Сначала мне надевают на руку мягкий чулочек и обматывают мягкой подкладкой.","Потом руку обматывают мокрым гипсовым бинтом. Он тёплый, а потом твердеет.","Я держу руку неподвижно, пока гипс твердеет. Я могу считать, петь или медленно дышать. Если больно, я говорю об этом.","Теперь у меня гипс! Он будет на руке несколько недель, пока кость заживает. А потом мы идём домой.","Я берегу гипс от воды. Если он давит, чешется или болит, я говорю взрослому.","Когда кость заживёт, гипс снимут специальным инструментом. Он громко жужжит, может греть или щекотать."],"note":"В каждой клинике гипс накладывают немного по-разному, а иногда гипс бывает на ноге. Спросите у команды, как всё будет, и измените шаги."},
+"dentist":{"title":"Я иду к стоматологу","steps":["Сегодня я иду к стоматологу на осмотр. Мы ждём в зале ожидания.","Я сажусь в большое кресло. Оно поднимается и откидывается назад. Надо мной светит яркая лампа. Можно надеть солнечные очки.","Стоматолог или ассистент здоровается со мной. На них перчатки и маска. Они показывают мне свои инструменты.","Я широко открываю рот, как лев. Стоматолог считает и осматривает мои зубы маленьким зеркальцем.","Может быть, мне сделают снимок зубов. Я кусаю маленькую пластинку и несколько секунд не шевелюсь.","Мне чистят зубы щёточкой, которая жужжит и щекочет. Маленькая трубочка отсасывает воду. Она шумит, как пылесос.","Может быть, я прополощу рот и сплюну. Может быть, мне намажут зубы средством, чтобы они были крепкими.","Если мне нужен перерыв, я поднимаю руку. Я могу медленно дышать или держать игрушку.","Готово! Стоматолог рассказывает, как мои зубы. А потом мы идём домой."],"note":"В каждой стоматологии осмотр проходит немного по-разному. Спросите у персонала, как всё будет, и измените шаги."},
+"haircut":{"title":"Я иду стричься","steps":["Сегодня я иду стричься. Мы идём в парикмахерскую.","Может быть, надо подождать своей очереди. Я могу смотреть книжку или играть.","Я сажусь в особое кресло, которое поднимается и опускается. Может быть, я сижу на подушке-подставке или на коленях у мамы или папы.","Парикмахер надевает на меня накидку, чтобы волосы не падали на одежду. Она может немного давить на шею.","Может быть, парикмахер побрызгает мои волосы водой. Прохладно и мокро.","Потом парикмахер стрижёт меня ножницами или машинкой. Стричь волосы не больно. Машинка жужжит и щекочет.","Если слишком громко, я могу надеть наушники. Я могу попросить перерыв или держать игрушку.","Мелкие волоски могут щекотать лицо. В конце парикмахер сметает их щёточкой, и я смотрю в зеркало.","У меня новая стрижка! У меня получилось. А потом мы идём домой."],"note":"В каждой парикмахерской всё делают немного по-разному. Измените шаги, например, если ребёнку моют голову."},
+"school":{"title":"Мой первый день в школе","steps":["Скоро я пойду в школу. Утром я одеваюсь, завтракаю и беру рюкзак.","Мама или папа отводят меня в школу. Мы идём пешком, едем на автобусе или на машине.","В школе я знакомлюсь со своей учительницей. Она помогает детям и следит, чтобы все были в безопасности.","Мама или папа прощаются и уходят. Мне может быть грустно или тревожно. Это нормально. Они вернутся за мной.","В классе много детей, столов и игрушек. Там может быть шумно.","Мы сидим вместе, поём и слушаем сказки. Мы играем, рисуем и гуляем на улице.","Когда мне нужно в туалет или попить, я говорю учительнице.","В обед я ем то, что лежит в моём ланч-боксе.","Если мне тревожно, я могу медленно дышать, посмотреть на фото семьи или попросить учительницу помочь.","В конце дня мама или папа забирают меня. Я могу рассказать им о своём дне."],"note":"В каждой школе и детском саду всё устроено немного по-разному. Спросите у учителя, как проходит день, и измените шаги."},
+"plane":{"title":"Я лечу на самолёте","steps":["Мы летим на самолёте. Мы собираем чемоданы. Я могу собрать маленькую сумку со своими любимыми вещами.","В аэропорту много людей и громких звуков. Мы держимся вместе. Большие чемоданы мы сдаём в багаж.","На досмотре наши сумки проезжают через аппарат. Может быть, я положу игрушку в лоток и пройду через рамку. С другой стороны я заберу игрушку.","Мы ждём у выхода на посадку, пока не придёт время садиться в самолёт. Я могу играть, читать или перекусить.","В самолёте я сажусь на своё место и пристёгиваю ремень безопасности. Там может быть тесно.","Самолёт разгоняется и поднимается в небо. В ушах может быть странное чувство. Я могу глотать, зевать или попить.","Во время полёта я могу смотреть мультик, слушать музыку, рисовать или спать. Если мне тревожно, я медленно дышу.","В самолёте есть маленький туалет. Вода в нём смывается очень громко.","Самолёт снижается и касается земли с толчком. Мы сидим на местах, пока не разрешат выходить.","Мы забираем чемоданы и едем туда, где остановимся. У нас получилось!"],"note":"В каждом аэропорту и авиакомпании всё немного по-разному. Измените шаги под свою поездку."}
+}
+};
+/* words printed on the sheet itself */
+const SW={"en":{"myStory":"My story","credit":"Pictograms: Sergio Palao. Origin: ARASAAC (arasaac.org). Licence: CC BY-NC-SA. Owner: Government of Aragón (Spain)."},"fr":{"myStory":"Mon histoire","credit":"Pictogrammes : Sergio Palao. Origine : ARASAAC (arasaac.org). Licence : CC BY-NC-SA. Propriétaire : Gouvernement d’Aragon (Espagne)."},"uk":{"myStory":"Моя історія","credit":"Піктограми: Серхіо Палао. Джерело: ARASAAC (arasaac.org). Ліцензія: CC BY-NC-SA. Власник: Уряд Арагону (Іспанія)."},"ru":{"myStory":"Моя история","credit":"Пиктограммы: Серхио Палао. Источник: ARASAAC (arasaac.org). Лицензия: CC BY-NC-SA. Владелец: Правительство Арагона (Испания)."}};
+/* pictures offered first in the picker: [id, en, fr, uk, ru] */
+const SP=[
+[24633,"waiting room","salle d’attente","зала очікування","зал ожидания"],
+[31328,"reception","accueil","реєстратура","регистратура"],
+[2375,"nurse","infirmière","медсестра","медсестра"],
+[2467,"doctor","médecin","лікар","врач"],
+[4550,"hug","câlin","обійми","обнять"],
+[2458,"mom","maman","мама","мама"],
+[2497,"dad","papa","тато","папа"],
+[30144,"stretchy band","garrot","джгут","жгут"],
+[5901,"blood test","prise de sang","аналіз крові","анализ крови"],
+[5601,"shot","piqûre","укол","укол"],
+[30073,"vaccine","vaccin","щеплення","прививка"],
+[2669,"arm","bras","рука","рука"],
+[3404,"bandage","pansement","пластир","пластырь"],
+[34377,"breathe","respirer","дихати","дышать"],
+[7258,"blow out","souffler","видихнути","выдохнуть"],
+[6945,"bubbles","bulles","мильні бульбашки","мыльные пузыри"],
+[25089,"squeeze","serrer","стиснути","сжать"],
+[4945,"teddy bear","peluche","ведмедик","мишка"],
+[31310,"calm","calme","спокій","спокойствие"],
+[5915,"headphones","casque d’écoute","навушники","наушники"],
+[37857,"ear defenders","casque antibruit","шумозахисні навушники","шумоподавляющие наушники"],
+[29151,"tablet","tablette","планшет","планшет"],
+[6517,"talk","parler","говорити","говорить"],
+[16885,"raise your hand","lever la main","підняти руку","поднять руку"],
+[8109,"wait","attendre","чекати","ждать"],
+[35425,"sticker","autocollant","наліпка","наклейка"],
+[11599,"well done","bravo","молодець","молодец"],
+[28429,"all done","fini","усе","всё"],
+[6964,"home","maison","дім","дом"],
+[4694,"snack","collation","перекус","перекус"],
+[6198,"X-ray","radiographie","рентген","рентген"],
+[33104,"X-ray machine","appareil de radiographie","рентгенівський апарат","рентгеновский аппарат"],
+[38865,"having an X-ray","passer une radiographie","робити рентген","делать рентген"],
+[33112,"MRI","IRM","МРТ","МРТ"],
+[38912,"lie down","s’allonger","лягти","лечь"],
+[32282,"hospital gown","jaquette d’hôpital","лікарняна сорочка","больничная рубашка"],
+[30790,"name band","bracelet d’identité","браслет з ім’ям","браслет с именем"],
+[35341,"hospital bed","lit d’hôpital","лікарняне ліжко","больничная кровать"],
+[3116,"hospital","hôpital","лікарня","больница"],
+[28019,"operating room","salle d’opération","операційна","операционная"],
+[38906,"anesthesia mask","masque d’anesthésie","маска для наркозу","маска для наркоза"],
+[27806,"IV drip","soluté","крапельниця","капельница"],
+[2369,"sleep","dormir","спати","спать"],
+[8988,"wake up","se réveiller","прокинутися","проснуться"],
+[4962,"hungry","j’ai faim","хочу їсти","хочу есть"],
+[28774,"sore arm","mal au bras","болить рука","болит рука"],
+[16141,"cast","plâtre","гіпс","гипс"],
+[39928,"cast off","enlever le plâtre","зняти гіпс","снять гипс"],
+[6154,"crutches","béquilles","милиці","костыли"],
+[2733,"dentist","dentiste","стоматолог","стоматолог"],
+[35173,"dental chair","fauteuil de dentiste","стоматологічне крісло","стоматологическое кресло"],
+[39929,"dental X-ray","radiographie dentaire","знімок зубів","снимок зубов"],
+[2663,"mouth","bouche","рот","рот"],
+[2694,"toothbrush","brosse à dents","зубна щітка","зубная щётка"],
+[8559,"rinse your mouth","se rincer la bouche","прополоскати рот","прополоскать рот"],
+[2849,"hairdresser","coiffeur","перукар","парикмахер"],
+[8084,"haircut","coupe de cheveux","стрижка","стрижка"],
+[35897,"hairdresser chair","fauteuil de coiffure","крісло перукаря","кресло парикмахера"],
+[8616,"wash hair","laver les cheveux","помити голову","помыть голову"],
+[37922,"look in the mirror","se regarder dans le miroir","подивитися в дзеркало","посмотреть в зеркало"],
+[3082,"school","école","школа","школа"],
+[39661,"kindergarten","maternelle","садочок","детский сад"],
+[6556,"teacher","enseignante","вчителька","учительница"],
+[9815,"classroom","classe","клас","класс"],
+[2475,"backpack","sac à dos","рюкзак","рюкзак"],
+[6028,"goodbye","au revoir","бувай","пока"],
+[27575,"circle time","causerie","ранкове коло","утренний круг"],
+[39457,"lunch box","boîte à lunch","ланчбокс","ланч-бокс"],
+[2430,"toilet","toilettes","туалет","туалет"],
+[6924,"airplane","avion","літак","самолёт"],
+[6031,"airport","aéroport","аеропорт","аэропорт"],
+[38584,"pack a suitcase","faire sa valise","зібрати валізу","собрать чемодан"],
+[2931,"suitcase","valise","валіза","чемодан"],
+[31088,"security check","contrôle de sécurité","перевірка безпеки","досмотр"],
+[5962,"seat belt","ceinture de sécurité","пасок безпеки","ремень безопасности"],
+[7018,"take-off","décollage","зліт","взлёт"],
+[5911,"landing","atterrissage","посадка","посадка"]
+];
+
+/* ---------- state ----------
+   S (story, layout) goes to localStorage and to the link. P (child's name, photos) stays in localStorage only. */
+const PAPER={letter:{w:215.9,h:279.4,n:L.pLetter},a4:{w:210,h:297,n:'A4'}};
+const defPaper=()=>{try{return /^America\//.test(Intl.DateTimeFormat().resolvedOptions().timeZone)?'letter':'a4'}catch(e){return 'a4'}};
+const tplSteps=k=>TP[k].pics.map((id,i)=>({k:i,r:'a'+id}));
+const blankSteps=()=>[0,1,2,3].map(()=>({r:'',t:''}));
+const defState=()=>({tpl:'blood',title:null,title2:null,cover:null,steps:tplSteps('blood'),lay:'b',paper:defPaper(),lang2:'',note:true});
+const str=(v,n)=>typeof v==='string'?v.replace(/\r\n?/g,'\n').replace(/[\u0000-\u0009\u000b-\u001f]/g,' ').slice(0,n):null;
+const REF=/^(a\d{1,7}|p:[a-z0-9]{4,16}|)$/;
+function cleanStep(x,tpl){
+  const T=tpl&&TP[tpl],okK=k=>T&&Number.isInteger(k)&&k>=0&&k<T.pics.length;
+  if(typeof x==='number')return okK(x)?{k:x,r:'a'+T.pics[x]}:null;
+  if(!x||typeof x!=='object')return null;
+  const o={};
+  if(okK(x.k))o.k=x.k;
+  o.r=typeof x.r==='string'&&REF.test(x.r)?x.r:(o.k!=null?'a'+T.pics[o.k]:'');
+  for(const f of ['t','u']){const v=str(x[f],MAXT);if(v!=null)o[f]=v}
+  if(o.k==null&&o.t==null)o.t='';
+  return o;
+}
+function cleanState(x){
+  const d=defState();
+  if(!x||typeof x!=='object')return d;
+  const o={...d};
+  o.tpl=x.tpl===null?null:own(TP,x.tpl)?x.tpl:d.tpl;
+  o.title=str(x.title,80);o.title2=str(x.title2,80);
+  o.cover=typeof x.cover==='string'&&REF.test(x.cover)?x.cover:null;
+  o.steps=Array.isArray(x.steps)?x.steps.slice(0,MAXS).map(s=>cleanStep(s,o.tpl)).filter(Boolean):o.tpl?tplSteps(o.tpl):blankSteps();
+  if(LAYS.includes(x.lay))o.lay=x.lay;
+  if(x.paper==='letter'||x.paper==='a4')o.paper=x.paper;
+  o.lang2=LANGS.includes(x.lang2)?x.lang2:'';
+  if('note' in x)o.note=!!x.note;
+  return o;
+}
+let S=defState(),P={name:'',photos:Object.create(null)},LIBX=null,READY=false,UNDO=null,LINKUNDO=null,RESTORED=false,LAST=null;
+const L2=()=>S.lang2&&S.lang2!==LANG?S.lang2:'';
+const lname=l=>L['ln_'+l]||LNAME[l];
+
+/* ---------- texts ---------- */
+const tplText=(s,l)=>s.k!=null&&S.tpl&&l?TT[l][S.tpl].steps[s.k]||'':'';
+const text1=s=>s.t!=null?s.t:tplText(s,LANG);
+const text2=(s,l2)=>s.u!=null?s.u:tplText(s,l2);
+const defTitle=l=>S.tpl?TT[l][S.tpl].title:SW[l].myStory;
+const title1=()=>S.title!=null?S.title:defTitle(LANG);
+const title2=l2=>S.title2!=null?S.title2:defTitle(l2);
+const defCover=()=>S.tpl?'a'+TP[S.tpl].cover:'';
+const coverRef=()=>S.cover!=null?S.cover:defCover();
+
+/* ---------- link: base64url JSON, template steps as bare numbers ---------- */
+function b64e(s){const b=new TextEncoder().encode(s);let bin='';for(let i=0;i<b.length;i+=8192)bin+=String.fromCharCode.apply(null,b.subarray(i,i+8192));return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function b64d(s){s=s.replace(/-/g,'+').replace(/_/g,'/');while(s.length%4)s+='=';const bin=atob(s);return new TextDecoder().decode(Uint8Array.from(bin,c=>c.charCodeAt(0)))}
+function hashNow(){
+  const T=S.tpl&&TP[S.tpl];
+  const steps=S.steps.map(s=>{
+    const def=s.k!=null&&T&&s.r==='a'+T.pics[s.k];
+    if(def&&s.t==null&&s.u==null)return s.k;
+    const o={};if(s.k!=null)o.k=s.k;if(!def)o.r=s.r;if(s.t!=null)o.t=s.t;if(s.u!=null)o.u=s.u;return o;
+  });
+  const d={tpl:S.tpl,steps,lay:S.lay,paper:S.paper};
+  if(S.lang2)d.lang2=S.lang2;if(S.title!=null)d.title=S.title;if(S.title2!=null)d.title2=S.title2;if(S.cover!=null)d.cover=S.cover;if(!S.note)d.note=false;
+  return '#s1='+b64e(JSON.stringify(d));
+}
+function fromHash(){
+  const m=location.hash.match(/^#s1=([A-Za-z0-9_-]{4,})/);if(!m)return false;
+  let x;try{x=JSON.parse(b64d(m[1]))}catch(e){return false}
+  if(!x||typeof x!=='object'||!Array.isArray(x.steps))return false;
+  S=cleanState(x);return true;
+}
+function load(){
+  let st=null;try{st=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){}
+  S=cleanState(st);
+  try{const p=JSON.parse(localStorage.getItem(PKEY)||'null');
+    if(p&&typeof p==='object'){if(typeof p.name==='string')P.name=p.name.slice(0,40);
+      if(p.photos&&typeof p.photos==='object')for(const k in p.photos)if(/^[a-z0-9]{4,16}$/.test(k)&&/^data:image\/(jpeg|png|webp);base64,/.test(p.photos[k]))P.photos[k]=p.photos[k]}}catch(e){}
+  const prev=JSON.stringify(S),def=JSON.stringify(defState());
+  if(fromHash()){if(prev!==JSON.stringify(S)&&prev!==def)LINKUNDO=prev}
+  else if(st&&prev!==def)RESTORED=true;
+}
+let saveT=0,photoWarned=false;
+function persist(){
+  clearTimeout(saveT);
+  saveT=setTimeout(()=>{
+    try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+    const h=hashNow();
+    try{if(location.hash!==h)history.replaceState(null,'',h)}catch(e){}
+    $$('.langs a').forEach(a=>{a.href=a.href.split('#')[0]+h});
+  },250);
+}
+function savePrivate(){
+  const used=new Set([coverRef(),...S.steps.map(s=>s.r)].filter(r=>r&&r.startsWith('p:')).map(r=>r.slice(2)));
+  const keep={};for(const k of used)if(P.photos[k])keep[k]=P.photos[k];
+  try{
+    if(!P.name.trim()&&!Object.keys(keep).length)localStorage.removeItem(PKEY);
+    else localStorage.setItem(PKEY,JSON.stringify({name:P.name,photos:keep}));
+  }catch(e){if(!photoWarned){photoWarned=true;note(L.photoMem)}}
+}
+
+/* ---------- pictures ---------- */
+const PURL=Object.create(null);
+function photoURL(id){
+  if(PURL[id])return PURL[id];
+  const d=P.photos[id];if(!d)return '';
+  try{const [h,b]=d.split(','),bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);PURL[id]=URL.createObjectURL(new Blob([u],{type:h.slice(5,h.indexOf(';'))}))}catch(e){PURL[id]=d}
+  return PURL[id];
+}
+function picSrc(ref){
+  if(!ref)return null;
+  if(ref[0]==='a')return {type:'a',id:+ref.slice(1)};
+  const id=ref.slice(2);return P.photos[id]?{type:'p',id}:{type:'m'};
+}
+const srcURL=(src,size)=>src.type==='a'?IMG(src.id,size):photoURL(src.id);
+
+/* ---------- text measuring and wrapping ---------- */
+const FONT='Andika',UIF='Golos Text';
+const mc=document.createElement('canvas').getContext('2d');
+let CAP=.7;const WC=new Map();
+function measureInit(){WC.clear();mc.font=`700 100px "${FONT}"`;const m=mc.measureText('H');if(m.actualBoundingBoxAscent)CAP=m.actualBoundingBoxAscent/100}
+function tw(s,wt,fs,f){const k=wt+(f||FONT)+'|'+s;let w=WC.get(k);if(w==null){mc.font=`${wt} 100px "${f||FONT}"`;w=mc.measureText(s).width/100;WC.set(k,w)}return w*fs}
+/* a one-letter word (up to two letters in French, Ukrainian and Russian) stays with the next one: "I wait", "à la", "в школу" */
+function glue(words,lang){
+  if(words.length<2)return words;
+  const mx=lang==='en'?1:2,out=[];let carry='';
+  words.forEach((w,i)=>{const t=carry?carry+' '+w:w;if([...w].length<=mx&&/\p{L}/u.test(w)&&i<words.length-1)carry=t;else{out.push(t);carry=''}});
+  return out;
+}
+function pieces(w,wt,fs,maxW){
+  if(tw(w,wt,fs)<=maxW)return [w];
+  if(w.includes(' '))return w.split(' ').flatMap(x=>pieces(x,wt,fs,maxW));
+  const out=[];let cur='';for(const ch of w){if(cur&&tw(cur+ch,wt,fs)>maxW){out.push(cur);cur=ch}else cur+=ch}if(cur)out.push(cur);return out;
+}
+function wrapText(text,wt,fs,maxW,lang){
+  const lines=[];
+  for(const para of String(text||'').split('\n')){
+    const words=glue(para.split(/[ \t]+/).filter(Boolean),lang);let cur='';
+    for(const w of words)for(const p of pieces(w,wt,fs,maxW)){const n=cur?cur+' '+p:p;if(tw(n,wt,fs)<=maxW)cur=n;else{if(cur)lines.push(cur);cur=p}}
+    if(cur)lines.push(cur);
+  }
+  return lines;
+}
+const LH=1.24,LH2=1.2;
+function block(t1,t2,fs,maxW,l2,wt,lh){
+  wt=wt||400;lh=lh||LH;
+  const fs2=l2&&t2?Math.min(fs,Math.max(fs*.66,12*PT)):0;
+  const a=t1?wrapText(t1,wt,fs,maxW,LANG):[],b=fs2?wrapText(t2,400,fs2,maxW,l2):[];
+  const gap=a.length&&b.length?fs*.4:0;
+  return {a,b,fs,fs2,gap,wt,lh,w:maxW,l2,h:a.length*fs*lh+gap+b.length*fs2*LH2};
+}
+/* the largest size (in pt, from hi down to lo) at which the text fits; smaller only as a last resort */
+function fit(t1,t2,maxW,maxH,hi,lo,l2,wt){
+  for(let p=hi;p>=lo-1e-6;p-=.5){const B=block(t1,t2,p*PT,maxW,l2,wt);if(B.h<=maxH)return {B,ok:true,pt:p}}
+  for(let p=lo-1;p>=9;p-=1){const B=block(t1,t2,p*PT,maxW,l2,wt);if(B.h<=maxH)return {B,ok:false,pt:p}}
+  return {B:block(t1,t2,9*PT,maxW,l2,wt),ok:false,pt:9};
+}
+function blockOps(o,B,x,y,align){
+  const tx=align==='middle'?x+B.w/2:x;let cy=y;
+  for(const s of B.a){o.push({k:'t',x:tx,y:cy+B.fs*B.lh/2+CAP*B.fs/2,s,fs:B.fs,wt:B.wt,fill:C.ink,a:align});cy+=B.fs*B.lh}
+  cy+=B.gap;
+  for(const s of B.b){o.push({k:'t',x:tx,y:cy+B.fs2*LH2/2+CAP*B.fs2/2,s,fs:B.fs2,wt:400,fill:C.ink2,a:align,lang:B.l2});cy+=B.fs2*LH2}
+}
+
+/* ---------- sheet layout, in millimetres ---------- */
+const M=12,FOOT=13;
+const C={ink:'#1d2522',ink2:'#4a5550',line:'#39433f',soft:'#aab3af',cut:'#8b9490',muted:'#5d6762',badge:'#f4efe1',foot:'#67706c'};
+const newPage=()=>({ops:[],names:[]});
+function picOps(o,ref,x,y,w,h){
+  const src=picSrc(ref);if(!src)return;
+  if(src.type==='a'||src.type==='p'){o.push({k:'i',x,y,w,h,src});return}
+  /* a photo that is not on this device: dashed frame with a camera */
+  const s=Math.min(w,h),cx=x+w/2,cy=y+h/2,c=s*.32;
+  o.push({k:'r',x:cx-s/2,y:cy-s/2,w:s,h:s,r:3,fill:'none',stroke:C.soft,sw:.5,dash:[2,1.6]});
+  o.push({k:'r',x:cx-c/2,y:cy-c*.32,w:c,h:c*.66,r:c*.08,fill:'none',stroke:C.soft,sw:.6});
+  o.push({k:'r',x:cx-c*.17,y:cy-c*.15,w:c*.34,h:c*.34,r:c*.17,fill:'none',stroke:C.soft,sw:.6});
+}
+function badgeOps(o,n,x,y,d){
+  o.push({k:'r',x,y,w:d,h:d,r:d/2,fill:C.badge,stroke:C.line,sw:.35});
+  const fs=d*.52;o.push({k:'t',x:x+d/2,y:y+d/2+CAP*fs/2,s:String(n),fs,wt:700,fill:C.ink,a:'middle'});
+}
+function footOps(o,W,y,pic,extra){
+  const s=(pic?SW[LANG].credit+'  ·  ':'')+'almerico.org'+(extra?'  ·  '+extra:'');
+  let fs=2.3;const w=tw(s,400,fs,UIF),mw=W-2*M;if(w>mw)fs*=mw/w;
+  o.push({k:'t',x:W/2,y,s,fs,wt:400,f:UIF,fill:C.foot,a:'middle'});
+}
+const hasPictogram=(ops,from)=>ops.slice(from||0).some(o=>o.k==='i'&&o.src.type==='a');
+/* the note for adults after the last step (main language, plus the second one) */
+function noteBlock(maxW){
+  if(!S.note||!S.tpl)return null;
+  const l2=L2(),fs=3.3,a=wrapText(TT[LANG][S.tpl].note,400,fs,maxW,LANG),b=l2?wrapText(TT[l2][S.tpl].note,400,fs,maxW,l2):[];
+  return {a,b,fs,l2,w:maxW,h:(a.length+b.length)*fs*1.25};
+}
+function noteOps(o,N,x,y,align){
+  const tx=align==='middle'?x+N.w/2:x;let cy=y;
+  for(const s of N.a){o.push({k:'t',x:tx,y:cy+N.fs*.95,s,fs:N.fs,wt:400,fill:C.muted,a:align});cy+=N.fs*1.25}
+  for(const s of N.b){o.push({k:'t',x:tx,y:cy+N.fs*.95,s,fs:N.fs,wt:400,fill:C.muted,a:align,lang:N.l2});cy+=N.fs*1.25}
+}
+/* the cover: title, picture, name. sizes: [title hi, title lo, name pt] */
+function coverOps(p,x,y,w,h,sz){
+  const l2=L2(),o=p.ops,name=P.name.trim(),ref=coverRef(),pic=!!picSrc(ref);
+  const T=fit(title1(),l2?title2(l2):'',w,h*(pic?.34:.6),sz[0],sz[1],l2,700).B;
+  const NB=name?fit(name,'',w,h*.16,sz[2],sz[2]*.6,'',700).B:null;
+  const gap=h*.06,nh=NB?NB.h+gap:0;
+  if(pic){
+    const side=Math.max(10,Math.min(w*.82,h-T.h-nh-gap));
+    const top=y+(h-(T.h+gap+side+nh))/2;
+    blockOps(o,T,x,top,'middle');
+    picOps(o,ref,x+(w-side)/2,top+T.h+gap,side,side);
+    if(NB)blockOps(o,NB,x,top+T.h+gap+side+gap,'middle');
+  }else{
+    const top=y+(h-(T.h+nh))/2;
+    blockOps(o,T,x,top,'middle');
+    if(NB)blockOps(o,NB,x,top+T.h+gap,'middle');
+  }
+  o.push({k:'hit',x,y,w,h,i:-1});
+  p.names.push(L.coverWord);
+}
+/* title band for the 4-per-page and list layouts: title on the left, name on the right */
+function headFit(W){
+  const l2=L2(),name=P.name.trim(),aw=W-2*M;
+  const nF=name?fit(name,'',aw*.34,9,20,12,'',700).B:null;
+  const nw=nF?Math.max(...nF.a.map(s=>tw(s,700,nF.fs))):0;
+  const T=fit(title1(),l2?title2(l2):'',aw-(nF?nw+8:0),20,26,16,l2,700).B;
+  return {T,nF,nw,h:Math.max(T.h,nF?nF.h:0)};
+}
+function headOps(p,W,Hd){
+  blockOps(p.ops,Hd.T,M,M,'start');
+  if(Hd.nF)blockOps(p.ops,{...Hd.nF,w:Hd.nw},W-M-Hd.nw,M,'start');
+  p.ops.push({k:'l',x1:M,y1:M+Hd.h+2.5,x2:W-M,y2:M+Hd.h+2.5,stroke:C.soft,sw:.35});
+  p.ops.push({k:'hit',x:M,y:M,w:W-2*M,h:Hd.h,i:-1});
+}
+
+/* booklet: two half-page cards per sheet, cut along the dashed line */
+function layB(W,H,items,R){
+  const l2=L2(),ch=H/2,pl_=17,pr=13,pt_=11,pb=13,cw=W-pl_-pr,chh=ch-pt_-pb,side=Math.min(chh,cw*.46),gap=8,tcol=cw-side-gap;
+  const N=noteBlock(cw),nh=N?N.h+4:0,last=items.length-1;
+  const room=(j)=>chh-(j===last?nh:0),wOf=it=>picSrc(it.ref)?tcol:cw;
+  let hi=26;for(;hi>20;hi-=.5)if(items.every((it,j)=>block(it.t1,it.t2,hi*PT,wOf(it),l2).h<=room(j)))break;
+  const cards=[null,...items],pages=[];
+  for(let pi=0;pi<Math.ceil(cards.length/2);pi++){
+    const p=newPage();
+    p.ops.push({k:'l',x1:4,y1:ch,x2:W-4,y2:ch,stroke:C.cut,sw:.3,dash:[2.4,1.8]});
+    for(let hh=0;hh<2;hh++){
+      const ci=pi*2+hh;if(ci>=cards.length)break;
+      const c=cards[ci],y0=hh*ch,start=p.ops.length;
+      if(!c)coverOps(p,pl_,y0+pt_,cw,chh,[40,22,28]);
+      else{
+        const j=c.i,pic=!!picSrc(c.ref),ah=room(j),tx=pic?pl_+side+gap:pl_;
+        const F=fit(c.t1,c.t2,pic?tcol:cw,ah,hi,20,l2);if(!F.ok)R.long.push(j+1);
+        if(pic){const s=Math.min(side,ah);picOps(p.ops,c.ref,pl_,y0+pt_+(ah-s)/2,s,s)}
+        blockOps(p.ops,F.B,tx,y0+pt_+(ah-F.B.h)/2,pic?'start':'middle');
+        if(j===last&&N)noteOps(p.ops,N,pl_,y0+pt_+chh-N.h,'start');
+        p.ops.push({k:'t',x:W-pr+3,y:y0+ch-5.4,s:String(j+1),fs:4.2,wt:700,fill:C.muted,a:'end'});
+        p.ops.push({k:'hit',x:pl_-4,y:y0+pt_-4,w:cw+8,h:chh+8,i:j});
+        p.names.push(fmt(L.stepWord,{n:j+1}));
+      }
+      footOps(p.ops,W,y0+ch-5.4,hasPictogram(p.ops,start),'');
+    }
+    pages.push(p);
+  }
+  R.pages=pages;
+}
+
+/* four steps per page, 2 x 2 */
+function layG(W,H,items,R){
+  const l2=L2(),Hd=headFit(W),N=noteBlock(W-2*M);
+  const top=M+Hd.h+7,bot=H-FOOT-(N?N.h+3:0),gx=6,gy=6,cw=(W-2*M-gx)/2,chh=(bot-top-gy)/2,pad=4.5,bd=8.5;
+  const tw_=cw-2*pad,minPic=32,maxPic=Math.min(cw-2*(pad+bd+1),chh*.62),want=Math.min(maxPic,cw*.56);
+  const pics=items.filter(it=>picSrc(it.ref)),room=chh-2*pad-4;
+  /* the biggest letters (24 to 20 pt) that still leave a good-sized picture; a very long step doesn't shrink the others */
+  const sideAt=pt=>{const hs=pics.map(it=>block(it.t1,it.t2,pt*PT,tw_,l2).h).filter(h=>h<=room-minPic);return clamp(room-(hs.length?Math.max(...hs):0),minPic,maxPic)};
+  let hi=24;for(;hi>20;hi-=.5)if(sideAt(hi)>=want)break;
+  const side=sideAt(hi);
+  const nP=Math.max(1,Math.ceil(items.length/4)),pages=[];
+  for(let pi=0;pi<nP;pi++){
+    const p=newPage();headOps(p,W,Hd);
+    items.slice(pi*4,pi*4+4).forEach((it,q)=>{
+      const x=M+(q%2)*(cw+gx),y=top+Math.floor(q/2)*(chh+gy),j=it.i,pic=!!picSrc(it.ref);
+      p.ops.push({k:'r',x,y,w:cw,h:chh,r:4,fill:'#fff',stroke:C.line,sw:.35});
+      if(pic){
+        /* a long step gets a smaller picture before it gets smaller letters */
+        let sd=side,F=fit(it.t1,it.t2,tw_,room-sd,hi,20,l2);
+        if(!F.ok){sd=Math.max(18,room-block(it.t1,it.t2,20*PT,tw_,l2).h);F=fit(it.t1,it.t2,tw_,room-sd,20,20,l2);if(!F.ok)R.long.push(j+1)}
+        picOps(p.ops,it.ref,x+(cw-sd)/2,y+pad+1,sd,sd);
+        blockOps(p.ops,F.B,x+pad,y+pad+1+sd+4,'middle');
+      }else{
+        const ah=chh-2*pad-bd,F=fit(it.t1,it.t2,tw_,ah,Math.max(hi,24),20,l2);if(!F.ok)R.long.push(j+1);
+        blockOps(p.ops,F.B,x+pad,y+pad+bd/2+(ah-F.B.h)/2,'middle');
+      }
+      badgeOps(p.ops,j+1,x+3,y+3,bd);
+      p.ops.push({k:'hit',x,y,w:cw,h:chh,i:j});p.names.push(fmt(L.stepWord,{n:j+1}));
+    });
+    if(pi===nP-1&&N)noteOps(p.ops,N,M,bot+2.5,'middle');
+    pages.push(p);
+  }
+  pages.forEach((p,i)=>footOps(p.ops,W,H-6.2,hasPictogram(p.ops),nP>1?`${i+1} / ${nP}`:''));
+  R.pages=pages;
+}
+
+/* one step per page with a very large picture, after a cover page */
+function layO(W,H,items,R){
+  const l2=L2(),aw=W-2*M,top=M+2,N=noteBlock(aw),bd=12,last=items.length-1;
+  const bot=j=>H-FOOT-(j===last&&N?N.h+4:0);
+  const pics=items.filter(it=>picSrc(it.ref)),minPic=90,maxPic=Math.min(aw-2*(bd+3),175);
+  const room=j=>bot(j)-top-10;
+  let hi=36;for(;hi>24;hi-=.5)if(pics.every(it=>block(it.t1,it.t2,hi*PT,aw,l2).h<=room(it.i)-minPic))break;
+  const th=pics.length?Math.max(...pics.map(it=>{const B=block(it.t1,it.t2,hi*PT,aw,l2);return B.h+(H-FOOT-bot(it.i))})):0;
+  const side=clamp(bot(-1)-top-10-th,minPic,maxPic);
+  const pages=[];
+  const cp=newPage();coverOps(cp,M+6,M+8,aw-12,H-M-8-FOOT-6,[56,30,40]);pages.push(cp);
+  items.forEach(it=>{
+    const p=newPage(),j=it.i,pic=!!picSrc(it.ref),b=bot(j);
+    if(pic){
+      const ah=b-top-side-10,F=fit(it.t1,it.t2,aw,ah,hi,20,l2);if(!F.ok)R.long.push(j+1);
+      const gh=side+10+F.B.h,y0=top+Math.max(0,(b-top-gh)/2);
+      picOps(p.ops,it.ref,(W-side)/2,y0,side,side);
+      blockOps(p.ops,F.B,M,y0+side+10,'middle');
+    }else{
+      const F=fit(it.t1,it.t2,aw-2*bd,b-top-bd,Math.max(hi,40),20,l2);if(!F.ok)R.long.push(j+1);
+      blockOps(p.ops,F.B,M+bd,top+(b-top-F.B.h)/2,'middle');
+    }
+    if(j===last&&N)noteOps(p.ops,N,M,b+2,'middle');
+    badgeOps(p.ops,j+1,M,M,bd);
+    p.ops.push({k:'hit',x:M,y:M,w:aw,h:b-M,i:j});p.names.push(fmt(L.stepWord,{n:j+1}));
+    pages.push(p);
+  });
+  pages.forEach((p,i)=>footOps(p.ops,W,H-6.2,hasPictogram(p.ops),pages.length>1?`${i+1} / ${pages.length}`:''));
+  R.pages=pages;
+}
+
+/* every step as a row in a list, on one page if it fits */
+function layS(W,H,items,R){
+  const l2=L2(),Hd=headFit(W),aw=W-2*M,N=noteBlock(aw),top=M+Hd.h+6,bot=H-FOOT,pad=2.2,gap=2,bd=8,lh=1.17;
+  const geo=(P_)=>{const px=M+3+bd+3,tx=px+P_+5;return {px,tx,tw:W-M-3-tx,twNo:W-M-3-px}};
+  const rowsH=(pt,P_)=>{const g=geo(P_);return items.map(it=>{const pic=!!picSrc(it.ref),B=block(it.t1,it.t2,pt*PT,pic?g.tw:g.twNo,l2,400,lh);return {B,h:Math.max(pic?P_:bd,B.h)+2*pad}})};
+  const total=rows=>rows.reduce((a,r)=>a+r.h,0)+gap*Math.max(0,rows.length-1)+(N?N.h+4:0);
+  let pick=null;
+  const tries=[];for(const pt of [22,21,20])for(const P_ of [30,26,22,19])tries.push([pt,P_]);
+  for(let pt=19.5;pt>=14;pt-=.5)for(const P_ of [22,19,16])tries.push([pt,P_]);
+  for(const [pt,P_] of tries){const rows=rowsH(pt,P_);if(total(rows)<=bot-top){pick={pt,P_,rows};break}}
+  if(!pick){const rows=rowsH(14,16);pick={pt:14,P_:16,rows}}
+  const g=geo(pick.P_),pages=[];let p=null,y=0;
+  const open=()=>{p=newPage();headOps(p,W,Hd);y=top;pages.push(p)};open();
+  items.forEach((it,j)=>{
+    const r=pick.rows[j];if(y+r.h>bot+.01&&y>top)open();
+    const pic=!!picSrc(it.ref);
+    p.ops.push({k:'r',x:M,y,w:aw,h:r.h,r:3,fill:'#fff',stroke:C.soft,sw:.35});
+    badgeOps(p.ops,it.i+1,M+3,y+(r.h-bd)/2,bd);
+    if(pic)picOps(p.ops,it.ref,g.px,y+(r.h-pick.P_)/2,pick.P_,pick.P_);
+    blockOps(p.ops,r.B,pic?g.tx:g.px,y+(r.h-r.B.h)/2,'start');
+    p.ops.push({k:'hit',x:M,y,w:aw,h:r.h,i:it.i});p.names.push(fmt(L.stepWord,{n:it.i+1}));
+    y+=r.h+gap;
+  });
+  if(N){if(y+N.h>bot+2&&y>top)open();noteOps(p.ops,N,M+2,y+1.5,'start')}
+  pages.forEach((q,i)=>footOps(q.ops,W,H-6.2,hasPictogram(q.ops),pages.length>1?`${i+1} / ${pages.length}`:''));
+  R.pages=pages;R.strip={pt:pick.pt,pages:pages.length};
+  if(pick.pt<20)R.long=[];
+}
+function layout(){
+  const Pp=PAPER[S.paper],W=Pp.w,H=Pp.h,l2=L2();
+  const items=S.steps.map((s,i)=>({i,ref:s.r,t1:text1(s),t2:l2?text2(s,l2):''}));
+  const R={pages:[],long:[],strip:null};
+  ({b:layB,g:layG,o:layO,s:layS})[S.lay](W,H,items,R);
+  const refs=[S.lay==='b'||S.lay==='o'?coverRef():'',...S.steps.map(s=>s.r)];
+  return {W,H,...R,missing:refs.some(r=>r&&r.startsWith('p:')&&!P.photos[r.slice(2)])};
+}
+
+/* ---------- renderers: SVG preview and canvas for the PDF ---------- */
+function svgOf(p,W,H,aria){
+  let s=`<svg class="sheet" viewBox="0 0 ${f2(W)} ${f2(H)}" role="img" aria-label="${esc(aria)}" xmlns="http://www.w3.org/2000/svg"><rect width="${f2(W)}" height="${f2(H)}" fill="#fff"/>`;
+  const paint=o=>`fill="${o.fill||'none'}"${o.stroke?` stroke="${o.stroke}" stroke-width="${f2(o.sw)}"`:''}${o.dash?` stroke-dasharray="${o.dash.join(' ')}"`:''}`;
+  for(const o of p.ops){
+    if(o.k==='r')s+=`<rect x="${f2(o.x)}" y="${f2(o.y)}" width="${f2(o.w)}" height="${f2(o.h)}" rx="${f2(o.r||0)}" ${paint(o)}/>`;
+    else if(o.k==='l')s+=`<line x1="${f2(o.x1)}" y1="${f2(o.y1)}" x2="${f2(o.x2)}" y2="${f2(o.y2)}" ${paint({...o,fill:null})}/>`;
+    else if(o.k==='i')s+=`<image href="${esc(srcURL(o.src,500))}" x="${f2(o.x)}" y="${f2(o.y)}" width="${f2(o.w)}" height="${f2(o.h)}" preserveAspectRatio="xMidYMid meet"/>`;
+    else if(o.k==='t')s+=`<text x="${f2(o.x)}" y="${f2(o.y)}" font-family="${o.f===UIF?"'Golos Text'":'Andika'},sans-serif" font-weight="${o.wt}" font-size="${+o.fs.toFixed(3)}" fill="${o.fill}"${o.a==='middle'?' text-anchor="middle"':o.a==='end'?' text-anchor="end"':''}${o.lang?` lang="${o.lang}"`:''} xml:space="preserve">${esc(o.s)}</text>`;
+    else if(o.k==='hit')s+=`<rect class="st-hit" data-ix="${o.i}" x="${f2(o.x)}" y="${f2(o.y)}" width="${f2(o.w)}" height="${f2(o.h)}" rx="2" fill="transparent"/>`;
+  }
+  return s+'</svg>';
+}
+const rrc=(x,y,w,h,r)=>{r=Math.min(r,w/2,h/2);const p=new Path2D();p.moveTo(x+r,y);p.arcTo(x+w,y,x+w,y+h,r);p.arcTo(x+w,y+h,x,y+h,r);p.arcTo(x,y+h,x,y,r);p.arcTo(x,y,x+w,y,r);p.closePath();return p};
+const skey=src=>src.type+src.id;
+function drawPage(ctx,p,k,imgs){
+  const c=ctx.canvas;ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,c.width,c.height);
+  ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  const stroke=o=>{ctx.lineWidth=o.sw;ctx.strokeStyle=o.stroke;ctx.setLineDash(o.dash||[]);ctx.lineCap='butt'};
+  for(const o of p.ops){
+    ctx.setTransform(k,0,0,k,0,0);
+    if(o.k==='r'){const path=rrc(o.x,o.y,o.w,o.h,o.r||0);if(o.fill&&o.fill!=='none'){ctx.fillStyle=o.fill;ctx.fill(path)}if(o.stroke){stroke(o);ctx.stroke(path)}}
+    else if(o.k==='l'){stroke(o);ctx.beginPath();ctx.moveTo(o.x1,o.y1);ctx.lineTo(o.x2,o.y2);ctx.stroke()}
+    else if(o.k==='i'){
+      const im=imgs.get(skey(o.src));if(!im)continue;
+      const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height,q=Math.min(o.w/iw,o.h/ih),dw=iw*q,dh=ih*q;
+      ctx.drawImage(im,o.x+(o.w-dw)/2,o.y+(o.h-dh)/2,dw,dh);
+    }else if(o.k==='t'){
+      ctx.setTransform(1,0,0,1,0,0);ctx.font=`${o.wt} ${o.fs*k}px "${o.f||FONT}"`;
+      ctx.textAlign=o.a==='middle'?'center':o.a==='end'?'right':'left';ctx.textBaseline='alphabetic';ctx.fillStyle=o.fill;ctx.fillText(o.s,o.x*k,o.y*k);
+    }
+  }
+}
+const ICACHE=new Map();
+function loadSrc(src){
+  const key=skey(src);if(ICACHE.has(key))return ICACHE.get(key);
+  const pr=(async()=>{
+    let url;const im=new Image();im.decoding='async';
+    if(src.type==='a'){
+      try{const r=await fetch(IMG(src.id,500),{mode:'cors',credentials:'omit'});if(!r.ok)throw new Error('img');url=URL.createObjectURL(await r.blob())}
+      catch(e){im.crossOrigin='anonymous';url=IMG(src.id,500)}
+    }else url=photoURL(src.id);
+    im.src=url;await im.decode();return im;
+  })().catch(()=>{ICACHE.delete(key);return null});
+  ICACHE.set(key,pr);return pr;
+}
+
+/* ---------- preview ---------- */
+let RAF=0,PREV=[];
+function update(save){if(save!==false)persist();if(RAF)return;RAF=requestAnimationFrame(()=>{RAF=0;draw()})}
+function draw(){
+  if(!READY)return;
+  const Lo=LAST=layout(),n=Lo.pages.length,box=$('#pages');
+  const html=Lo.pages.map((p,i)=>{
+    const aria=fmt(L.sheetAria,{n:i+1,m:n,x:p.names.join(', ')});
+    return `<figure class="st-page" style="--ar:${f2(Lo.W/Lo.H)}">${n>1?`<figcaption class="st-pno">${esc(fmt(L.pageNo,{n:i+1,m:n}))}</figcaption>`:''}${svgOf(p,Lo.W,Lo.H,aria)}</figure>`;
+  });
+  if(html.length!==PREV.length||box.querySelector('#wait'))box.innerHTML=html.join('');
+  else html.forEach((h,i)=>{if(h!==PREV[i]){const t=document.createElement('template');t.innerHTML=h;box.children[i].replaceWith(t.content.firstChild)}});
+  PREV=html;
+  box.classList.toggle('multi',n>1);
+  $('#count').textContent=`${pl(L.nSheets,n)} · ${PAPER[S.paper].n}`;
+  $('#st-pagecss').textContent=`@page{size:${f2(Lo.W)}mm ${f2(Lo.H)}mm;margin:0}@media print{body.tool-stories .st-page .sheet{width:${f2(Lo.W)}mm!important;height:${f2(Lo.H-.6)}mm!important}}`;
+  const w=[],lg=[...new Set(Lo.long)];
+  if(lg.length===1)w.push(fmt(L.longOne,{n:lg[0]}));else if(lg.length)w.push(fmt(L.longMany,{n:lg.join(', ')}));
+  if(Lo.strip&&Lo.strip.pages>1)w.push(fmt(L.stripMore,{x:pl(L.nSheets,Lo.strip.pages)}));
+  const li=L['layInfo_'+S.lay]+(Lo.strip&&Lo.strip.pages===1&&Lo.strip.pt<20?' '+fmt(L.stripSmall,{n:Lo.strip.pt.toLocaleString(LANG)}):'');
+  if($('#layinfo').textContent!==li)$('#layinfo').textContent=li;
+  const wb=$('#warn'),wt=w.join(' ');if(wb.textContent!==wt){wb.textContent=wt;wb.hidden=!wt}
+  if(Lo.missing&&!$('#note').textContent)note(L.photoMissing);
+}
+
+/* ---------- notes, undo, announcements ---------- */
+let STT=0;
+function status(msg,ok,keep){const s=$('#status');clearTimeout(STT);s.textContent=msg||'';s.classList.toggle('ok',!!ok);if(ok&&!keep)STT=setTimeout(()=>{s.textContent=''},7000)}
+const announce=msg=>{const l=$('#live');l.textContent='';setTimeout(()=>{l.textContent=msg},30)};
+function note(msg,snap,btn,fn){
+  const n=$('#note');n.textContent='';UNDO=null;if(!msg)return;
+  const t=document.createElement('span');t.textContent=msg;n.appendChild(t);
+  if(snap||fn){UNDO=snap||null;const b=document.createElement('button');b.type='button';b.className='link-btn';b.textContent=btn||L.undo;b.onclick=fn||doUndo;n.appendChild(b)}
+}
+function doUndo(){
+  if(!UNDO)return;S=cleanState(JSON.parse(UNDO));UNDO=null;note('');
+  syncForm();renderList();update();announce(L.undone);
+  const f=$('#list textarea');if(f)f.focus();
+}
+function startOver(){const snap=JSON.stringify(S);S={...defState(),lay:S.lay,paper:S.paper,lang2:S.lang2};syncForm();renderList();update();note(fmt(L.tplApplied,{x:L.t_blood}),snap)}
+
+/* ---------- the step list ---------- */
+const ICON={
+  up:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>',
+  down:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M6 13l6 6 6-6"/></svg>',
+  del:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  photo:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.6-2.4h6.8L17 8h3v11H4z"/><circle cx="12" cy="13.2" r="3.4"/></svg>',
+  none:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M4 17.5l5-4.5 4 3.5 3-2.5 4 3.5"/></svg>',
+  pen:'<span class="st-pen" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 20l1-4L16 5l3 3L8 19z"/></svg></span>'
+};
+function thumbHTML(ref){
+  const src=picSrc(ref);
+  const inner=!src?ICON.none:src.type==='m'?ICON.photo:`<img src="${esc(srcURL(src,300))}" alt="" width="62" height="62">`;
+  return inner+ICON.pen;
+}
+function rowHTML(s,i,n){
+  const l2=L2(),chk=l2&&s.k!=null&&s.t!=null&&s.u==null;
+  return `<li class="st-step" data-ix="${i}"><div class="st-left"><span class="st-no" aria-hidden="true">${i+1}</span>`
+    +`<button type="button" class="st-thumb" data-act="pic" aria-label="${esc(fmt(L.picAria,{n:i+1}))}">${thumbHTML(s.r)}</button></div>`
+    +`<div class="st-txt"><textarea data-f="t" rows="2" maxlength="${MAXT}" aria-label="${esc(fmt(L.stepAria,{n:i+1}))}" placeholder="${esc(L.stepPh)}">${esc(text1(s))}</textarea>`
+    +(l2?`<textarea data-f="u" rows="2" lang="${l2}" maxlength="${MAXT}" aria-label="${esc(fmt(L.step2Aria,{n:i+1,l:lname(l2)}))}" placeholder="${esc(fmt(L.step2Ph,{l:lname(l2)}))}">${esc(text2(s,l2))}</textarea>`
+      +`<p class="st-chk"${chk?'':' hidden'}>${esc(L.check2)}</p>`:'')+`</div>`
+    +`<div class="st-acts"><button type="button" class="st-ib" data-act="up" aria-label="${esc(fmt(L.up,{n:i+1}))}"${i===0?' disabled':''}>${ICON.up}</button>`
+    +`<button type="button" class="st-ib" data-act="down" aria-label="${esc(fmt(L.down,{n:i+1}))}"${i===n-1?' disabled':''}>${ICON.down}</button>`
+    +`<button type="button" class="st-ib del" data-act="del" aria-label="${esc(fmt(L.remove,{n:i+1}))}">${ICON.del}</button></div></li>`;
+}
+const autosize=t=>{t.style.height='auto';t.style.height=(t.scrollHeight+2)+'px'};
+function renderList(){
+  const n=S.steps.length,list=$('#list');
+  list.innerHTML=S.steps.map((s,i)=>rowHTML(s,i,n)).join('');
+  list.querySelectorAll('textarea').forEach(autosize);
+  $('#empty').hidden=n>0;$('#nsteps').textContent=pl(L.nSteps,n);
+  $('#add').disabled=n>=MAXS;
+}
+function renderCover(){$('#coverBtn').innerHTML=thumbHTML(coverRef())}
+function focusRow(i,act){
+  const li=$(`#list li[data-ix="${i}"]`);if(!li)return;
+  let el=act?li.querySelector(`[data-act="${act}"]`):li.querySelector('textarea');
+  if(el&&el.disabled)el=li.querySelector(act==='up'?'[data-act="down"]':'[data-act="up"]');
+  if(!el||el.disabled)el=li.querySelector('textarea');
+  if(el)el.focus({preventScroll:!!act});
+}
+function move(from,to,act){
+  if(to<0||to>=S.steps.length||from===to)return;
+  const [s]=S.steps.splice(from,1);S.steps.splice(to,0,s);
+  renderList();update();focusRow(to,act);
+  announce(fmt(L.moved,{n:to+1,m:S.steps.length}));
+}
+function removeAt(i){
+  if(!S.steps[i])return;const snap=JSON.stringify(S);
+  S.steps.splice(i,1);renderList();update();note(fmt(L.removed,{n:i+1}),snap);
+  const n=S.steps.length;if(n)focusRow(Math.min(i,n-1),'del');else $('#add').focus();
+}
+$('#list').addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const i=+b.closest('li').dataset.ix,a=b.dataset.act;
+  if(a==='up')move(i,i-1,'up');else if(a==='down')move(i,i+1,'down');else if(a==='del')removeAt(i);else if(a==='pic')openPicker(i);
+});
+$('#list').addEventListener('input',e=>{
+  const t=e.target,f=t.dataset.f;if(!f)return;
+  const li=t.closest('li'),s=S.steps[+li.dataset.ix];if(!s)return;
+  const v=t.value.slice(0,MAXT);
+  if(f==='t'){if(s.k!=null&&v===tplText(s,LANG))delete s.t;else s.t=v}
+  else{if(s.k!=null&&v===tplText(s,L2()))delete s.u;else s.u=v}
+  const c=li.querySelector('.st-chk');if(c)c.hidden=!(s.k!=null&&s.t!=null&&s.u==null);
+  autosize(t);update();
+});
+$('#add').onclick=()=>{
+  if(S.steps.length>=MAXS){note(fmt(L.full,{n:MAXS}));return}
+  S.steps.push({r:'',t:''});renderList();update();announce(fmt(L.added,{n:S.steps.length}));
+  focusRow(S.steps.length-1);
+};
+
+/* ---------- title, name, cover ---------- */
+$('#title').addEventListener('input',e=>{const v=e.target.value;S.title=v===defTitle(LANG)?null:v;update()});
+$('#title2').addEventListener('input',e=>{const l2=L2();if(!l2)return;const v=e.target.value;S.title2=v===defTitle(l2)?null:v;update()});
+let nameT=0;
+$('#name').addEventListener('input',e=>{P.name=e.target.value.slice(0,40);clearTimeout(nameT);nameT=setTimeout(savePrivate,300);update(false)});
+$('#coverBtn').onclick=()=>openPicker('cover');
+
+/* ---------- templates ---------- */
+function applyTpl(k){
+  const snap=JSON.stringify(S);
+  S.tpl=k;S.title=null;S.title2=null;S.cover=null;S.steps=tplSteps(k);
+  syncForm();renderList();update();note(fmt(L.tplApplied,{x:L['t_'+k]}),snap);
+}
+$$('[data-tpl]').forEach(b=>b.addEventListener('click',()=>applyTpl(b.dataset.tpl)));
+$('#blank').onclick=()=>{
+  const snap=JSON.stringify(S);
+  S.tpl=null;S.title=null;S.title2=null;S.cover=null;S.steps=blankSteps();
+  syncForm();renderList();update();note(L.blankApplied,snap);focusRow(0);
+};
+
+/* ---------- picture picker ---------- */
+let TARGET=null,CAT='story',SQ=0,SAB=null,ST=0;
+const curRef=()=>TARGET==='cover'?coverRef():((S.steps[TARGET]||{}).r||'');
+const spList=()=>{const c=LANGS.indexOf(LANG)+1;return SP.map(x=>({id:x[0],label:x[c],en:x[1]}))};
+function catList(){
+  const cats=[{id:'story',label:L.catStory}];
+  if(LIBX)for(const k of Object.keys(LIBX.cats))cats.push({id:k,label:LIBX.cats[k][LANG]||k});
+  return cats;
+}
+function itemsOf(cat){
+  if(cat==='story'||!LIBX)return spList();
+  const seen=new Set();return LIBX.items.filter(x=>x.cat===cat&&x.id&&!seen.has(x.id)&&seen.add(x.id)).map(x=>({id:x.id,label:x[LANG]||x.en}));
+}
+function picBtn(e){
+  const cur=curRef()==='a'+e.id;
+  return `<button type="button" class="st-pic" data-id="${e.id}" data-l="${esc(e.label)}" aria-label="${esc(fmt(L.useAria,{x:e.label}))}"${cur?' aria-current="true"':''}><img src="${IMG(e.id,300)}" alt="" loading="lazy" width="68" height="68"><span>${esc(e.label)}</span></button>`;
+}
+function renderLib(){
+  const q=$('#q').value.trim();
+  $('#cats').innerHTML=catList().map(c=>`<button type="button" class="chip" data-cat="${esc(c.id)}" aria-pressed="${!q&&c.id===CAT}">${esc(c.label)}</button>`).join('');
+  if(q)return search(q);
+  $('#res').textContent='';
+  $('#grid').innerHTML=itemsOf(CAT).map(picBtn).join('');
+}
+async function search(q){
+  const my=++SQ,nq=norm(q),l2=L2(),c2=l2?LANGS.indexOf(l2)+1:0;
+  const seen=new Set(),local=[];
+  const add=e=>{if(!seen.has(e.id)){seen.add(e.id);local.push(e)}};
+  for(const x of SP)if([x[LANGS.indexOf(LANG)+1],x[1],c2&&x[c2]].some(s=>s&&norm(s).includes(nq)))add({id:x[0],label:x[LANGS.indexOf(LANG)+1]});
+  if(LIBX)for(const x of LIBX.items)if(x.id&&[x[LANG],x.en,l2&&x[l2]].some(s=>s&&norm(s).includes(nq)))add({id:x.id,label:x[LANG]||x.en});
+  const grid=$('#grid'),res=$('#res');
+  grid.innerHTML=local.map(picBtn).join('');
+  if(nq.length<2){res.textContent=local.length?fmt(L.found,{n:local.length}):L.noRes;return}
+  res.textContent=L.searching;
+  if(SAB)SAB.abort();SAB=typeof AbortController==='function'?new AbortController():null;
+  const langs=LANG==='uk'?['ru','en']:[LANG];let api=[],failed=false;
+  await Promise.all(langs.map(async l=>{
+    try{const r=await fetch(API+l+'/search/'+encodeURIComponent(q),{signal:SAB&&SAB.signal,credentials:'omit'});
+      if(r.status===404)return;if(!r.ok)throw new Error('api');
+      const j=await r.json();if(Array.isArray(j))api.push(...j)}
+    catch(e){if(!e||e.name!=='AbortError')failed=true}
+  }));
+  if(my!==SQ)return;
+  const more=[];
+  for(const p of api){
+    const id=+p._id;if(!id||seen.has(id))continue;seen.add(id);
+    const kws=Array.isArray(p.keywords)?p.keywords.map(k=>k&&k.keyword).filter(Boolean):[];
+    const kw=kws.find(k=>norm(k)===nq)||kws.find(k=>norm(k).includes(nq))||kws[0]||q;
+    more.push({id,label:String(LANG==='uk'?q:kw).slice(0,60)});if(more.length>=36)break;
+  }
+  if(more.length)grid.insertAdjacentHTML('beforeend',`<p class="st-gh">${esc(L.fromArasaac)}</p>`+more.map(picBtn).join(''));
+  const total=local.length+more.length;
+  res.textContent=total?fmt(L.found,{n:total})+(failed&&!more.length?' · '+L.offline:''):(failed?L.offline:L.noRes);
+}
+function openPicker(target){
+  TARGET=target;
+  $('#pick-h').textContent=target==='cover'?L.pickCover:fmt(L.pickStep,{n:target+1});
+  renderLib();
+  const d=$('#pick');
+  if(typeof d.showModal==='function'){if(!d.open)d.showModal()}else d.setAttribute('open','');
+  if(!matchMedia('(pointer:coarse)').matches)$('#q').focus({preventScroll:true});
+}
+function closePicker(){const d=$('#pick');if(typeof d.close==='function'){if(d.open)d.close()}else{d.removeAttribute('open');afterClose()}}
+function afterClose(){
+  const t=TARGET;TARGET=null;
+  if(t==='cover')$('#coverBtn').focus();else if(t!=null)focusRow(t,'pic');
+}
+$('#pick').addEventListener('close',afterClose);
+$('#pick').addEventListener('click',e=>{if(e.target===e.currentTarget)closePicker()});
+$('#pick-x').onclick=closePicker;
+function setRef(ref){
+  if(TARGET==='cover')S.cover=ref===defCover()?null:ref;
+  else{const s=S.steps[TARGET];if(!s)return closePicker();s.r=ref}
+  savePrivate();renderList();renderCover();update();closePicker();
+}
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('[data-cat]');if(!b)return;CAT=b.dataset.cat;$('#q').value='';renderLib()});
+$('#grid').addEventListener('click',e=>{const b=e.target.closest('.st-pic');if(!b)return;setRef('a'+b.dataset.id)});
+$('#q').addEventListener('input',()=>{clearTimeout(ST);ST=setTimeout(renderLib,300)});
+$('#q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();clearTimeout(ST);renderLib()}});
+$('#noPicBtn').onclick=()=>setRef('');
+$('#photoBtn').onclick=()=>$('#photo').click();
+$('#photo').onchange=async e=>{
+  const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;
+  const url=await shrink(f);if(!url){$('#res').textContent=L.photoErr;return}
+  const id=(Math.random().toString(36).slice(2)+Date.now().toString(36)).replace(/[^a-z0-9]/g,'').slice(0,10);
+  P.photos[id]=url;setRef('p:'+id);
+};
+function shrink(file){
+  return new Promise(res=>{
+    if(!file||!/^image\//.test(file.type||'image/'))return res(null);
+    const u=URL.createObjectURL(file),im=new Image();
+    im.onload=()=>{try{const mx=1000,q=Math.min(1,mx/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(im.naturalWidth*q));c.height=Math.max(1,Math.round(im.naturalHeight*q));
+      const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.86))}catch(err){URL.revokeObjectURL(u);res(null)}};
+    im.onerror=()=>{URL.revokeObjectURL(u);res(null)};im.src=u;
+  });
+}
+
+/* ---------- print settings, delete ---------- */
+function setRadio(name,v){$$(`input[name="${name}"]`).forEach(r=>{r.checked=r.value===String(v)})}
+function syncForm(){
+  setRadio('lay',S.lay);setRadio('paper',S.paper);
+  $('#noteChk').checked=S.note;$('#noteChk').disabled=!S.tpl;
+  $('#layinfo').textContent=L['layInfo_'+S.lay];
+  const l2=L2(),sel=$('#lang2');
+  sel.innerHTML=`<option value="">${esc(L.lang2None)}</option>`+LANGS.filter(l=>l!==LANG).map(l=>`<option value="${l}" lang="${l}"${l===l2?' selected':''}>${LNAME[l]}</option>`).join('');
+  if(document.activeElement!==$('#title'))$('#title').value=title1();
+  $('#title2-f').hidden=!l2;
+  if(l2){$('#title2-l').textContent=fmt(L.title2,{l:lname(l2)});$('#title2').lang=l2;if(document.activeElement!==$('#title2'))$('#title2').value=title2(l2)}
+  if(document.activeElement!==$('#name'))$('#name').value=P.name;
+  $$('[data-tpl]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tpl===S.tpl)));
+  renderCover();
+  const tn=$('#tnote');tn.innerHTML=`<b>${esc(L.noteLead)}</b> ${esc(S.tpl?TT[LANG][S.tpl].note:L.blankNote)}`;tn.hidden=false;
+}
+$('#app').addEventListener('change',e=>{
+  const t=e.target,k=t.name||t.id;
+  switch(k){
+    case 'lay':S.lay=t.value;break;
+    case 'paper':S.paper=t.value;break;
+    case 'lang2':S.lang2=t.value;renderList();break;
+    case 'noteChk':S.note=t.checked;break;
+    default:return;
+  }
+  syncForm();update();
+});
+$('#pages').addEventListener('click',e=>{
+  const h=e.target.closest('.st-hit');if(!h)return;const i=+h.dataset.ix;
+  if(i<0){$('#title').focus();return}
+  const li=$(`#list li[data-ix="${i}"]`);if(!li)return;
+  li.scrollIntoView({block:'center',behavior:RM.matches?'auto':'smooth'});focusRow(i);
+});
+$('#delAll').onclick=()=>{
+  if(!window.confirm(L.delConfirm))return;
+  clearTimeout(saveT);clearTimeout(nameT);
+  try{localStorage.removeItem(KEY);localStorage.removeItem(PKEY)}catch(e){}
+  for(const k in PURL){try{URL.revokeObjectURL(PURL[k])}catch(e){}delete PURL[k]}
+  for(const k of [...ICACHE.keys()])if(k[0]==='p')ICACHE.delete(k);
+  P={name:'',photos:Object.create(null)};S=defState();UNDO=null;note('');
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}
+  $$('.langs a').forEach(a=>{a.href=a.href.split('#')[0]});
+  syncForm();renderList();update(false);status(L.deleted,true);
+};
+
+/* ---------- PDF, print, link ---------- */
+let JSP=null;
+const jspdf=()=>JSP||(JSP=new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';s.async=true;
+  s.onload=()=>window.jspdf?res(window.jspdf):rej(new Error('lib'));s.onerror=()=>{JSP=null;s.remove();rej(new Error('lib'))};document.head.appendChild(s)}));
+function fileName(){
+  const base=`${title1()} ${L['lay_'+S.lay]}`.replace(/[^\p{L}\p{N} ._-]/gu,' ').replace(/\s+/g,' ').trim().slice(0,60)||'almerico';
+  return base+'.pdf';
+}
+$('#pdf').onclick=async()=>{
+  if(!LAST)return;const b=$('#pdf');b.disabled=true;status('');
+  try{
+    const {jsPDF}=await jspdf(),{W,H,pages}=LAST,k=200/25.4;
+    const srcs=new Map();pages.forEach(p=>p.ops.forEach(o=>{if(o.k==='i')srcs.set(skey(o.src),o.src)}));
+    const imgs=new Map();let miss=0;
+    await Promise.all([...srcs].map(async([key,src])=>{const im=await loadSrc(src);if(im)imgs.set(key,im);else miss++}));
+    const doc=new jsPDF({unit:'mm',format:[W,H],orientation:'portrait',compress:true});
+    const cv=document.createElement('canvas');cv.width=Math.round(W*k);cv.height=Math.round(H*k);const ctx=cv.getContext('2d');
+    for(let i=0;i<pages.length;i++){
+      b.querySelector('.st-pl').textContent=fmt(L.prep,{n:i+1,m:pages.length});b.querySelector('.st-ps').textContent=`${i+1} / ${pages.length}`;await new Promise(r=>setTimeout(r,0));
+      drawPage(ctx,pages[i],k,imgs);
+      if(i)doc.addPage([W,H],'portrait');
+      const photo=pages[i].ops.some(o=>o.k==='i'&&o.src.type==='p');
+      doc.addImage(cv.toDataURL(photo?'image/jpeg':'image/png',.9),photo?'JPEG':'PNG',0,0,W,H,undefined,'FAST');
+    }
+    doc.setProperties({title:title1(),subject:document.title,author:'almerico.org',creator:'almerico.org'});
+    try{doc.setLanguage(LANG)}catch(e){}
+    const blob=doc.output('blob'),a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);a.download=fileName();document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+    if(miss)status(L.eImg);else status(fmt(L.saved,{f:a.download}),true,1);
+  }catch(e){status(e&&e.message==='lib'?L.eLib:L.eGen)}
+  finally{b.disabled=false;b.querySelector('.st-pl').textContent=L.pdf;b.querySelector('.st-ps').textContent=L.pdfS}
+};
+$('#print').onclick=()=>{status(L.printTip,true,1);window.print()};
+$('#copy').onclick=async()=>{
+  const url=location.href.split('#')[0]+hashNow();let ok=false;
+  try{await navigator.clipboard.writeText(url);ok=true}catch(e){}
+  if(!ok){const ta=document.createElement('textarea');ta.value=url;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();try{ok=document.execCommand('copy')}catch(e){}ta.remove()}
+  status(ok?L.copied:L.copyFail,ok);
+};
+window.addEventListener('hashchange',()=>{
+  const snap=JSON.stringify(S);
+  if(!location.hash.startsWith('#s1=')||location.hash===hashNow()||!fromHash())return;
+  syncForm();renderList();update();
+  if(snap!==JSON.stringify(S))note(L.fromLink,snap);
+});
+
+/* ---------- start ---------- */
+load();syncForm();renderList();persist();
+const fontsReady=()=>Promise.race([Promise.all([`700 40px "${FONT}"`,`400 40px "${FONT}"`,`400 40px "${UIF}"`].map(f=>document.fonts?document.fonts.load(f,'AaЯяЇїҐґÉé’'):0)).catch(()=>{}),new Promise(r=>setTimeout(r,3000))]);
+fontsReady().then(()=>{
+  READY=true;measureInit();draw();
+  if(LINKUNDO)note(L.fromLink,LINKUNDO);
+  else if(RESTORED)note(L.restored,null,L.startOver,startOver);
+});
+if(document.fonts)document.fonts.addEventListener('loadingdone',()=>{if(READY){measureInit();PREV=[];update(false)}});
+fetch('/assets/visual/pictos.json').then(r=>r.ok?r.json():null).then(j=>{
+  if(j&&j.cats&&Array.isArray(j.items)){LIBX={cats:j.cats,items:j.items.filter(x=>x&&x.id)};if($('#pick').open&&!$('#q').value.trim())renderLib()}
+}).catch(()=>{});
+}</script>
