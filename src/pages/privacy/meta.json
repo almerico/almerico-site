@@ -10,9 +10,9 @@
     "fr": "Confidentialité · Almerico"
   },
   "description": {
-    "ru": "Что происходит с данными на almerico.org: без аккаунтов, cookies, аналитики и рекламы. Какие внешние сервисы загружает страница.",
-    "uk": "Що відбувається з даними на almerico.org: без акаунтів, cookies, аналітики й реклами. Які зовнішні сервіси завантажує сторінка.",
-    "en": "What happens to your data on almerico.org: no accounts, cookies, analytics or ads. Which outside services the pages load.",
-    "fr": "Ce qui arrive à vos données sur almerico.org : pas de compte, de témoins, d’analytique ni de publicité. Les services externes utilisés."
+    "ru": "Что происходит с данными на almerico.org: без аккаунтов, cookies, скриптов слежки и рекламы. Какие внешние сервисы загружает страница.",
+    "uk": "Що відбувається з даними на almerico.org: без акаунтів, cookies, скриптів стеження й реклами. Які зовнішні сервіси завантажує сторінка.",
+    "en": "What happens to your data on almerico.org: no accounts, cookies, tracking scripts or ads. Which outside services the pages load.",
+    "fr": "Ce qui arrive à vos données sur almerico.org : pas de compte, de témoins, de script de suivi ni de publicité. Les services externes utilisés."
   }
 }

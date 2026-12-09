@@ -20,7 +20,7 @@ Tracing also has pages with their own default sheet, for search: /en/alphabet-tr
 /uk/propysy-bukv/, /uk/propysy-tsyfr/, /ru/propisi-bukvy/, /ru/propisi-tsifry/
 (`variants` in `src/pages/propisi/meta.json`).
 
-Everything runs in the browser: no accounts, cookies, analytics or ads.
+Everything runs in the browser: no accounts, cookies, analytics scripts or ads. Visits are counted only from Firebase Hosting request logs, exported to Cloud Logging since 9 Dec 2026 (kept 30 days).
 
 ## How it is built
 
