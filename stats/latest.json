@@ -1,27 +1,27 @@
 {
-  "generated": "2026-12-10T13:25:14.282Z",
+  "generated": "2026-12-10T13:26:17.164Z",
   "window": {
-    "from": "2026-12-03T13:25:14.282Z",
-    "to": "2026-12-10T13:25:14.282Z",
+    "from": "2026-12-03T13:26:17.164Z",
+    "to": "2026-12-10T13:26:17.164Z",
     "days": 7
   },
   "visits": {
     "requests": 745,
     "botRequests": 197,
-    "pageviews": 36,
-    "visitors": 25,
+    "rootOnlyVisitors": 21,
+    "pageviews": 11,
+    "visitors": 4,
     "days": {
       "2026-12-09": {
-        "pageviews": 20,
-        "visitors": 17
+        "pageviews": 4,
+        "visitors": 2
       },
       "2026-12-10": {
-        "pageviews": 16,
-        "visitors": 8
+        "pageviews": 7,
+        "visitors": 2
       }
     },
     "pages": {
-      "/": 25,
       "/en/": 3,
       "/fr/": 2,
       "/uk/": 2,
@@ -31,7 +31,6 @@
       "/ru/": 1
     },
     "tools": {
-      "root": 24,
       "home": 3,
       "visual": 1,
       "propisi": 1,
@@ -45,10 +44,9 @@
     },
     "referrers": {},
     "devices": {
-      "mobile": 9,
-      "desktop": 16
-    },
-    "pdfLibraryLoads": 0
+      "mobile": 1,
+      "desktop": 3
+    }
   },
   "search": {
     "from": "2026-12-03",
