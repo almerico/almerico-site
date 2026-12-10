@@ -1,0 +1,51 @@
+name: Weekly stats
+on:
+  schedule:
+    - cron: '17 11 * * 1'   # Mondays 06:17 in Ottawa (EST)
+  workflow_dispatch: {}
+permissions:
+  contents: write
+  id-token: write
+concurrency:
+  group: stats
+  cancel-in-progress: false
+jobs:
+  stats:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Sign in to Google Cloud (no stored keys)
+        id: auth
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/887246461188/locations/global/workloadIdentityPools/github/providers/almerico-site
+          service_account: github-deploy@almerico.iam.gserviceaccount.com
+          token_format: access_token
+          access_token_scopes: https://www.googleapis.com/auth/logging.read,https://www.googleapis.com/auth/webmasters.readonly
+          create_credentials_file: false
+      - name: Collect visits and search numbers
+        env:
+          ACCESS_TOKEN: ${{ steps.auth.outputs.access_token }}
+          OUT_DIR: ${{ runner.temp }}/stats-out
+        run: node dev/stats.mjs
+      - name: Save to the stats branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          OUT_DIR: ${{ runner.temp }}/stats-out
+        run: |
+          set -e
+          dir="$RUNNER_TEMP/stats-branch"
+          mkdir -p "$dir" && cd "$dir"
+          git init -q
+          git config user.name "almerico stats"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q --depth 50 origin stats; then git checkout -q -b stats FETCH_HEAD; else git checkout -q --orphan stats; fi
+          mkdir -p stats
+          cp "$OUT_DIR"/* stats/
+          git add stats
+          git commit -q -m "Weekly stats $(date -u +%F)" || { echo "nothing to commit"; exit 0; }
+          git push -q origin HEAD:stats
