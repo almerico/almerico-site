@@ -70,3 +70,13 @@ Manual deploy, if ever needed:
 node build.mjs
 firebase deploy --only hosting --project almerico
 ```
+
+## Weekly statistics
+
+Every Monday at about 06:17 Ottawa time `.github/workflows/stats.yml` runs `dev/stats.mjs`. It reads the past week's
+Firebase Hosting request logs (Cloud Logging) and Google Search Console numbers with a short-lived token for the
+`github-deploy` service account (roles: Logs Viewer; restricted Search Console user), and commits aggregate numbers to
+the `stats` branch (`stats/latest.md`, `stats/latest.json`, one JSON per week). Visitors are people who opened at least
+one real page; bots and visitors who only fetched the bare address are skipped. No IP addresses or browsers are stored.
+Run it by hand: Actions → Weekly stats → Run workflow.
+
