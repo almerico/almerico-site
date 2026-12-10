@@ -82,19 +82,13 @@ function dayKey(d) {
 }
 
 function summarizeLogs(entries) {
-  const out = {
-    requests: entries.length, botRequests: 0, pageviews: 0, visitors: 0,
-    days: {}, pages: {}, tools: {}, langs: {}, referrers: {}, devices: { mobile: 0, desktop: 0 },
-    pdfLibraryLoads: 0,
-  };
-  const visitors = new Set();
-  const dayVisitors = {}, toolVisitors = {}, langVisitors = {}, refVisitors = {}, deviceVisitors = { mobile: new Set(), desktop: new Set() };
-  const add = (map, k, v) => { (map[k] ||= new Set()).add(v); };
-
+  // Pass 1: page hits per visitor key (IP + browser, salted, this run only).
+  const hits = [];
+  let botRequests = 0;
   for (const e of entries) {
     const h = e.httpRequest || {};
     const ua = h.userAgent || '';
-    if (!ua || BOT.test(ua)) { out.botRequests++; continue; }
+    if (!ua || BOT.test(ua)) { botRequests++; continue; }
     const method = h.requestMethod || 'GET';
     const status = Number(h.status || 0);
     if (method !== 'GET' || !(status === 200 || status === 304)) continue;
@@ -102,38 +96,51 @@ function summarizeLogs(entries) {
     try { url = new URL(h.requestUrl || '/', 'https://almerico.org'); } catch { continue; }
     const path = url.pathname;
     if (!isPage(path)) continue;
-
-    const key = createHash('sha256').update(salt).update(h.remoteIp || '').update('\n').update(ua).digest('hex');
-    const t = new Date(e.timestamp || e.receiveTimestamp || now);
-    const day = dayKey(t);
-    out.pageviews++;
-    visitors.add(key);
-    add(dayVisitors, day, key);
-    out.days[day] = out.days[day] || { pageviews: 0, visitors: 0 };
-    out.days[day].pageviews++;
-
-    const info = pageMap.get(path) || (path === '/' ? { tool: 'root', lang: '' } : { tool: 'other', lang: path.split('/')[1] || '' });
-    out.pages[path] = (out.pages[path] || 0) + 1;
-    add(toolVisitors, info.tool, key);
-    if (info.lang) add(langVisitors, info.lang, key);
-
-    const mobile = /Mobi|Android|iPhone|iPad|iPod/i.test(ua);
-    deviceVisitors[mobile ? 'mobile' : 'desktop'].add(key);
-
+    let refHost = '';
     if (h.referer) {
       try {
         const host = new URL(h.referer).hostname.replace(/^www\./, '');
-        if (!SITE_HOSTS.has(host) && !SITE_HOSTS.has('www.' + host)) add(refVisitors, host, key);
+        if (!SITE_HOSTS.has(host) && !SITE_HOSTS.has('www.' + host)) refHost = host;
       } catch { /* ignore malformed referrers */ }
     }
+    hits.push({
+      key: createHash('sha256').update(salt).update(h.remoteIp || '').update('\n').update(ua).digest('hex'),
+      day: dayKey(new Date(e.timestamp || e.receiveTimestamp || now)),
+      path,
+      info: pageMap.get(path) || (path === '/' ? { tool: 'root', lang: '' } : { tool: 'other', lang: path.split('/')[1] || '' }),
+      mobile: /Mobi|Android|iPhone|iPad|iPod/i.test(ua),
+      refHost,
+    });
   }
-  out.visitors = visitors.size;
-  for (const [d, s] of Object.entries(dayVisitors)) out.days[d].visitors = s.size;
-  const sizes = (m) => Object.fromEntries(Object.entries(m).map(([k, s]) => [k, s.size]).sort((a, b) => b[1] - a[1]));
-  out.tools = sizes(toolVisitors);
-  out.langs = sizes(langVisitors);
-  out.referrers = sizes(refVisitors);
-  out.devices = { mobile: deviceVisitors.mobile.size, desktop: deviceVisitors.desktop.size };
+  // A person who opens the site lands on "/" and is sent on to a language page.
+  // Keys that only ever fetch "/" are almost always scanners and link checkers.
+  const humans = new Set(hits.filter((x) => x.path !== '/').map((x) => x.key));
+  const rootOnly = new Set(hits.filter((x) => !humans.has(x.key)).map((x) => x.key));
+
+  const out = {
+    requests: entries.length, botRequests, rootOnlyVisitors: rootOnly.size,
+    pageviews: 0, visitors: humans.size, days: {}, pages: {}, tools: {}, langs: {}, referrers: {}, devices: {},
+  };
+  const sets = { day: {}, tool: {}, lang: {}, ref: {}, device: { mobile: new Set(), desktop: new Set() } };
+  const add = (map, k, v) => { (map[k] ||= new Set()).add(v); };
+  for (const x of hits) {
+    if (!humans.has(x.key)) continue;
+    if (x.refHost) add(sets.ref, x.refHost, x.key);
+    if (x.path === '/') continue; // the redirect itself is not a page view
+    out.pageviews++;
+    (out.days[x.day] ||= { pageviews: 0, visitors: 0 }).pageviews++;
+    add(sets.day, x.day, x.key);
+    out.pages[x.path] = (out.pages[x.path] || 0) + 1;
+    add(sets.tool, x.info.tool, x.key);
+    if (x.info.lang) add(sets.lang, x.info.lang, x.key);
+    sets.device[x.mobile ? 'mobile' : 'desktop'].add(x.key);
+  }
+  for (const [d, st] of Object.entries(sets.day)) out.days[d].visitors = st.size;
+  const sizes = (m) => Object.fromEntries(Object.entries(m).map(([k, st]) => [k, st.size]).sort((a, b) => b[1] - a[1]));
+  out.tools = sizes(sets.tool);
+  out.langs = sizes(sets.lang);
+  out.referrers = sizes(sets.ref);
+  out.devices = { mobile: sets.device.mobile.size, desktop: sets.device.desktop.size };
   out.pages = Object.fromEntries(Object.entries(out.pages).sort((a, b) => b[1] - a[1]).slice(0, 25));
   out.days = Object.fromEntries(Object.entries(out.days).sort());
   return out;
@@ -171,7 +178,7 @@ const top = (o, n = 8) => Object.entries(o || {}).slice(0, n).map(([k, x]) => `$
 const md = [
   `# almerico.org — ${dayKey(since)} … ${dayKey(now)}`,
   '',
-  v ? `Visitors: **${v.visitors}**, page views: ${v.pageviews} (bots and scripts skipped: ${v.botRequests} requests).` : `Visits: error — ${result.visitsError}`,
+  v ? `Visitors: **${v.visitors}**, page views: ${v.pageviews}. Skipped: ${v.botRequests} bot requests and ${v.rootOnlyVisitors} visitors who only fetched the bare address (scanners).` : `Visits: error — ${result.visitsError}`,
   v ? `By day: ${Object.entries(v.days).map(([d, x]) => `${d.slice(5)} ${x.visitors}`).join(', ') || '—'}` : '',
   v ? `Tools (visitors): ${top(v.tools, 12)}` : '',
   v ? `Languages: ${top(v.langs)} · Devices: mobile ${v.devices.mobile}, desktop ${v.devices.desktop}` : '',
